@@ -769,6 +769,10 @@
             <input id="house-name" type="text" required placeholder="Ex: Casa 3 — Lucan (D22)" class="w-full rounded-lg px-3 py-2 text-xs" />
           </div>
           <div class="sm:col-span-2">
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-address">Endereço completo / Eircode</label>
+            <input id="house-address" type="text" placeholder="Ex: 15 Esker Lawns, Lucan, Co. Dublin, K78 Y2N6" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
             <label class="block text-[var(--muted-foreground)] mb-1" for="house-area">Região / Postcode de Dublin (Pin no Mapa)</label>
             <select id="house-area" onchange="onHouseAreaChange()" class="w-full rounded-lg px-3 py-2 text-xs"></select>
           </div>
@@ -962,7 +966,8 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'dublin_sublet_admin_v1';
+      const STORAGE_KEY = 'dublin_sublet_admin_v2';
+      const LEGACY_STORAGE_KEY = 'dublin_sublet_admin_v1';
       const THEME_KEY = 'dublin_sublet_theme_v1';
       let memoryStore = null;
       let currentTab = 'overview';
@@ -1067,6 +1072,7 @@
             {
               id: 'h1',
               name: 'Casa 1 — Clondalkin (D22)',
+              address: '42 Monastery Road, Clondalkin, Dublin 22, D22 X4K8',
               area: 'd22-clondalkin',
               lat: 53.3230,
               lng: -6.3945,
@@ -1099,6 +1105,7 @@
             {
               id: 'h2',
               name: 'Casa 2 — Tallaght (D24)',
+              address: '18 Belgard Heights, Tallaght, Dublin 24, D24 P9W2',
               area: 'd24-tallaght',
               lat: 53.2889,
               lng: -6.3734,
@@ -1127,17 +1134,153 @@
                 { id: 'r204', label: 'Q4 Individual', tenant: 'Fernanda Souza', phone: '+353 83 000 0009', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-12-03', noticeDate: '', isDrywall: false },
                 { id: 'r205', label: 'Q5 Individual', tenant: '', phone: '', status: 'vago', rent: 850, deposit: 850, paid: false, moveIn: '', noticeDate: '', isDrywall: false }
               ]
+            },
+            {
+              id: 'h3',
+              name: 'Casa 3 — Lucan (K78)',
+              address: '15 Esker Lawns, Lucan, Co. Dublin, K78 Y2N6',
+              area: 'd22-lucan',
+              lat: 53.3563,
+              lng: -6.4487,
+              landlord: 'Cormac O\'Brien (West Dublin Homes)',
+              landlordPhone: '+353 87 000 0030',
+              landlordRent: 2950,
+              landlordDeposit: 2950,
+              dueDay: 1,
+              startDate: '2026-10-15',
+              renewalDate: '2027-10-15',
+              landlordPaid: true,
+              hasDrywall: true,
+              drywallCost: 1350,
+              bills: { electric: 170, gas: 130, internet: 55, bins: 32, other: 0 },
+              checklist: [
+                { id: 'c31', label: 'Fotos e vídeo detalhados da vistoria de entrada', done: true },
+                { id: 'c32', label: 'Leitura inicial dos medidores (luz & gás)', done: true },
+                { id: 'c33', label: 'Autorização escrita do landlord para sublocação', done: true },
+                { id: 'c34', label: 'Detector de fumaça / CO e extintor checados', done: true },
+                { id: 'c35', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: true }
+              ],
+              rooms: [
+                { id: 'r301', label: 'Q1 Suíte', tenant: 'Gabrielly Santos', phone: '+353 83 000 0011', status: 'ocupado', rent: 900, deposit: 900, paid: true, moveIn: '2026-10-18', noticeDate: '', isDrywall: false },
+                { id: 'r302', label: 'Q2 Duplo', tenant: 'Matheus Oliveira', phone: '+353 83 000 0012', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-10-18', noticeDate: '', isDrywall: false },
+                { id: 'r303', label: 'Q3 Individual', tenant: 'Beatriz Nogueira', phone: '+353 83 000 0013', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-10-20', noticeDate: '', isDrywall: false },
+                { id: 'r304', label: 'Q4 Individual', tenant: 'Diego Carvalho', phone: '+353 83 000 0014', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-10-22', noticeDate: '', isDrywall: false },
+                { id: 'r305', label: 'Q5 Drywall (Sala)', tenant: 'Larissa Duarte', phone: '+353 83 000 0015', status: 'ocupado', rent: 800, deposit: 800, paid: true, moveIn: '2026-11-01', noticeDate: '', isDrywall: true }
+              ]
+            },
+            {
+              id: 'h4',
+              name: 'Casa 4 — Blanchardstown (D15)',
+              address: '73 Roselawn Road, Blanchardstown, Dublin 15, D15 H6T4',
+              area: 'd15-blanchardstown',
+              lat: 53.3881,
+              lng: -6.3756,
+              landlord: 'Niamh Gallagher',
+              landlordPhone: '+353 85 000 0040',
+              landlordRent: 3100,
+              landlordDeposit: 3100,
+              dueDay: 3,
+              startDate: '2026-11-01',
+              renewalDate: '2027-11-01',
+              landlordPaid: true,
+              hasDrywall: true,
+              drywallCost: 1500,
+              bills: { electric: 190, gas: 145, internet: 55, bins: 35, other: 0 },
+              checklist: [
+                { id: 'c41', label: 'Fotos e vídeo detalhados da vistoria de entrada', done: true },
+                { id: 'c42', label: 'Leitura inicial dos medidores (luz & gás)', done: true },
+                { id: 'c43', label: 'Autorização escrita do landlord para sublocação', done: true },
+                { id: 'c44', label: 'Detector de fumaça / CO e extintor checados', done: true },
+                { id: 'c45', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: false }
+              ],
+              rooms: [
+                { id: 'r401', label: 'Q1 Suíte', tenant: 'Vinícius Pereira', phone: '+353 83 000 0016', status: 'ocupado', rent: 920, deposit: 920, paid: true, moveIn: '2026-11-03', noticeDate: '', isDrywall: false },
+                { id: 'r402', label: 'Q2 Individual', tenant: 'Aline Barbosa', phone: '+353 83 000 0017', status: 'ocupado', rent: 860, deposit: 860, paid: true, moveIn: '2026-11-03', noticeDate: '', isDrywall: false },
+                { id: 'r403', label: 'Q3 Individual', tenant: 'João Victor Melo', phone: '+353 83 000 0018', status: 'ocupado', rent: 860, deposit: 860, paid: true, moveIn: '2026-11-05', noticeDate: '', isDrywall: false },
+                { id: 'r404', label: 'Q4 Individual', tenant: 'Sofia Martins', phone: '+353 83 000 0019', status: 'ocupado', rent: 850, deposit: 850, paid: false, moveIn: '2026-11-06', noticeDate: '', isDrywall: false },
+                { id: 'r405', label: 'Q5 Drywall (Sala)', tenant: '', phone: '', status: 'manutencao', rent: 800, deposit: 800, paid: false, moveIn: '', noticeDate: '', isDrywall: true }
+              ]
+            },
+            {
+              id: 'h5',
+              name: 'Casa 5 — Crumlin (D12)',
+              address: '29 Sundrive Road, Crumlin, Dublin 12, D12 V8C1',
+              area: 'd12-crumlin',
+              lat: 53.3185,
+              lng: -6.3185,
+              landlord: 'Declan Walsh (Southside Lettings)',
+              landlordPhone: '+353 87 000 0050',
+              landlordRent: 3200,
+              landlordDeposit: 3200,
+              dueDay: 1,
+              startDate: '2026-11-10',
+              renewalDate: '2027-11-10',
+              landlordPaid: true,
+              hasDrywall: false,
+              drywallCost: 0,
+              bills: { electric: 165, gas: 125, internet: 50, bins: 30, other: 0 },
+              checklist: [
+                { id: 'c51', label: 'Fotos e vídeo detalhados da vistoria de entrada', done: true },
+                { id: 'c52', label: 'Leitura inicial dos medidores (luz & gás)', done: true },
+                { id: 'c53', label: 'Autorização escrita do landlord para sublocação', done: true },
+                { id: 'c54', label: 'Detector de fumaça / CO e extintor checados', done: true },
+                { id: 'c55', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: false }
+              ],
+              rooms: [
+                { id: 'r501', label: 'Q1 Suíte', tenant: 'Rodrigo Azevedo', phone: '+353 83 000 0021', status: 'ocupado', rent: 950, deposit: 950, paid: true, moveIn: '2026-11-12', noticeDate: '', isDrywall: false },
+                { id: 'r502', label: 'Q2 Duplo', tenant: 'Isabela Teixeira', phone: '+353 83 000 0022', status: 'ocupado', rent: 900, deposit: 900, paid: true, moveIn: '2026-11-12', noticeDate: '', isDrywall: false },
+                { id: 'r503', label: 'Q3 Individual', tenant: 'Henrique Gomes', phone: '+353 83 000 0023', status: 'ocupado', rent: 880, deposit: 880, paid: true, moveIn: '2026-11-14', noticeDate: '', isDrywall: false },
+                { id: 'r504', label: 'Q4 Individual', tenant: 'Natália Ribeiro', phone: '+353 83 000 0024', status: 'notice', rent: 880, deposit: 880, paid: true, moveIn: '2026-11-14', noticeDate: '2027-01-15', isDrywall: false },
+                { id: 'r505', label: 'Q5 Individual', tenant: 'Eduardo Peixoto', phone: '+353 83 000 0025', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-11-15', noticeDate: '', isDrywall: false }
+              ]
+            },
+            {
+              id: 'h6',
+              name: 'Casa 6 — Drumcondra (D9)',
+              address: '104 Grace Park Road, Drumcondra, Dublin 9, D09 F3E9',
+              area: 'd9-drumcondra',
+              lat: 53.3835,
+              lng: -6.2470,
+              landlord: 'Eoin Fitzgerald',
+              landlordPhone: '+353 86 000 0060',
+              landlordRent: 3250,
+              landlordDeposit: 3250,
+              dueDay: 5,
+              startDate: '2026-11-20',
+              renewalDate: '2027-11-20',
+              landlordPaid: true,
+              hasDrywall: true,
+              drywallCost: 1450,
+              bills: { electric: 175, gas: 135, internet: 55, bins: 35, other: 0 },
+              checklist: [
+                { id: 'c61', label: 'Fotos e vídeo detalhados da vistoria de entrada', done: true },
+                { id: 'c62', label: 'Leitura inicial dos medidores (luz & gás)', done: true },
+                { id: 'c63', label: 'Autorização escrita do landlord para sublocação', done: true },
+                { id: 'c64', label: 'Detector de fumaça / CO e extintor checados', done: false },
+                { id: 'c65', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: false }
+              ],
+              rooms: [
+                { id: 'r601', label: 'Q1 Suíte', tenant: 'Gustavo Moreira', phone: '+353 83 000 0026', status: 'ocupado', rent: 950, deposit: 950, paid: true, moveIn: '2026-11-22', noticeDate: '', isDrywall: false },
+                { id: 'r602', label: 'Q2 Duplo', tenant: 'Carolina Freitas', phone: '+353 83 000 0027', status: 'ocupado', rent: 900, deposit: 900, paid: true, moveIn: '2026-11-22', noticeDate: '', isDrywall: false },
+                { id: 'r603', label: 'Q3 Individual', tenant: 'Felipe Cardoso', phone: '+353 83 000 0028', status: 'ocupado', rent: 880, deposit: 880, paid: true, moveIn: '2026-11-25', noticeDate: '', isDrywall: false },
+                { id: 'r604', label: 'Q4 Individual', tenant: 'Amanda Correia', phone: '+353 83 000 0029', status: 'ocupado', rent: 880, deposit: 880, paid: false, moveIn: '2026-11-25', noticeDate: '', isDrywall: false },
+                { id: 'r605', label: 'Q5 Drywall (Sala)', tenant: 'Caio Santana', phone: '+353 83 000 0030', status: 'ocupado', rent: 820, deposit: 820, paid: true, moveIn: '2026-12-01', noticeDate: '', isDrywall: true }
+              ]
             }
           ],
           tickets: [
             { id: 't1', houseId: 'h1', roomId: 'r102', desc: 'Vedação e ajuste do radiador do Q2', assignee: 'Edu', cost: 65, status: 'concluido', createdAt: '2026-11-18' },
             { id: 't2', houseId: 'h1', roomId: 'r103', desc: 'Vistoria de saída e pintura rápida pós-notice (Q3)', assignee: 'Você', cost: 120, status: 'andamento', createdAt: '2026-12-10' },
-            { id: 't3', houseId: 'h2', roomId: 'r205', desc: 'Comprar cama casal + colchão para anunciar Q5 no Daft', assignee: 'Gabriel', cost: 340, status: 'aberto', createdAt: '2026-12-12' }
+            { id: 't3', houseId: 'h2', roomId: 'r205', desc: 'Comprar cama casal + colchão para anunciar Q5 no Daft', assignee: 'Gabriel', cost: 340, status: 'aberto', createdAt: '2026-12-12' },
+            { id: 't4', houseId: 'h4', roomId: 'r405', desc: 'Acabamento, pintura e montagem de cama no Q5 Drywall', assignee: 'Edu', cost: 280, status: 'andamento', createdAt: '2026-12-11' },
+            { id: 't5', houseId: 'h5', roomId: 'r504', desc: 'Pré-anúncio no Daft.ie para repor saída de janeiro (Q4)', assignee: 'Gabriel', cost: 45, status: 'aberto', createdAt: '2026-12-13' },
+            { id: 't6', houseId: 'h6', roomId: 'r601', desc: 'Substituição de resistência do chuveiro elétrico (Q1)', assignee: 'Você', cost: 95, status: 'concluido', createdAt: '2026-12-04' }
           ],
           ledger: [
             { id: 'l1', date: '2026-10-15', type: 'out', houseId: 'h1', desc: 'Mobília complementar e enxoval inicial Casa 1', amount: 450 },
-            { id: 'l2', date: '2026-11-28', type: 'out', houseId: 'h2', desc: 'Anúncio Daft.ie + fechaduras extras Casa 2', amount: 90 },
-            { id: 'l3', date: '2026-11-30', type: 'in', houseId: 'h1', desc: 'Lucro líquido acumulado meses anteriores (Out–Nov)', amount: 2500 }
+            { id: 'l2', date: '2026-11-12', type: 'out', houseId: 'h3', desc: 'Camas, colchões e cortinas blackout Casas 3 e 4', amount: 620 },
+            { id: 'l3', date: '2026-11-28', type: 'out', houseId: 'h2', desc: 'Anúncios Daft.ie + fechaduras individuais', amount: 90 },
+            { id: 'l4', date: '2026-11-30', type: 'in', houseId: 'h1', desc: 'Lucro líquido acumulado meses anteriores (Out–Nov)', amount: 2200 }
           ]
         };
       }
@@ -1152,6 +1295,18 @@
                 if (typeof parsed.settings.hideValues !== 'boolean') parsed.settings.hideValues = false;
                 parsed.houses.forEach(function (h, idx) { ensureHouseCoords(h, idx); });
                 return parsed;
+              }
+            }
+            const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+            if (legacyRaw) {
+              const legacyParsed = JSON.parse(legacyRaw);
+              if (legacyParsed && legacyParsed.settings && Array.isArray(legacyParsed.houses) && Array.isArray(legacyParsed.partners)) {
+                const hasCustomHouses = legacyParsed.houses.some(function (h) { return h.id !== 'h1' && h.id !== 'h2'; });
+                if (hasCustomHouses) {
+                  if (typeof legacyParsed.settings.hideValues !== 'boolean') legacyParsed.settings.hideValues = false;
+                  legacyParsed.houses.forEach(function (h, idx) { ensureHouseCoords(h, idx); });
+                  return legacyParsed;
+                }
               }
             }
           }
@@ -1632,6 +1787,7 @@
         return '<div class="min-w-[215px] space-y-2 text-xs">' +
           '<div>' +
             '<div class="font-semibold text-sm leading-tight">' + esc(h.name) + '</div>' +
+            (h.address ? '<div class="text-[var(--foreground)] opacity-80 mt-0.5">' + esc(h.address) + '</div>' : '') +
             '<div class="text-[var(--muted-foreground)] mt-0.5">' + esc(areaLabel) + ' · Landlord: ' + esc(h.landlord || 'Não informado') + '</div>' +
           '</div>' +
           '<div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[var(--border)]">' +
@@ -1993,7 +2149,7 @@
             const m = hr.metrics;
             const barW = Math.max(0, Math.min(100, m.marginPct));
             return '<tr class="row-hover cursor-pointer transition" onclick="window.__goHouse(\'' + esc(h.id) + '\')">' +
-              '<td class="py-3 pr-3"><div class="font-medium text-[var(--foreground)]">' + esc(h.name) + '</div><div class="text-xs text-[var(--muted-foreground)]">' + esc(h.landlord) + '</div></td>' +
+              '<td class="py-3 pr-3"><div class="font-medium text-[var(--foreground)]">' + esc(h.name) + '</div><div class="text-xs text-[var(--muted-foreground)]">' + esc(h.address ? (h.address + ' · ' + h.landlord) : h.landlord) + '</div></td>' +
               '<td class="py-3 pr-3 text-right font-mono tabular-nums">' + m.activeCount + '/' + m.totalRooms + ' <span class="text-xs text-[var(--muted-foreground)]">(' + m.occupancyPct + '%)</span></td>' +
               '<td class="py-3 pr-3 text-right font-mono tabular-nums">' + formatMoney(m.projectedRentRevenue) + '</td>' +
               '<td class="py-3 pr-3 text-right font-mono tabular-nums text-[var(--muted-foreground)]">' + formatMoney(h.landlordRent) + '</td>' +
@@ -2174,6 +2330,7 @@
                   '<h3 class="text-base font-semibold tracking-tight">' + esc(h.name) + '</h3>' +
                   drywallEl +
                 '</div>' +
+                (h.address ? '<div class="text-xs text-[var(--muted-foreground)]">' + esc(h.address) + '</div>' : '') +
                 '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">' +
                   '<span>Ocupação: <strong class="text-[var(--foreground)] font-mono">' + m.activeCount + '/' + m.totalRooms + '</strong></span>' +
                   '<span>Receita: <strong class="text-[var(--foreground)] font-mono">' + formatMoney(m.projectedRentRevenue) + '</strong></span>' +
@@ -2680,6 +2837,8 @@
         document.getElementById('house-edit-id').value = h ? h.id : '';
         const defaultName = h ? h.name : ('Casa ' + (state.houses.length + 1) + ' — Dublin D22');
         document.getElementById('house-name').value = defaultName;
+        const addrEl = document.getElementById('house-address');
+        if (addrEl) addrEl.value = h ? (h.address || '') : '';
         const areaKey = h ? (h.area || inferDublinAreaKey(h.name) || 'custom') : (inferDublinAreaKey(defaultName) || 'custom');
         if (typeof window.populateHouseAreaSelect === 'function') {
           window.populateHouseAreaSelect(areaKey);
@@ -2707,6 +2866,7 @@
       window.saveHouseForm = function (e) {
         e.preventDefault();
         const editId = document.getElementById('house-edit-id').value;
+        const addrEl = document.getElementById('house-address');
         const areaEl = document.getElementById('house-area');
         const latEl = document.getElementById('house-lat');
         const lngEl = document.getElementById('house-lng');
@@ -2718,6 +2878,7 @@
 
         const payload = {
           name: document.getElementById('house-name').value.trim(),
+          address: addrEl ? addrEl.value.trim() : '',
           area: selectedArea || undefined,
           lat: hasValidLat ? Number(latRaw) : undefined,
           lng: hasValidLng ? Number(lngRaw) : undefined,
