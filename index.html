@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dublin Co-Living — Painel Patrimonial &amp; Gestão</title>
+  <meta name="description" content="Painel administrativo e patrimonial estilo institucional para gestão de sublocação de quartos em Dublin, controle de depósitos, rateio de bills e divisão societária." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'%3E%3Crect x='2' y='2' width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Cpath d='M8.5 19.5V11L14 7.5L19.5 11V19.5' stroke='white' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 19.5V15H16V19.5' stroke='white' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('dublin_sublet_theme_v1') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f6f7f9;
+      --card: #ffffff;
+      --content: #eef1f5;
+      --border: #e2e7ee;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --success: #0f9d58;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #1d4ed8;
+      --chart-2: #0f9d58;
+      --chart-3: #64748b;
+    }
+    html.dark {
+      --background: #0b0f14;
+      --card: #11161d;
+      --content: #18202a;
+      --border: #242e3b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #3b82f6;
+      --chart-2: #22c55e;
+      --chart-3: #94a3b8;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+    }
+    input[type="range"] { accent-color: var(--primary); }
+    input, select, textarea {
+      background-color: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .tab-btn {
+      color: var(--muted-foreground);
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn:hover {
+      color: var(--foreground);
+    }
+    .tab-btn[aria-selected="true"] {
+      color: var(--foreground);
+      font-weight: 600;
+      border-bottom-color: var(--primary);
+    }
+    .row-hover:hover {
+      background-color: color-mix(in srgb, var(--content) 75%, transparent);
+    }
+    .pill-subtle {
+      background-color: var(--content);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+    .accent-panel-success {
+      background-color: color-mix(in srgb, var(--success) 7%, transparent);
+      border: 1px solid color-mix(in srgb, var(--success) 24%, transparent);
+    }
+    .accent-panel-warning {
+      background-color: color-mix(in srgb, var(--warning) 7%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warning) 24%, transparent);
+    }
+    .modal-backdrop {
+      background-color: color-mix(in srgb, var(--background) 80%, transparent);
+      backdrop-filter: blur(4px);
+    }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- SLIM BROKERAGE TOP BAR & UNDERLINE NAVIGATION -->
+  <header class="bg-[var(--card)] border-b border-[var(--border)] no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="shrink-0 text-[var(--primary)]">
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="1.75" />
+            <path d="M8.5 19.5V11L14 7.5L19.5 11V19.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 19.5V15H16V19.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate">Dublin Co-Living</h1>
+            <span class="hidden sm:inline-block h-3.5 w-px bg-[var(--border)]"></span>
+            <span class="hidden sm:inline-block text-xs text-[var(--muted-foreground)] truncate">Operação D22 • Você, Edu &amp; Gabriel</span>
+          </div>
+        </div>
+
+        <!-- Slim Actions -->
+        <div class="flex items-center gap-2 shrink-0 relative">
+          <input id="input-current-month" type="month" aria-label="Mês de referência" class="rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+
+          <button type="button" id="btn-toggle-theme" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Alternar tema claro/escuro">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <span id="lbl-theme" class="hidden md:inline">Tema escuro</span>
+          </button>
+
+          <button type="button" id="btn-toggle-privacy" onclick="togglePrivacy()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Ocultar ou mostrar valores">
+            <svg id="icon-eye" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span id="lbl-privacy" class="hidden sm:inline">Ocultar valores</span>
+          </button>
+
+          <button type="button" onclick="openHouseModal(null)" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+            + Nova Casa
+          </button>
+
+          <!-- Compact Overflow Menu -->
+          <div class="relative">
+            <button type="button" id="btn-more-menu" onclick="toggleMoreMenu(event)" aria-label="Mais opções e backup" class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-sm font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--content)] transition">
+              ⋯
+            </button>
+            <div id="more-menu-popover" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-1.5 z-40 space-y-1 text-xs">
+              <div class="px-2.5 py-1.5 flex items-center justify-between border-b border-[var(--border)]">
+                <span class="text-[var(--muted-foreground)]">Armazenamento</span>
+                <span id="hdr-storage-badge" class="font-medium text-[var(--success)]">Salvo localmente</span>
+              </div>
+              <button type="button" onclick="exportBackup(); closeMoreMenu();" class="w-full text-left px-2.5 py-2 rounded-lg row-hover transition flex items-center justify-between">
+                <span>Exportar Backup JSON</span>
+                <span class="text-[var(--muted-foreground)]">↓</span>
+              </button>
+              <label class="w-full text-left px-2.5 py-2 rounded-lg row-hover transition flex items-center justify-between cursor-pointer">
+                <span>Importar JSON</span>
+                <span class="text-[var(--muted-foreground)]">↑</span>
+                <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
+              </label>
+              <button type="button" onclick="resetDemo(); closeMoreMenu();" class="w-full text-left px-2.5 py-2 rounded-lg row-hover transition text-[var(--error)]">
+                Resetar Dados Demo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UNDERLINE TABS -->
+      <nav class="flex gap-6 overflow-x-auto whitespace-nowrap -mb-px" role="tablist">
+        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="true" data-tab="overview">
+          Visão Geral
+        </button>
+        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="houses">
+          Imóveis &amp; Quartos
+        </button>
+        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="billing">
+          Cobranças &amp; Bills
+        </button>
+        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="ops">
+          Contratos &amp; Operação
+        </button>
+        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="partners">
+          Sócios
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 min-w-0">
+
+    <!-- TAB 1: VISÃO GERAL -->
+    <section id="tab-overview" class="space-y-6">
+
+      <!-- HERO PATRIMÔNIO & CONTA -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
+        <div class="p-5 sm:p-7 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="space-y-2">
+            <div class="text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wider">Saldo total em conta</div>
+            <div id="hero-cash-balance" class="text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">€0</div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+              <span id="hero-month-profit" class="font-medium text-[var(--success)] tabular-nums">Lucro líquido no mês: €0</span>
+              <span class="text-[var(--border)]">•</span>
+              <span id="hero-occupancy-line" class="text-[var(--muted-foreground)]">Ocupação: 0% (0/0 quartos)</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="hdr-meta-badge" class="px-3 py-1 rounded-full text-xs font-medium pill-subtle">Meta: 8 casas • Reinvestimento 100%</span>
+          </div>
+        </div>
+
+        <!-- 4 HAIRLINE METRICS STRIP -->
+        <div class="border-t border-[var(--border)] grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[var(--border)]">
+          <div class="p-4 sm:px-6 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">Caixa livre próprio</div>
+            <div id="hero-free-cash" class="text-base sm:text-lg font-semibold tabular-nums">€0</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Após 100% depósitos</div>
+          </div>
+
+          <div class="p-4 sm:px-6 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">Depósitos em custódia</div>
+            <div id="hero-tenant-deposits" class="text-base sm:text-lg font-semibold tabular-nums">€0</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Passivo dos inquilinos</div>
+          </div>
+
+          <div class="p-4 sm:px-6 space-y-1">
+            <div class="text-xs text-[var(--muted-foreground)]">Receita mensal</div>
+            <div id="hero-monthly-rev" class="text-base sm:text-lg font-semibold tabular-nums">€0</div>
+            <div id="hero-monthly-rev-sub" class="text-xs text-[var(--muted-foreground)]">Recebido vs. previsto</div>
+          </div>
+
+          <div class="p-4 sm:px-6 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[var(--muted-foreground)]">Meta de expansão</span>
+              <span id="hero-goal-houses" class="font-semibold tabular-nums">0 / 8</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[var(--content)] overflow-hidden">
+              <div id="hero-goal-bar" class="h-full bg-[var(--primary)] transition-all" style="width: 0%"></div>
+            </div>
+            <div id="hero-goal-sub" class="text-xs text-[var(--muted-foreground)]">Faltam 8 casas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIONABLE ALERTS STRIP -->
+      <div id="overview-alerts" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs"></div>
+
+      <!-- MAIN 7/5 GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN (7): PORTFOLIO TABLE & CASH RECONCILIATION -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Portfolio Table -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold tracking-tight">Desempenho por Imóvel</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Carteira ativa no mês de referência e margem operacional.</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                    <th class="py-2.5 pr-3 font-medium">Imóvel</th>
+                    <th class="py-2.5 pr-3 font-medium text-right">Ocupação</th>
+                    <th class="py-2.5 pr-3 font-medium text-right">Receita</th>
+                    <th class="py-2.5 pr-3 font-medium text-right">Landlord</th>
+                    <th class="py-2.5 pr-3 font-medium text-right">Lucro Líq.</th>
+                    <th class="py-2.5 font-medium text-right">Margem</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-portfolio-body" class="divide-y divide-[var(--border)]"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Cash Statement -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold tracking-tight">Demonstrativo de Caixa</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Conciliação entre capital próprio, depósitos e fluxo mensal.</p>
+              </div>
+              <label class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+                Reserva depósitos:
+                <input id="input-reserve-pct" type="number" min="0" max="100" step="5" class="w-16 rounded-lg px-2 py-1 text-xs font-mono text-right" />
+                <span>%</span>
+              </label>
+            </div>
+            <div id="overview-cash-breakdown" class="divide-y divide-[var(--border)] text-xs sm:text-sm"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (5): NEXT ACQUISITION RING & LEDGER -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- Next House Thermometer with Minimalist SVG Ring -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold tracking-tight">Próxima Aquisição</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Liquidez disponível após reserva de depósitos.</p>
+              </div>
+              <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 text-xs">
+                <button type="button" id="btn-mode-giro" onclick="setNextHouseMode('giro')" class="px-2.5 py-1 rounded-md font-medium transition">Giro €3k</button>
+                <button type="button" id="btn-mode-bruto" onclick="setNextHouseMode('bruto')" class="px-2.5 py-1 rounded-md font-medium transition">Bruto €6k</button>
+              </div>
+            </div>
+
+            <div id="overview-next-house" class="space-y-4"></div>
+          </div>
+
+          <!-- Extra Ledger (Statement Style with Collapsible Inline Form) -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold tracking-tight">Extrato de Movimentações Extras</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Mobília, anúncios e lucros acumulados.</p>
+              </div>
+              <button type="button" id="btn-toggle-ledger-form" onclick="toggleLedgerForm()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] transition no-print">
+                + Lançar
+              </button>
+            </div>
+
+            <form id="form-ledger-add" onsubmit="addLedgerEntry(event)" class="hidden space-y-2.5 p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] no-print text-xs">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[var(--muted-foreground)] mb-1" for="ledger-date">Data</label>
+                  <input id="ledger-date" type="date" required class="w-full rounded-lg px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[var(--muted-foreground)] mb-1" for="ledger-type">Tipo</label>
+                  <select id="ledger-type" class="w-full rounded-lg px-2.5 py-1.5 text-xs">
+                    <option value="out">Saída (- €)</option>
+                    <option value="in">Entrada (+ €)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[var(--muted-foreground)] mb-1" for="ledger-house">Imóvel</label>
+                  <select id="ledger-house" class="w-full rounded-lg px-2.5 py-1.5 text-xs"></select>
+                </div>
+                <div>
+                  <label class="block text-[var(--muted-foreground)] mb-1" for="ledger-amount">Valor (€)</label>
+                  <input id="ledger-amount" type="number" min="1" step="1" required placeholder="150" class="w-full rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[var(--muted-foreground)] mb-1" for="ledger-desc">Descrição</label>
+                <input id="ledger-desc" type="text" required placeholder="Ex: Cama + colchão Q5" class="w-full rounded-lg px-2.5 py-1.5 text-xs" />
+              </div>
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="toggleLedgerForm()" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)]">Cancelar</button>
+                <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Salvar Lançamento</button>
+              </div>
+            </form>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                    <th class="py-2 pr-2 font-medium">Data</th>
+                    <th class="py-2 pr-2 font-medium">Descrição</th>
+                    <th class="py-2 pr-2 font-medium text-right">Valor</th>
+                    <th class="py-2 font-medium text-right no-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="overview-ledger-body" class="divide-y divide-[var(--border)]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: IMÓVEIS & QUARTOS -->
+    <section id="tab-houses" class="hidden space-y-6">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="filter-houses-id" onchange="renderAll()" aria-label="Filtrar por imóvel" class="rounded-lg px-3 py-1.5 text-xs font-medium"></select>
+
+          <div id="filter-room-pills" class="inline-flex flex-wrap rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 text-xs">
+            <button type="button" onclick="setRoomStatusFilter('all')" data-status="all" class="room-filter-btn px-2.5 py-1 rounded-md font-medium transition">Todos</button>
+            <button type="button" onclick="setRoomStatusFilter('ocupado')" data-status="ocupado" class="room-filter-btn px-2.5 py-1 rounded-md font-medium transition">Ocupado</button>
+            <button type="button" onclick="setRoomStatusFilter('notice')" data-status="notice" class="room-filter-btn px-2.5 py-1 rounded-md font-medium transition">Notice</button>
+            <button type="button" onclick="setRoomStatusFilter('vago')" data-status="vago" class="room-filter-btn px-2.5 py-1 rounded-md font-medium transition">Vago</button>
+            <button type="button" onclick="setRoomStatusFilter('manutencao')" data-status="manutencao" class="room-filter-btn px-2.5 py-1 rounded-md font-medium transition">Manutenção</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="openHouseModal(null)" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition shrink-0">
+          + Novo Imóvel
+        </button>
+      </div>
+
+      <div id="houses-container" class="space-y-6"></div>
+    </section>
+
+    <!-- TAB 3: COBRANÇAS & BILLS -->
+    <section id="tab-billing" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Bills Input Table -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold tracking-tight">Rateio de Bills por Imóvel</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Lançamento mensal de consumo dividido automaticamente entre quartos ativos (Ocupado + Notice).</p>
+          </div>
+          <div id="billing-bills-houses" class="divide-y divide-[var(--border)]"></div>
+        </div>
+
+        <!-- Payment Account Info & Language -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold tracking-tight">Dados de Recebimento</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Inclusos automaticamente na mensagem do WhatsApp.</p>
+            </div>
+            <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 text-xs shrink-0">
+              <button type="button" id="btn-lang-pt" onclick="setWhatsappLang('pt')" class="px-2.5 py-1 rounded-md font-medium transition">PT-BR</button>
+              <button type="button" id="btn-lang-en" onclick="setWhatsappLang('en')" class="px-2.5 py-1 rounded-md font-medium transition">EN</button>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1" for="pay-account-name">Titular / Conta</label>
+              <input id="pay-account-name" type="text" class="w-full rounded-lg px-3 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1" for="pay-iban">IBAN (Revolut / AIB / Bank of Ireland)</label>
+              <input id="pay-iban" type="text" class="w-full rounded-lg px-3 py-1.5 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1" for="pay-revolut">Revolut Tag / Telefone</label>
+              <input id="pay-revolut" type="text" class="w-full rounded-lg px-3 py-1.5 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1" for="pay-note">Observação</label>
+              <input id="pay-note" type="text" class="w-full rounded-lg px-3 py-1.5 text-xs" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tenants Billing Table -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold tracking-tight">Faturas dos Inquilinos</h2>
+            <p id="billing-summary-sub" class="text-xs text-[var(--muted-foreground)]">Resumo de recebidos e pendentes no mês.</p>
+          </div>
+          <select id="filter-billing-house" onchange="renderAll()" aria-label="Filtrar faturas por imóvel" class="rounded-lg px-3 py-1.5 text-xs font-medium"></select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                <th class="py-2.5 pr-3 font-medium">Imóvel / Quarto</th>
+                <th class="py-2.5 pr-3 font-medium">Morador</th>
+                <th class="py-2.5 pr-3 font-medium text-right">Aluguel</th>
+                <th class="py-2.5 pr-3 font-medium text-right">Bills</th>
+                <th class="py-2.5 pr-3 font-medium text-right">Total</th>
+                <th class="py-2.5 pr-3 font-medium text-center">Status</th>
+                <th class="py-2.5 font-medium text-right">Cobrança</th>
+              </tr>
+            </thead>
+            <tbody id="billing-table-body" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CONTRATOS & OPERAÇÃO -->
+    <section id="tab-ops" class="hidden space-y-6">
+      <!-- Landlords Institutional Table -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold tracking-tight">Contratos com Landlords</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Repasse mensal aos proprietários, depósitos retidos e prazos de renovação.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                <th class="py-2.5 pr-3 font-medium">Imóvel</th>
+                <th class="py-2.5 pr-3 font-medium">Landlord / Contato</th>
+                <th class="py-2.5 pr-3 font-medium text-right">Aluguel</th>
+                <th class="py-2.5 pr-3 font-medium text-right">Depósito Retido</th>
+                <th class="py-2.5 pr-3 font-medium text-center">Vencimento</th>
+                <th class="py-2.5 pr-3 font-medium">Renovação</th>
+                <th class="py-2.5 pr-3 font-medium text-center">Repasse Mês</th>
+                <th class="py-2.5 font-medium text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="ops-landlords-body" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Checklists -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold tracking-tight">Vistorias &amp; Proteção de Depósito</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Checklists operacionais para resguardar devolução ao término do contrato.</p>
+          </div>
+          <div id="ops-checklists" class="divide-y divide-[var(--border)]"></div>
+        </div>
+
+        <!-- Maintenance Tickets -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold tracking-tight">Chamados de Manutenção &amp; Compras</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Chamados marcados como "Concluído" entram no custo operacional do mês.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="filter-ticket-status" onchange="renderAll()" aria-label="Filtrar chamados" class="rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="all">Todos</option>
+                <option value="aberto">Aberto</option>
+                <option value="andamento">Em andamento</option>
+                <option value="concluido">Concluído</option>
+              </select>
+              <button type="button" onclick="openTicketModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+                + Novo Chamado
+              </button>
+            </div>
+          </div>
+          <div id="ops-tickets-list" class="divide-y divide-[var(--border)]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SÓCIOS -->
+    <section id="tab-partners" class="hidden space-y-6">
+      <div id="partners-rule-banner" class="rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
+
+      <!-- Portfolio Allocation Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold tracking-tight">Composição Societária Atual</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Proporção de distribuição considerando capital aportado e atuação presencial em Dublin.</p>
+          </div>
+          <div id="partners-allocation-legend" class="flex flex-wrap items-center gap-4 text-xs"></div>
+        </div>
+        <div id="partners-allocation-bar" class="w-full h-2.5 rounded-full bg-[var(--content)] overflow-hidden flex"></div>
+      </div>
+
+      <!-- Partner Cards -->
+      <div id="partners-cards" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Comparison Table -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold tracking-tight">Projeção na Meta (<span id="partners-target-title">8</span> Casas): Todos em Dublin vs. Gabriel no Brasil</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Calculado sobre lucro médio atual (<span id="partners-avg-house" class="font-mono font-semibold text-[var(--foreground)]">€0</span>/casa) × meta de imóveis.
+            </p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                  <th class="py-2.5 pr-3 font-medium">Sócio</th>
+                  <th class="py-2.5 pr-3 font-medium text-right">% Todos Dublin</th>
+                  <th class="py-2.5 pr-3 font-medium text-right">Renda (Todos Dublin)</th>
+                  <th class="py-2.5 pr-3 font-medium text-right">% Gabriel Brasil</th>
+                  <th class="py-2.5 font-medium text-right">Renda (Gabriel Brasil)</th>
+                </tr>
+              </thead>
+              <tbody id="partners-comparison-body" class="divide-y divide-[var(--border)]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Split Rule Configuration -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-semibold tracking-tight">Parâmetros de Distribuição</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Defina a meta de imóveis e o peso entre capital inicial e operação local.</p>
+          </div>
+
+          <div class="space-y-4 text-xs">
+            <div>
+              <label class="block text-[var(--muted-foreground)] mb-1" for="input-target-houses">Meta de casas para liberar retiradas</label>
+              <input id="input-target-houses" type="number" min="1" max="30" step="1" class="w-full rounded-lg px-3 py-1.5 text-xs font-mono" />
+            </div>
+
+            <div>
+              <span class="block text-[var(--muted-foreground)] mb-1.5">Modo de cálculo das cotas</span>
+              <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 text-xs">
+                <button type="button" id="btn-split-auto" onclick="setSplitMode('auto')" class="px-3 py-1.5 rounded-md font-medium transition">Automático</button>
+                <button type="button" id="btn-split-manual" onclick="setSplitMode('manual')" class="px-3 py-1.5 rounded-md font-medium transition">Manual (%)</button>
+              </div>
+            </div>
+
+            <div id="split-auto-box" class="space-y-2.5 p-4 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+              <div class="flex items-center justify-between">
+                <label for="input-capital-weight" class="font-medium">Peso Capital vs. Operação Dublin</label>
+                <span id="val-capital-weight" class="font-mono font-semibold text-[var(--primary)]">50% / 50%</span>
+              </div>
+              <input id="input-capital-weight" type="range" min="0" max="100" step="5" class="w-full" />
+              <p class="text-[var(--muted-foreground)]">
+                Em 50%/50%, metade do lucro remunera igualmente o capital investido e a outra metade remunera quem atua presencialmente em Dublin.
+              </p>
+            </div>
+
+            <div id="split-manual-warning" class="hidden p-3.5 rounded-xl accent-panel-warning text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: HOUSE -->
+  <div id="modal-house" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4" onclick="onBackdropClick(event, 'modal-house')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 id="modal-house-title" class="text-base font-semibold">Novo Imóvel</h3>
+        <button type="button" onclick="closeModal('modal-house')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">Fechar</button>
+      </div>
+      <form id="form-house" onsubmit="saveHouseForm(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="house-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-name">Nome / Endereço curto</label>
+            <input id="house-name" type="text" required placeholder="Ex: Casa 3 — Lucan (D22)" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-landlord">Landlord / Agência</label>
+            <input id="house-landlord" type="text" required placeholder="Ex: Patrick Byrne" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-landlord-phone">Contato Landlord</label>
+            <input id="house-landlord-phone" type="text" placeholder="+353 87 000 0000" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-rent">Aluguel mensal ao Landlord (€)</label>
+            <input id="house-rent" type="number" min="500" step="50" required class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-deposit">Depósito pago ao Landlord (€)</label>
+            <input id="house-deposit" type="number" min="0" step="50" required class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-due-day">Dia vencimento Landlord</label>
+            <input id="house-due-day" type="number" min="1" max="31" required class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-renewal">Data renovação contrato</label>
+            <input id="house-renewal" type="date" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div id="house-initial-rooms-wrap">
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-initial-rooms">Qtd. quartos iniciais</label>
+            <input id="house-initial-rooms" type="number" min="1" max="10" value="5" class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-drywall-cost">Custo Drywall (€) (0 se não houver)</label>
+            <input id="house-drywall-cost" type="number" min="0" step="50" value="0" class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 pt-1">
+          <input id="house-has-drywall" type="checkbox" class="rounded" />
+          <span>Imóvel possui sala convertida em quarto (Drywall)</span>
+        </label>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
+          <button type="button" id="btn-delete-house" onclick="deleteCurrentHouse()" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--error)]">Excluir Imóvel</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('modal-house')" class="px-3.5 py-1.5 rounded-lg text-xs border border-[var(--border)]">Cancelar</button>
+            <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Salvar Imóvel</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ROOM -->
+  <div id="modal-room" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4" onclick="onBackdropClick(event, 'modal-room')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 id="modal-room-title" class="text-base font-semibold">Editar Quarto</h3>
+        <button type="button" onclick="closeModal('modal-room')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">Fechar</button>
+      </div>
+      <form id="form-room" onsubmit="saveRoomForm(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="room-house-id" />
+        <input type="hidden" id="room-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="room-label">Identificação do Quarto</label>
+            <input id="room-label" type="text" required placeholder="Ex: Q5 Drywall (Sala)" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="room-status">Status</label>
+            <select id="room-status" class="w-full rounded-lg px-3 py-2 text-xs">
+              <option value="ocupado">Ocupado</option>
+              <option value="notice">Notice (Aviso de Saída)</option>
+              <option value="vago">Vago</option>
+              <option value="manutencao">Em Manutenção</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="room-tenant">Nome do Inquilino</label>
+            <input id="room-tenant" type="text" placeholder="Ex: Lucas Mendes" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="room-phone">WhatsApp do Inquilino</label>
+            <input id="room-phone" type="text" placeholder="+353 83 000 0000" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="room-rent">Aluguel Mensal (€)</label>
+            <input id="room-rent" type="number" min="0" step="10" required class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="room-deposit">Depósito (€)</label>
+            <input id="room-deposit" type="number" min="0" step="10" required class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="room-move-in">Data de Entrada</label>
+            <input id="room-move-in" type="date" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="room-notice-date">Previsão de Saída (Notice)</label>
+            <input id="room-notice-date" type="date" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-4 pt-1">
+          <label class="flex items-center gap-2">
+            <input id="room-paid" type="checkbox" class="rounded" />
+            <span>Aluguel do mês pago</span>
+          </label>
+          <label class="flex items-center gap-2">
+            <input id="room-is-drywall" type="checkbox" class="rounded" />
+            <span>Quarto convertido via Drywall</span>
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
+          <button type="button" id="btn-delete-room" onclick="deleteCurrentRoom()" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--error)]">Excluir Quarto</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeModal('modal-room')" class="px-3.5 py-1.5 rounded-lg text-xs border border-[var(--border)]">Cancelar</button>
+            <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Salvar Quarto</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TICKET -->
+  <div id="modal-ticket" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4" onclick="onBackdropClick(event, 'modal-ticket')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 class="text-base font-semibold">Novo Chamado de Manutenção / Compra</h3>
+        <button type="button" onclick="closeModal('modal-ticket')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">Fechar</button>
+      </div>
+      <form id="form-ticket" onsubmit="saveTicketForm(event)" class="space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="ticket-house">Imóvel</label>
+            <select id="ticket-house" onchange="populateTicketRoomsSelect()" class="w-full rounded-lg px-3 py-2 text-xs"></select>
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="ticket-room">Quarto / Área</label>
+            <select id="ticket-room" class="w-full rounded-lg px-3 py-2 text-xs"></select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[var(--muted-foreground)] mb-1" for="ticket-desc">Descrição</label>
+            <input id="ticket-desc" type="text" required placeholder="Ex: Trocar fechadura ou verificar aquecedor" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="ticket-assignee">Responsável</label>
+            <select id="ticket-assignee" class="w-full rounded-lg px-3 py-2 text-xs">
+              <option value="Você">Você</option>
+              <option value="Edu">Edu</option>
+              <option value="Gabriel">Gabriel</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="ticket-cost">Custo Estimado / Real (€)</label>
+            <input id="ticket-cost" type="number" min="0" step="5" value="0" required class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+          <button type="button" onclick="closeModal('modal-ticket')" class="px-3.5 py-1.5 rounded-lg text-xs border border-[var(--border)]">Cancelar</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Criar Chamado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: WHATSAPP PREVIEW -->
+  <div id="modal-whatsapp" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4" onclick="onBackdropClick(event, 'modal-whatsapp')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 id="modal-wa-title" class="text-base font-semibold">Mensagem de Cobrança WhatsApp</h3>
+        <button type="button" onclick="closeModal('modal-whatsapp')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">Fechar</button>
+      </div>
+      <textarea id="modal-wa-text" rows="11" readonly class="w-full rounded-xl p-3.5 text-xs font-mono leading-relaxed"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <a id="modal-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--success)] hover:bg-[var(--content)]">Abrir no WhatsApp Web</a>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="copyFromModal()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Copiar Texto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl text-xs font-medium"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'dublin_sublet_admin_v1';
+      const THEME_KEY = 'dublin_sublet_theme_v1';
+      let memoryStore = null;
+      let currentTab = 'overview';
+      let roomStatusFilter = 'all';
+
+      function defaultState() {
+        return {
+          settings: {
+            currentMonth: '2026-12',
+            targetHouses: 8,
+            nextHouseCashNeed: 6000,
+            nextHouseMode: 'giro',
+            reservePct: 15,
+            hideValues: false,
+            paymentInfo: {
+              accountName: 'Dublin D22 Co-Living (Demo)',
+              iban: 'IE00 REVO 0000 0000 0000 00',
+              revolut: '@seurevolut',
+              note: 'Enviar comprovante no WhatsApp'
+            },
+            whatsappLang: 'pt',
+            splitMode: 'auto',
+            capitalWeightPct: 50
+          },
+          partners: [
+            { id: 'p1', name: 'Você', contribution: 2000, location: 'dublin', manualPct: 33.34 },
+            { id: 'p2', name: 'Edu', contribution: 2000, location: 'dublin', manualPct: 33.33 },
+            { id: 'p3', name: 'Gabriel', contribution: 2000, location: 'dublin', manualPct: 33.33 }
+          ],
+          houses: [
+            {
+              id: 'h1',
+              name: 'Casa 1 — Clondalkin (D22)',
+              landlord: 'Seán Murphy (D22 Lettings)',
+              landlordPhone: '+353 87 000 0010',
+              landlordRent: 3000,
+              landlordDeposit: 3000,
+              dueDay: 1,
+              startDate: '2026-10-01',
+              renewalDate: '2027-10-01',
+              landlordPaid: true,
+              hasDrywall: true,
+              drywallCost: 1400,
+              bills: { electric: 185, gas: 140, internet: 55, bins: 35, other: 0 },
+              checklist: [
+                { id: 'c1', label: 'Fotos e vídeo detalhados da vistoria de entrada', done: true },
+                { id: 'c2', label: 'Leitura inicial dos medidores (luz & gás)', done: true },
+                { id: 'c3', label: 'Autorização escrita do landlord para sublocação', done: true },
+                { id: 'c4', label: 'Detector de fumaça / CO e extintor checados', done: true },
+                { id: 'c5', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: false }
+              ],
+              rooms: [
+                { id: 'r101', label: 'Q1 Suíte', tenant: 'Lucas Mendes', phone: '+353 83 000 0001', status: 'ocupado', rent: 900, deposit: 900, paid: true, moveIn: '2026-10-05', noticeDate: '', isDrywall: false },
+                { id: 'r102', label: 'Q2 Duplo', tenant: 'Camila Rocha', phone: '+353 83 000 0002', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-10-05', noticeDate: '', isDrywall: false },
+                { id: 'r103', label: 'Q3 Individual', tenant: 'Rafael Costa', phone: '+353 83 000 0003', status: 'notice', rent: 850, deposit: 850, paid: true, moveIn: '2026-10-10', noticeDate: '2026-12-31', isDrywall: false },
+                { id: 'r104', label: 'Q4 Individual', tenant: 'Mariana Silva', phone: '+353 83 000 0004', status: 'ocupado', rent: 850, deposit: 850, paid: false, moveIn: '2026-10-12', noticeDate: '', isDrywall: false },
+                { id: 'r105', label: 'Q5 Drywall (Sala)', tenant: 'Bruno Alves', phone: '+353 83 000 0005', status: 'ocupado', rent: 800, deposit: 800, paid: true, moveIn: '2026-11-01', noticeDate: '', isDrywall: true }
+              ]
+            },
+            {
+              id: 'h2',
+              name: 'Casa 2 — Tallaght (D24)',
+              landlord: 'Aoife Kelly',
+              landlordPhone: '+353 86 000 0020',
+              landlordRent: 3000,
+              landlordDeposit: 3000,
+              dueDay: 5,
+              startDate: '2026-12-01',
+              renewalDate: '2027-12-01',
+              landlordPaid: true,
+              hasDrywall: false,
+              drywallCost: 0,
+              bills: { electric: 150, gas: 110, internet: 50, bins: 30, other: 0 },
+              checklist: [
+                { id: 'c21', label: 'Fotos e vídeo detalhados da vistoria de entrada', done: true },
+                { id: 'c22', label: 'Leitura inicial dos medidores (luz & gás)', done: true },
+                { id: 'c23', label: 'Autorização escrita do landlord para sublocação', done: true },
+                { id: 'c24', label: 'Detector de fumaça / CO e extintor checados', done: false },
+                { id: 'c25', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: false }
+              ],
+              rooms: [
+                { id: 'r201', label: 'Q1 Individual', tenant: 'Tiago Ferreira', phone: '+353 83 000 0006', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-12-01', noticeDate: '', isDrywall: false },
+                { id: 'r202', label: 'Q2 Individual', tenant: 'Juliana Lima', phone: '+353 83 000 0007', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-12-01', noticeDate: '', isDrywall: false },
+                { id: 'r203', label: 'Q3 Individual', tenant: 'Pedro Henrique', phone: '+353 83 000 0008', status: 'ocupado', rent: 850, deposit: 850, paid: false, moveIn: '2026-12-02', noticeDate: '', isDrywall: false },
+                { id: 'r204', label: 'Q4 Individual', tenant: 'Fernanda Souza', phone: '+353 83 000 0009', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-12-03', noticeDate: '', isDrywall: false },
+                { id: 'r205', label: 'Q5 Individual', tenant: '', phone: '', status: 'vago', rent: 850, deposit: 850, paid: false, moveIn: '', noticeDate: '', isDrywall: false }
+              ]
+            }
+          ],
+          tickets: [
+            { id: 't1', houseId: 'h1', roomId: 'r102', desc: 'Vedação e ajuste do radiador do Q2', assignee: 'Edu', cost: 65, status: 'concluido', createdAt: '2026-11-18' },
+            { id: 't2', houseId: 'h1', roomId: 'r103', desc: 'Vistoria de saída e pintura rápida pós-notice (Q3)', assignee: 'Você', cost: 120, status: 'andamento', createdAt: '2026-12-10' },
+            { id: 't3', houseId: 'h2', roomId: 'r205', desc: 'Comprar cama casal + colchão para anunciar Q5 no Daft', assignee: 'Gabriel', cost: 340, status: 'aberto', createdAt: '2026-12-12' }
+          ],
+          ledger: [
+            { id: 'l1', date: '2026-10-15', type: 'out', houseId: 'h1', desc: 'Mobília complementar e enxoval inicial Casa 1', amount: 450 },
+            { id: 'l2', date: '2026-11-28', type: 'out', houseId: 'h2', desc: 'Anúncio Daft.ie + fechaduras extras Casa 2', amount: 90 },
+            { id: 'l3', date: '2026-11-30', type: 'in', houseId: 'h1', desc: 'Lucro líquido acumulado meses anteriores (Out–Nov)', amount: 2500 }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          if (typeof localStorage !== 'undefined') {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && parsed.settings && Array.isArray(parsed.houses) && Array.isArray(parsed.partners)) {
+                if (typeof parsed.settings.hideValues !== 'boolean') parsed.settings.hideValues = false;
+                return parsed;
+              }
+            }
+          }
+        } catch (e) {}
+        if (memoryStore) return memoryStore;
+        return defaultState();
+      }
+
+      function saveState(st) {
+        memoryStore = st;
+        let persisted = false;
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+            persisted = true;
+          }
+        } catch (e) {}
+        const badge = document.getElementById('hdr-storage-badge');
+        if (badge) {
+          badge.textContent = persisted ? 'Salvo localmente' : 'Salvo em memória';
+        }
+      }
+
+      let state = loadState();
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function num(val) {
+        const n = Number(val);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function eur(val, decimals) {
+        const d = decimals == null ? 0 : decimals;
+        const n = num(val);
+        const sign = n < 0 ? '-' : '';
+        const abs = Math.abs(n);
+        return sign + '€' + abs.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+      }
+
+      function formatMoney(val, decimals, customState) {
+        const st = customState || state;
+        if (st && st.settings && st.settings.hideValues) {
+          return '€ ••••';
+        }
+        return eur(val, decimals);
+      }
+
+      function formatMonthLabel(ym) {
+        if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || 'Mês atual';
+        const parts = ym.split('-');
+        const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+        return months[mIdx] + '/' + parts[0];
+      }
+
+      function isRoomActive(room) {
+        return room.status === 'ocupado' || room.status === 'notice';
+      }
+
+      function statusDot(colorVar, label) {
+        return '<span class="inline-flex items-center gap-1.5 text-xs font-medium">' +
+          '<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(' + colorVar + ');"></span>' +
+          '<span>' + esc(label) + '</span>' +
+        '</span>';
+      }
+
+      function roomStatusIndicator(status) {
+        if (status === 'ocupado') return statusDot('--success', 'Ocupado');
+        if (status === 'notice') return statusDot('--warning', 'Notice');
+        if (status === 'vago') return statusDot('--error', 'Vago');
+        return statusDot('--muted-foreground', 'Manutenção');
+      }
+
+      function computeHouseMetrics(house, tickets) {
+        const rooms = Array.isArray(house.rooms) ? house.rooms : [];
+        const bills = house.bills || {};
+        const totalBills = num(bills.electric) + num(bills.gas) + num(bills.internet) + num(bills.bins) + num(bills.other);
+
+        const activeRooms = rooms.filter(isRoomActive);
+        const activeCount = activeRooms.length;
+        const vacantCount = rooms.filter(function (r) { return r.status === 'vago'; }).length;
+        const noticeCount = rooms.filter(function (r) { return r.status === 'notice'; }).length;
+        const maintenanceRoomsCount = rooms.filter(function (r) { return r.status === 'manutencao'; }).length;
+
+        const billSharePerRoom = activeCount > 0 ? totalBills / activeCount : 0;
+        const projectedRentRevenue = activeRooms.reduce(function (acc, r) { return acc + num(r.rent); }, 0);
+        const receivedRentRevenue = activeRooms.reduce(function (acc, r) { return acc + (r.paid ? num(r.rent) : 0); }, 0);
+        const pendingRentRevenue = projectedRentRevenue - receivedRentRevenue;
+        const tenantDepositsHeld = activeRooms.reduce(function (acc, r) { return acc + num(r.deposit); }, 0);
+
+        const houseTickets = (tickets || []).filter(function (t) { return t.houseId === house.id; });
+        const paidMaintenanceCost = houseTickets
+          .filter(function (t) { return t.status === 'concluido'; })
+          .reduce(function (acc, t) { return acc + num(t.cost); }, 0);
+
+        const netOperatingProfit = projectedRentRevenue - num(house.landlordRent) - paidMaintenanceCost;
+        const marginPct = projectedRentRevenue > 0 ? Math.round((netOperatingProfit / projectedRentRevenue) * 100) : 0;
+
+        const drywallRooms = rooms.filter(function (r) { return r.isDrywall; });
+        let drywallMonthlyRent = 0;
+        if (drywallRooms.length > 0) {
+          drywallMonthlyRent = drywallRooms.reduce(function (acc, r) { return acc + num(r.rent); }, 0);
+        } else if (house.hasDrywall && rooms.length > 0) {
+          drywallMonthlyRent = rooms.reduce(function (acc, r) { return acc + num(r.rent); }, 0) / rooms.length;
+        }
+        const drywallPaybackMonths = (house.hasDrywall && num(house.drywallCost) > 0 && drywallMonthlyRent > 0)
+          ? Math.ceil(num(house.drywallCost) / drywallMonthlyRent)
+          : 0;
+
+        return {
+          totalRooms: rooms.length,
+          activeCount: activeCount,
+          vacantCount: vacantCount,
+          noticeCount: noticeCount,
+          maintenanceRoomsCount: maintenanceRoomsCount,
+          occupancyPct: rooms.length > 0 ? Math.round((activeCount / rooms.length) * 100) : 0,
+          totalBills: totalBills,
+          billSharePerRoom: billSharePerRoom,
+          projectedRentRevenue: projectedRentRevenue,
+          receivedRentRevenue: receivedRentRevenue,
+          pendingRentRevenue: pendingRentRevenue,
+          tenantDepositsHeld: tenantDepositsHeld,
+          paidMaintenanceCost: paidMaintenanceCost,
+          netOperatingProfit: netOperatingProfit,
+          marginPct: marginPct,
+          drywallPaybackMonths: drywallPaybackMonths
+        };
+      }
+
+      function computePartnerShares(partners, settings, overrideDublinMap) {
+        const list = Array.isArray(partners) ? partners : [];
+        if (list.length === 0) return [];
+        const splitMode = settings.splitMode === 'manual' ? 'manual' : 'auto';
+        const capWeight = Math.max(0, Math.min(100, num(settings.capitalWeightPct))) / 100;
+        const opWeight = 1 - capWeight;
+
+        const effectiveLocations = list.map(function (p) {
+          if (overrideDublinMap && overrideDublinMap[p.id]) return overrideDublinMap[p.id];
+          return p.location === 'brasil' ? 'brasil' : 'dublin';
+        });
+
+        if (splitMode === 'manual' && !overrideDublinMap) {
+          const sumManual = list.reduce(function (acc, p) { return acc + Math.max(0, num(p.manualPct)); }, 0);
+          return list.map(function (p, idx) {
+            const rawPct = Math.max(0, num(p.manualPct));
+            const normShare = sumManual > 0 ? rawPct / sumManual : 1 / list.length;
+            return {
+              id: p.id,
+              name: p.name,
+              location: effectiveLocations[idx],
+              rawPct: rawPct,
+              pct: normShare * 100,
+              share: normShare,
+              manualSum: sumManual
+            };
+          });
+        }
+
+        const totalContrib = list.reduce(function (acc, p) { return acc + Math.max(0, num(p.contribution)); }, 0);
+        const dublinCount = effectiveLocations.filter(function (loc) { return loc === 'dublin'; }).length;
+
+        return list.map(function (p, idx) {
+          const capPart = totalContrib > 0 ? (Math.max(0, num(p.contribution)) / totalContrib) : (1 / list.length);
+          let share = 0;
+          if (dublinCount === 0) {
+            share = capPart;
+          } else {
+            const isDublin = effectiveLocations[idx] === 'dublin';
+            const opPart = isDublin ? (1 / dublinCount) : 0;
+            share = capWeight * capPart + opWeight * opPart;
+          }
+          return {
+            id: p.id,
+            name: p.name,
+            location: effectiveLocations[idx],
+            rawPct: share * 100,
+            pct: share * 100,
+            share: share,
+            manualSum: 100
+          };
+        });
+      }
+
+      function computePortfolioMetrics(st) {
+        const houses = Array.isArray(st.houses) ? st.houses : [];
+        const tickets = Array.isArray(st.tickets) ? st.tickets : [];
+        const ledger = Array.isArray(st.ledger) ? st.ledger : [];
+        const partners = Array.isArray(st.partners) ? st.partners : [];
+        const settings = st.settings || {};
+
+        const houseResults = houses.map(function (h) {
+          return { house: h, metrics: computeHouseMetrics(h, tickets) };
+        });
+
+        let totalRooms = 0;
+        let activeRooms = 0;
+        let vacantRooms = 0;
+        let noticeRooms = 0;
+        let pendingRentCount = 0;
+        let projectedRentRevenue = 0;
+        let receivedRentRevenue = 0;
+        let tenantDepositsHeld = 0;
+        let landlordDepositsPaid = 0;
+        let totalLandlordRent = 0;
+        let totalLandlordPaid = 0;
+        let totalDrywallCost = 0;
+        let netOperatingProfit = 0;
+
+        houseResults.forEach(function (hr) {
+          const h = hr.house;
+          const m = hr.metrics;
+          totalRooms += m.totalRooms;
+          activeRooms += m.activeCount;
+          vacantRooms += m.vacantCount;
+          noticeRooms += m.noticeCount;
+          projectedRentRevenue += m.projectedRentRevenue;
+          receivedRentRevenue += m.receivedRentRevenue;
+          tenantDepositsHeld += m.tenantDepositsHeld;
+          landlordDepositsPaid += num(h.landlordDeposit);
+          totalLandlordRent += num(h.landlordRent);
+          if (h.landlordPaid) totalLandlordPaid += num(h.landlordRent);
+          if (h.hasDrywall) totalDrywallCost += num(h.drywallCost);
+          netOperatingProfit += m.netOperatingProfit;
+
+          (h.rooms || []).forEach(function (r) {
+            if (isRoomActive(r) && !r.paid) pendingRentCount += 1;
+          });
+        });
+
+        const totalContributions = partners.reduce(function (acc, p) { return acc + num(p.contribution); }, 0);
+        const ticketsPaidCost = tickets
+          .filter(function (t) { return t.status === 'concluido'; })
+          .reduce(function (acc, t) { return acc + num(t.cost); }, 0);
+        const openTicketsCount = tickets.filter(function (t) { return t.status !== 'concluido'; }).length;
+
+        const ledgerNet = ledger.reduce(function (acc, entry) {
+          const amt = num(entry.amount);
+          return acc + (entry.type === 'in' ? amt : -amt);
+        }, 0);
+
+        const currentMonthCashNet = receivedRentRevenue - totalLandlordPaid;
+        const cashInBank = totalContributions + tenantDepositsHeld - landlordDepositsPaid - totalDrywallCost - ticketsPaidCost + ledgerNet + currentMonthCashNet;
+        const freeEquityCash = cashInBank - tenantDepositsHeld;
+        const reservePct = Math.max(0, Math.min(100, num(settings.reservePct)));
+        const recommendedReserve = Math.round(tenantDepositsHeld * (reservePct / 100));
+        const deployableForNextHouse = Math.max(0, cashInBank - recommendedReserve);
+
+        const nextHouseTarget = settings.nextHouseMode === 'bruto' ? 6000 : 3000;
+        const nextHouseMissing = Math.max(0, nextHouseTarget - deployableForNextHouse);
+        const nextHouseProgressPct = nextHouseTarget > 0 ? Math.min(100, Math.round((deployableForNextHouse / nextHouseTarget) * 100)) : 100;
+
+        const targetHouses = Math.max(1, num(settings.targetHouses) || 8);
+        const goalReached = houses.length >= targetHouses;
+        const avgProfitPerHouse = houses.length > 0 ? netOperatingProfit / houses.length : 0;
+        const projectedProfitAtGoal = avgProfitPerHouse * targetHouses;
+
+        const partnerShares = computePartnerShares(partners, settings, null);
+        const allDublinShares = computePartnerShares(partners, { splitMode: 'auto', capitalWeightPct: settings.capitalWeightPct }, { p1: 'dublin', p2: 'dublin', p3: 'dublin' });
+        const gabrielBrShares = computePartnerShares(partners, { splitMode: 'auto', capitalWeightPct: settings.capitalWeightPct }, { p1: 'dublin', p2: 'dublin', p3: 'brasil' });
+
+        return {
+          houseResults: houseResults,
+          houseCount: houses.length,
+          targetHouses: targetHouses,
+          goalReached: goalReached,
+          totalRooms: totalRooms,
+          activeRooms: activeRooms,
+          vacantRooms: vacantRooms,
+          noticeRooms: noticeRooms,
+          occupancyPct: totalRooms > 0 ? Math.round((activeRooms / totalRooms) * 100) : 0,
+          pendingRentCount: pendingRentCount,
+          openTicketsCount: openTicketsCount,
+          projectedRentRevenue: projectedRentRevenue,
+          receivedRentRevenue: receivedRentRevenue,
+          pendingRentTotal: projectedRentRevenue - receivedRentRevenue,
+          totalLandlordRent: totalLandlordRent,
+          totalLandlordPaid: totalLandlordPaid,
+          ticketsPaidCost: ticketsPaidCost,
+          netOperatingProfit: netOperatingProfit,
+          avgProfitPerHouse: avgProfitPerHouse,
+          projectedProfitAtGoal: projectedProfitAtGoal,
+          totalContributions: totalContributions,
+          tenantDepositsHeld: tenantDepositsHeld,
+          landlordDepositsPaid: landlordDepositsPaid,
+          totalDrywallCost: totalDrywallCost,
+          ledgerNet: ledgerNet,
+          currentMonthCashNet: currentMonthCashNet,
+          cashInBank: cashInBank,
+          freeEquityCash: freeEquityCash,
+          reservePct: reservePct,
+          recommendedReserve: recommendedReserve,
+          deployableForNextHouse: deployableForNextHouse,
+          nextHouseTarget: nextHouseTarget,
+          nextHouseMissing: nextHouseMissing,
+          nextHouseProgressPct: nextHouseProgressPct,
+          partnerShares: partnerShares,
+          allDublinShares: allDublinShares,
+          gabrielBrShares: gabrielBrShares
+        };
+      }
+
+      function buildWhatsAppMessage(house, room, metrics, settings) {
+        const pay = (settings && settings.paymentInfo) || {};
+        const monthText = formatMonthLabel(settings && settings.currentMonth);
+        const billShare = metrics.billSharePerRoom;
+        const totalDue = num(room.rent) + billShare;
+        const tenantName = (room.tenant || '').trim() || 'Inquilino(a)';
+
+        if (settings && settings.whatsappLang === 'en') {
+          return [
+            'Hi ' + tenantName + ', how are you?',
+            'Here is the rent + bills breakdown for ' + monthText + ' (' + house.name + ' • ' + room.label + '):',
+            '',
+            '• Rent: ' + eur(room.rent, 2),
+            '• Bills share (' + metrics.activeCount + ' active rooms / total ' + eur(metrics.totalBills, 2) + '): ' + eur(billShare, 2),
+            '• Total due: ' + eur(totalDue, 2),
+            '',
+            'Payment details:',
+            '• Account: ' + (pay.accountName || '-'),
+            '• IBAN: ' + (pay.iban || '-'),
+            '• Revolut: ' + (pay.revolut || '-'),
+            pay.note ? ('Note: ' + pay.note) : ''
+          ].filter(Boolean).join('\n');
+        }
+
+        return [
+          'Oi ' + tenantName + ', tudo bem?',
+          'Segue o fechamento de ' + monthText + ' (' + house.name + ' • ' + room.label + '):',
+          '',
+          '• Aluguel: ' + eur(room.rent, 2),
+          '• Rateio de Bills (' + metrics.activeCount + ' quartos ativos / total ' + eur(metrics.totalBills, 2) + '): ' + eur(billShare, 2),
+          '• Total do mês: ' + eur(totalDue, 2),
+          '',
+          'Dados para pagamento:',
+          '• Titular: ' + (pay.accountName || '-'),
+          '• IBAN: ' + (pay.iban || '-'),
+          '• Revolut: ' + (pay.revolut || '-'),
+          pay.note ? ('Obs: ' + pay.note) : ''
+        ].filter(Boolean).join('\n');
+      }
+
+      function updateThemeLabel() {
+        const isDark = document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('dark');
+        const lbl = document.getElementById('lbl-theme');
+        if (lbl) lbl.textContent = isDark ? 'Tema claro' : 'Tema escuro';
+      }
+
+      window.toggleTheme = function () {
+        if (!document.documentElement || !document.documentElement.classList) return;
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+          }
+        } catch (e) {}
+        updateThemeLabel();
+      };
+
+      window.__DUBLIN_ADMIN__ = {
+        computeHouseMetrics: computeHouseMetrics,
+        computePartnerShares: computePartnerShares,
+        computePortfolioMetrics: computePortfolioMetrics,
+        buildWhatsAppMessage: buildWhatsAppMessage,
+        formatMoney: formatMoney,
+        eur: eur,
+        toggleTheme: window.toggleTheme,
+        getState: function () { return state; }
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+      }
+
+      function switchTab(tabId) {
+        currentTab = tabId;
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.setAttribute('aria-selected', btn.dataset.tab === tabId ? 'true' : 'false');
+        });
+        ['overview', 'houses', 'billing', 'ops', 'partners'].forEach(function (id) {
+          const panel = document.getElementById('tab-' + id);
+          if (panel) panel.classList.toggle('hidden', id !== tabId);
+        });
+      }
+
+      function renderHeaderAndHero(pm) {
+        updateThemeLabel();
+
+        const monthInput = document.getElementById('input-current-month');
+        if (monthInput && monthInput.value !== state.settings.currentMonth) {
+          monthInput.value = state.settings.currentMonth;
+        }
+
+        const isHidden = Boolean(state.settings.hideValues);
+        const lblPrivacy = document.getElementById('lbl-privacy');
+        if (lblPrivacy) lblPrivacy.textContent = isHidden ? 'Mostrar valores' : 'Ocultar valores';
+
+        const metaBadge = document.getElementById('hdr-meta-badge');
+        if (metaBadge) {
+          metaBadge.textContent = 'Meta: ' + pm.targetHouses + ' casas • ' + (pm.goalReached ? 'Retiradas liberadas' : 'Reinvestimento 100%');
+        }
+
+        document.getElementById('hero-cash-balance').textContent = formatMoney(pm.cashInBank);
+        const profEl = document.getElementById('hero-month-profit');
+        profEl.textContent = 'Lucro líquido no mês: ' + (pm.netOperatingProfit >= 0 && !isHidden ? '+' : '') + formatMoney(pm.netOperatingProfit);
+        profEl.className = 'font-medium tabular-nums ' + (pm.netOperatingProfit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]');
+
+        document.getElementById('hero-occupancy-line').textContent = 'Ocupação: ' + pm.occupancyPct + '% (' + pm.activeRooms + '/' + pm.totalRooms + ' quartos)';
+
+        const freeEl = document.getElementById('hero-free-cash');
+        freeEl.textContent = formatMoney(pm.freeEquityCash);
+        freeEl.className = 'text-base sm:text-lg font-semibold tabular-nums ' + (pm.freeEquityCash >= 0 ? 'text-[var(--foreground)]' : 'text-[var(--warning)]');
+
+        document.getElementById('hero-tenant-deposits').textContent = formatMoney(pm.tenantDepositsHeld);
+        document.getElementById('hero-monthly-rev').textContent = formatMoney(pm.receivedRentRevenue);
+        document.getElementById('hero-monthly-rev-sub').textContent = 'Previsto: ' + formatMoney(pm.projectedRentRevenue);
+
+        document.getElementById('hero-goal-houses').textContent = pm.houseCount + ' / ' + pm.targetHouses;
+        const pctHouses = Math.min(100, Math.round((pm.houseCount / pm.targetHouses) * 100));
+        document.getElementById('hero-goal-bar').style.width = pctHouses + '%';
+        const left = Math.max(0, pm.targetHouses - pm.houseCount);
+        document.getElementById('hero-goal-sub').textContent = pm.goalReached ? 'Meta atingida' : ('Faltam ' + left + ' casa(s)');
+      }
+
+      function renderOverview(pm) {
+        const alertItems = [];
+        if (pm.pendingRentCount > 0) {
+          alertItems.push({ dot: '--warning', text: pm.pendingRentCount + ' aluguel(éis) pendente(s) (' + formatMoney(pm.pendingRentTotal) + ')', tab: 'billing' });
+        }
+        if (pm.noticeRooms > 0) {
+          alertItems.push({ dot: '--warning', text: pm.noticeRooms + ' quarto(s) em notice', tab: 'houses' });
+        }
+        if (pm.vacantRooms > 0) {
+          alertItems.push({ dot: '--error', text: pm.vacantRooms + ' quarto(s) vago(s)', tab: 'houses' });
+        }
+        if (pm.openTicketsCount > 0) {
+          alertItems.push({ dot: '--primary', text: pm.openTicketsCount + ' chamado(s) aberto(s)', tab: 'ops' });
+        }
+
+        const alertsEl = document.getElementById('overview-alerts');
+        if (alertItems.length === 0) {
+          alertsEl.innerHTML = '<div class="flex items-center gap-2 text-[var(--success)] font-medium"><span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--success);"></span><span>Operação 100% em dia neste mês — sem pendências de aluguel, vacância ou manutenção.</span></div>';
+        } else {
+          alertsEl.innerHTML = '<span class="text-[var(--muted-foreground)] font-medium">Atenção:</span>' + alertItems.map(function (a) {
+            return '<button type="button" onclick="window.__goTab(\'' + a.tab + '\')" class="inline-flex items-center gap-1.5 hover:underline transition">' +
+              '<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(' + a.dot + ');"></span>' +
+              '<span>' + esc(a.text) + '</span>' +
+            '</button>';
+          }).join('');
+        }
+
+        // Portfolio Table
+        const portBody = document.getElementById('overview-portfolio-body');
+        if (pm.houseResults.length === 0) {
+          portBody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-xs text-[var(--muted-foreground)]">Nenhum imóvel cadastrado. Clique em "+ Nova Casa" para começar.</td></tr>';
+        } else {
+          portBody.innerHTML = pm.houseResults.map(function (hr) {
+            const h = hr.house;
+            const m = hr.metrics;
+            const barW = Math.max(0, Math.min(100, m.marginPct));
+            return '<tr class="row-hover cursor-pointer transition" onclick="window.__goHouse(\'' + esc(h.id) + '\')">' +
+              '<td class="py-3 pr-3"><div class="font-medium text-[var(--foreground)]">' + esc(h.name) + '</div><div class="text-xs text-[var(--muted-foreground)]">' + esc(h.landlord) + '</div></td>' +
+              '<td class="py-3 pr-3 text-right font-mono tabular-nums">' + m.activeCount + '/' + m.totalRooms + ' <span class="text-xs text-[var(--muted-foreground)]">(' + m.occupancyPct + '%)</span></td>' +
+              '<td class="py-3 pr-3 text-right font-mono tabular-nums">' + formatMoney(m.projectedRentRevenue) + '</td>' +
+              '<td class="py-3 pr-3 text-right font-mono tabular-nums text-[var(--muted-foreground)]">' + formatMoney(h.landlordRent) + '</td>' +
+              '<td class="py-3 pr-3 text-right font-mono font-semibold tabular-nums ' + (m.netOperatingProfit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]') + '">' + formatMoney(m.netOperatingProfit) + '</td>' +
+              '<td class="py-3 text-right"><div class="inline-flex items-center justify-end gap-2">' +
+                '<div class="hidden sm:block w-12 h-1.5 rounded-full bg-[var(--content)] overflow-hidden"><div class="h-full bg-[var(--success)]" style="width:' + barW + '%"></div></div>' +
+                '<span class="font-mono text-xs tabular-nums">' + m.marginPct + '%</span>' +
+              '</div></td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        // Cash Breakdown
+        const reserveInput = document.getElementById('input-reserve-pct');
+        if (reserveInput && Number(reserveInput.value) !== pm.reservePct) reserveInput.value = pm.reservePct;
+
+        const isHidden = Boolean(state.settings.hideValues);
+        const cashRows = [
+          { label: 'Aporte inicial dos sócios', val: formatMoney(pm.totalContributions), cls: '' },
+          { label: 'Depósitos de inquilinos em custódia', val: (isHidden ? '' : '+') + formatMoney(pm.tenantDepositsHeld), cls: 'text-[var(--primary)]' },
+          { label: 'Depósitos retidos com landlords', val: formatMoney(-pm.landlordDepositsPaid), cls: 'text-[var(--muted-foreground)]' },
+          { label: 'Obras de drywall realizadas', val: formatMoney(-pm.totalDrywallCost), cls: 'text-[var(--muted-foreground)]' },
+          { label: 'Manutenções concluídas', val: formatMoney(-pm.ticketsPaidCost), cls: 'text-[var(--muted-foreground)]' },
+          { label: 'Movimentações extras (mobília, anúncios & acumulados)', val: (pm.ledgerNet >= 0 && !isHidden ? '+' : '') + formatMoney(pm.ledgerNet), cls: pm.ledgerNet >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]' },
+          { label: 'Fluxo líquido do mês (recebido − landlords pagos)', val: (pm.currentMonthCashNet >= 0 && !isHidden ? '+' : '') + formatMoney(pm.currentMonthCashNet), cls: pm.currentMonthCashNet >= 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]' }
+        ];
+
+        document.getElementById('overview-cash-breakdown').innerHTML = cashRows.map(function (row) {
+          return '<div class="py-2.5 flex items-center justify-between gap-4">' +
+            '<span class="text-xs text-[var(--muted-foreground)]">' + esc(row.label) + '</span>' +
+            '<span class="font-mono font-medium tabular-nums shrink-0 ' + row.cls + '">' + esc(row.val) + '</span>' +
+          '</div>';
+        }).join('') +
+        '<div class="pt-3 flex items-center justify-between gap-4 font-semibold">' +
+          '<span class="text-sm">Saldo Real em Conta</span>' +
+          '<span class="font-mono text-base tabular-nums text-[var(--primary)]">' + formatMoney(pm.cashInBank) + '</span>' +
+        '</div>';
+
+        // Next Acquisition SVG Ring
+        const isGiro = state.settings.nextHouseMode !== 'bruto';
+        document.getElementById('btn-mode-giro').className = 'px-2.5 py-1 rounded-md font-medium transition ' + (isGiro ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]');
+        document.getElementById('btn-mode-bruto').className = 'px-2.5 py-1 rounded-md font-medium transition ' + (!isGiro ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]');
+
+        const readyNext = pm.nextHouseMissing === 0;
+        const pct = pm.nextHouseProgressPct;
+        const radius = 44;
+        const circumference = 2 * Math.PI * radius;
+        const dashOffset = circumference * (1 - pct / 100);
+        const ringColor = readyNext ? 'var(--success)' : 'var(--primary)';
+
+        document.getElementById('overview-next-house').innerHTML =
+          '<div class="flex items-center gap-5">' +
+            '<svg width="112" height="112" viewBox="0 0 112 112" class="shrink-0">' +
+              '<circle cx="56" cy="56" r="' + radius + '" fill="none" stroke="var(--content)" stroke-width="8" />' +
+              '<circle cx="56" cy="56" r="' + radius + '" fill="none" stroke="' + ringColor + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + circumference.toFixed(2) + '" stroke-dashoffset="' + dashOffset.toFixed(2) + '" transform="rotate(-90 56 56)" />' +
+              '<text x="56" y="53" text-anchor="middle" fill="var(--foreground)" font-size="20" font-weight="600">' + pct + '%</text>' +
+              '<text x="56" y="70" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Casa ' + (pm.houseCount + 1) + '</text>' +
+            '</svg>' +
+            '<div class="space-y-1 min-w-0">' +
+              '<div class="text-xs font-medium ' + (readyNext ? 'text-[var(--success)]' : 'text-[var(--primary)]') + '">' +
+                (readyNext ? ('Disponível para Casa ' + (pm.houseCount + 1)) : ('Falta para Casa ' + (pm.houseCount + 1))) +
+              '</div>' +
+              '<div class="text-2xl font-semibold tabular-nums">' +
+                (readyNext ? formatMoney(pm.deployableForNextHouse) : formatMoney(pm.nextHouseMissing)) +
+              '</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">Alvo: ' + formatMoney(pm.nextHouseTarget) + ' (' + (isGiro ? 'giro depósitos' : 'entrada bruta') + ')</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="border-t border-[var(--border)] pt-3 space-y-2 text-xs">' +
+            '<div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Reserva de segurança (' + pm.reservePct + '% dos depósitos)</span><span class="font-mono font-medium">' + formatMoney(pm.recommendedReserve) + '</span></div>' +
+            '<div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Capital utilizável pós-reserva</span><span class="font-mono font-semibold text-[var(--primary)]">' + formatMoney(pm.deployableForNextHouse) + '</span></div>' +
+          '</div>';
+
+        // Ledger selects & table
+        const ledgerHouseSel = document.getElementById('ledger-house');
+        const prevLedgerHouse = ledgerHouseSel.value;
+        ledgerHouseSel.innerHTML = '<option value="">Geral</option>' + state.houses.map(function (h) {
+          return '<option value="' + esc(h.id) + '">' + esc(h.name) + '</option>';
+        }).join('');
+        if (prevLedgerHouse) ledgerHouseSel.value = prevLedgerHouse;
+
+        const ledgerDateInput = document.getElementById('ledger-date');
+        if (ledgerDateInput && !ledgerDateInput.value) ledgerDateInput.value = '2026-12-14';
+
+        const houseNameMap = {};
+        state.houses.forEach(function (h) { houseNameMap[h.id] = h.name; });
+
+        const ledgerBody = document.getElementById('overview-ledger-body');
+        if (state.ledger.length === 0) {
+          ledgerBody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-xs text-[var(--muted-foreground)]">Nenhum lançamento extra registrado.</td></tr>';
+        } else {
+          ledgerBody.innerHTML = state.ledger.slice().reverse().map(function (entry) {
+            const isIn = entry.type === 'in';
+            const signedVal = (isIn ? (isHidden ? '' : '+') : (isHidden ? '' : '-')) + formatMoney(entry.amount);
+            return '<tr class="row-hover">' +
+              '<td class="py-2.5 pr-2 font-mono text-[var(--muted-foreground)] whitespace-nowrap">' + esc(entry.date) + '</td>' +
+              '<td class="py-2.5 pr-2"><div class="text-[var(--foreground)]">' + esc(entry.desc) + '</div><div class="text-xs text-[var(--muted-foreground)]">' + esc(houseNameMap[entry.houseId] || 'Geral') + '</div></td>' +
+              '<td class="py-2.5 pr-2 text-right font-mono font-medium whitespace-nowrap ' + (isIn ? 'text-[var(--success)]' : 'text-[var(--error)]') + '">' + signedVal + '</td>' +
+              '<td class="py-2.5 text-right no-print"><button type="button" onclick="deleteLedgerEntry(\'' + esc(entry.id) + '\')" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition" aria-label="Remover">✕</button></td>' +
+            '</tr>';
+          }).join('');
+        }
+      }
+
+      function renderHousesTab(pm) {
+        const houseFilterEl = document.getElementById('filter-houses-id');
+        const prevHouseFilter = houseFilterEl.value || 'all';
+        houseFilterEl.innerHTML = '<option value="all">Todos os imóveis (' + state.houses.length + ')</option>' + state.houses.map(function (h) {
+          return '<option value="' + esc(h.id) + '">' + esc(h.name) + '</option>';
+        }).join('');
+        houseFilterEl.value = state.houses.some(function (h) { return h.id === prevHouseFilter; }) ? prevHouseFilter : 'all';
+
+        document.querySelectorAll('.room-filter-btn').forEach(function (btn) {
+          const active = btn.dataset.status === roomStatusFilter;
+          btn.className = 'room-filter-btn px-2.5 py-1 rounded-md font-medium transition ' + (active ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]');
+        });
+
+        const container = document.getElementById('houses-container');
+        const filteredHouses = pm.houseResults.filter(function (hr) {
+          return houseFilterEl.value === 'all' || hr.house.id === houseFilterEl.value;
+        });
+
+        if (filteredHouses.length === 0) {
+          container.innerHTML = '<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center text-xs text-[var(--muted-foreground)]">Nenhum imóvel encontrado.</div>';
+          return;
+        }
+
+        container.innerHTML = filteredHouses.map(function (hr) {
+          const h = hr.house;
+          const m = hr.metrics;
+          const filteredRooms = (h.rooms || []).filter(function (r) {
+            return roomStatusFilter === 'all' || r.status === roomStatusFilter;
+          });
+
+          const drywallEl = h.hasDrywall
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium pill-subtle">Drywall • Payback ' + (m.drywallPaybackMonths || 1) + 'm</span>'
+            : '<button type="button" onclick="convertDrywallRoom(\'' + esc(h.id) + '\')" class="px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--primary)] hover:bg-[var(--content)] transition">+ Converter Sala Drywall</button>';
+
+          const roomsRows = filteredRooms.length === 0
+            ? '<tr><td colspan="8" class="py-4 text-center text-xs text-[var(--muted-foreground)]">Nenhum quarto corresponde ao filtro selecionado.</td></tr>'
+            : filteredRooms.map(function (r) {
+                const active = isRoomActive(r);
+                return '<tr class="row-hover">' +
+                  '<td class="py-3 pr-3 font-medium">' + esc(r.label) + (r.isDrywall ? ' <span class="text-xs text-[var(--primary)]">• Drywall</span>' : '') + '</td>' +
+                  '<td class="py-3 pr-3"><div>' + esc(r.tenant || '—') + '</div>' + (r.status === 'notice' && r.noticeDate ? '<div class="text-xs text-[var(--warning)]">Saída: ' + esc(r.noticeDate) + '</div>' : '') + '</td>' +
+                  '<td class="py-3 pr-3 whitespace-nowrap">' + roomStatusIndicator(r.status) + '</td>' +
+                  '<td class="py-3 pr-3 text-right font-mono tabular-nums">' + formatMoney(r.rent) + '</td>' +
+                  '<td class="py-3 pr-3 text-right font-mono tabular-nums text-[var(--muted-foreground)]">' + (active ? formatMoney(m.billSharePerRoom, 2) : '—') + '</td>' +
+                  '<td class="py-3 pr-3 text-right font-mono tabular-nums text-[var(--muted-foreground)]">' + formatMoney(r.deposit) + '</td>' +
+                  '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
+                    (active
+                      ? '<button type="button" onclick="toggleRoomPaid(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)]">' +
+                          '<span class="w-1.5 h-1.5 rounded-full" style="background-color: var(' + (r.paid ? '--success' : '--warning') + ');"></span>' +
+                          '<span>' + (r.paid ? 'Pago' : 'Pendente') + '</span>' +
+                        '</button>'
+                      : '<span class="text-xs text-[var(--muted-foreground)]">—</span>') +
+                  '</td>' +
+                  '<td class="py-3 text-right"><button type="button" onclick="openRoomModal(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="text-xs font-medium text-[var(--primary)] hover:underline">Editar</button></td>' +
+                '</tr>';
+              }).join('');
+
+          return '<article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">' +
+            '<div class="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--border)]">' +
+              '<div class="space-y-1">' +
+                '<div class="flex flex-wrap items-center gap-2.5">' +
+                  '<h3 class="text-base font-semibold tracking-tight">' + esc(h.name) + '</h3>' +
+                  drywallEl +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">' +
+                  '<span>Ocupação: <strong class="text-[var(--foreground)] font-mono">' + m.activeCount + '/' + m.totalRooms + '</strong></span>' +
+                  '<span>Receita: <strong class="text-[var(--foreground)] font-mono">' + formatMoney(m.projectedRentRevenue) + '</strong></span>' +
+                  '<span>Landlord: <strong class="text-[var(--foreground)] font-mono">' + formatMoney(h.landlordRent) + '</strong></span>' +
+                  '<span>Lucro Líq.: <strong class="font-mono ' + (m.netOperatingProfit >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]') + '">' + formatMoney(m.netOperatingProfit) + '</strong></span>' +
+                  '<span>Bills/quarto: <strong class="text-[var(--foreground)] font-mono">' + formatMoney(m.billSharePerRoom, 2) + '</strong></span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                '<button type="button" onclick="openHouseModal(\'' + esc(h.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)]">Editar Imóvel</button>' +
+                '<button type="button" onclick="openRoomModal(\'' + esc(h.id) + '\', null)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">+ Quarto</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="px-5 sm:px-6 overflow-x-auto">' +
+              '<table class="w-full text-left border-collapse text-xs sm:text-sm">' +
+                '<thead>' +
+                  '<tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">' +
+                    '<th class="py-2.5 pr-3 font-medium">Quarto</th>' +
+                    '<th class="py-2.5 pr-3 font-medium">Morador</th>' +
+                    '<th class="py-2.5 pr-3 font-medium">Status</th>' +
+                    '<th class="py-2.5 pr-3 font-medium text-right">Aluguel</th>' +
+                    '<th class="py-2.5 pr-3 font-medium text-right">Bills est.</th>' +
+                    '<th class="py-2.5 pr-3 font-medium text-right">Depósito</th>' +
+                    '<th class="py-2.5 pr-3 font-medium text-center">Mês</th>' +
+                    '<th class="py-2.5 font-medium text-right">Ação</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody class="divide-y divide-[var(--border)]">' + roomsRows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      function renderBillingTab(pm) {
+        const billsContainer = document.getElementById('billing-bills-houses');
+        billsContainer.innerHTML = pm.houseResults.map(function (hr) {
+          const h = hr.house;
+          const m = hr.metrics;
+          const b = h.bills || {};
+          return '<div class="py-4 first:pt-0 last:pb-0 space-y-3">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="text-sm font-semibold">' + esc(h.name) + '</div>' +
+              '<div class="text-xs font-mono text-[var(--muted-foreground)]">Total: <strong class="text-[var(--foreground)]">' + formatMoney(m.totalBills, 2) + '</strong> ÷ ' + m.activeCount + ' ativos = <strong class="text-[var(--primary)]">' + formatMoney(m.billSharePerRoom, 2) + '/quarto</strong></div>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">' +
+              [
+                { k: 'electric', lbl: 'Luz (€)' },
+                { k: 'gas', lbl: 'Gás (€)' },
+                { k: 'internet', lbl: 'Internet (€)' },
+                { k: 'bins', lbl: 'Bins (€)' },
+                { k: 'other', lbl: 'Outros (€)' }
+              ].map(function (f) {
+                return '<div>' +
+                  '<label class="block text-[var(--muted-foreground)] mb-1">' + f.lbl + '</label>' +
+                  '<input type="number" min="0" step="1" value="' + num(b[f.k]) + '" onchange="updateHouseBill(\'' + esc(h.id) + '\', \'' + f.k + '\', this.value)" class="w-full rounded-lg px-2.5 py-1.5 text-xs font-mono" />' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        const pay = state.settings.paymentInfo || {};
+        document.getElementById('pay-account-name').value = pay.accountName || '';
+        document.getElementById('pay-iban').value = pay.iban || '';
+        document.getElementById('pay-revolut').value = pay.revolut || '';
+        document.getElementById('pay-note').value = pay.note || '';
+
+        const isPt = state.settings.whatsappLang !== 'en';
+        document.getElementById('btn-lang-pt').className = 'px-2.5 py-1 rounded-md font-medium transition ' + (isPt ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]');
+        document.getElementById('btn-lang-en').className = 'px-2.5 py-1 rounded-md font-medium transition ' + (!isPt ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]');
+
+        const filterBillingEl = document.getElementById('filter-billing-house');
+        const prevBillingHouse = filterBillingEl.value || 'all';
+        filterBillingEl.innerHTML = '<option value="all">Todos os imóveis</option>' + state.houses.map(function (h) {
+          return '<option value="' + esc(h.id) + '">' + esc(h.name) + '</option>';
+        }).join('');
+        filterBillingEl.value = state.houses.some(function (h) { return h.id === prevBillingHouse; }) ? prevBillingHouse : 'all';
+
+        document.getElementById('billing-summary-sub').textContent =
+          'Recebido: ' + formatMoney(pm.receivedRentRevenue) + ' de ' + formatMoney(pm.projectedRentRevenue) + ' • Pendente: ' + formatMoney(pm.pendingRentTotal) + ' (' + pm.pendingRentCount + ' quarto(s))';
+
+        const rows = [];
+        pm.houseResults.forEach(function (hr) {
+          const h = hr.house;
+          const m = hr.metrics;
+          if (filterBillingEl.value !== 'all' && h.id !== filterBillingEl.value) return;
+          (h.rooms || []).forEach(function (r) {
+            if (!isRoomActive(r)) return;
+            const totalDue = num(r.rent) + m.billSharePerRoom;
+            rows.push(
+              '<tr class="row-hover">' +
+                '<td class="py-3 pr-3"><div class="text-xs font-medium">' + esc(h.name) + '</div><div class="text-xs text-[var(--muted-foreground)]">' + esc(r.label) + '</div></td>' +
+                '<td class="py-3 pr-3"><div class="font-medium">' + esc(r.tenant || 'Sem nome') + '</div><div class="text-xs text-[var(--muted-foreground)]">' + esc(r.phone || 'Sem telefone') + '</div></td>' +
+                '<td class="py-3 pr-3 text-right font-mono tabular-nums">' + formatMoney(r.rent) + '</td>' +
+                '<td class="py-3 pr-3 text-right font-mono tabular-nums text-[var(--muted-foreground)]">' + formatMoney(m.billSharePerRoom, 2) + '</td>' +
+                '<td class="py-3 pr-3 text-right font-mono font-semibold tabular-nums">' + formatMoney(totalDue, 2) + '</td>' +
+                '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
+                  '<button type="button" onclick="toggleRoomPaid(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)]">' +
+                    '<span class="w-1.5 h-1.5 rounded-full" style="background-color: var(' + (r.paid ? '--success' : '--warning') + ');"></span>' +
+                    '<span>' + (r.paid ? 'Pago' : 'Pendente') + '</span>' +
+                  '</button>' +
+                '</td>' +
+                '<td class="py-3 text-right whitespace-nowrap space-x-2">' +
+                  '<button type="button" onclick="copyWhatsApp(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Copiar WhatsApp</button>' +
+                  '<button type="button" onclick="previewWhatsApp(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Prévia</button>' +
+                '</td>' +
+              '</tr>'
+            );
+          });
+        });
+
+        document.getElementById('billing-table-body').innerHTML = rows.length > 0
+          ? rows.join('')
+          : '<tr><td colspan="7" class="py-5 text-center text-xs text-[var(--muted-foreground)]">Nenhum quarto ativo para cobrar.</td></tr>';
+      }
+
+      function renderOpsTab() {
+        const refNow = new Date(state.settings.currentMonth + '-15T00:00:00Z');
+        document.getElementById('ops-landlords-body').innerHTML = state.houses.map(function (h) {
+          let renCell = '<span class="text-xs text-[var(--muted-foreground)]">Sem data</span>';
+          if (h.renewalDate) {
+            const renDate = new Date(h.renewalDate + 'T00:00:00Z');
+            const diffDays = Math.round((renDate - refNow) / 86400000);
+            renCell = diffDays <= 60
+              ? statusDot('--warning', h.renewalDate + ' (' + diffDays + 'd)')
+              : '<span class="font-mono text-xs text-[var(--muted-foreground)]">' + esc(h.renewalDate) + '</span>';
+          }
+          return '<tr class="row-hover">' +
+            '<td class="py-3 pr-3 font-medium">' + esc(h.name) + '</td>' +
+            '<td class="py-3 pr-3"><div>' + esc(h.landlord) + '</div><div class="text-xs text-[var(--muted-foreground)]">' + esc(h.landlordPhone || 'Sem fone') + '</div></td>' +
+            '<td class="py-3 pr-3 text-right font-mono tabular-nums">' + formatMoney(h.landlordRent) + '</td>' +
+            '<td class="py-3 pr-3 text-right font-mono tabular-nums text-[var(--muted-foreground)]">' + formatMoney(h.landlordDeposit) + '</td>' +
+            '<td class="py-3 pr-3 text-center font-mono text-xs">Dia ' + esc(h.dueDay || 1) + '</td>' +
+            '<td class="py-3 pr-3 whitespace-nowrap">' + renCell + '</td>' +
+            '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
+              '<button type="button" onclick="toggleLandlordPaid(\'' + esc(h.id) + '\')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)]">' +
+                '<span class="w-1.5 h-1.5 rounded-full" style="background-color: var(' + (h.landlordPaid ? '--success' : '--warning') + ');"></span>' +
+                '<span>' + (h.landlordPaid ? 'Pago' : 'Pendente') + '</span>' +
+              '</button>' +
+            '</td>' +
+            '<td class="py-3 text-right"><button type="button" onclick="openHouseModal(\'' + esc(h.id) + '\')" class="text-xs font-medium text-[var(--primary)] hover:underline">Editar</button></td>' +
+          '</tr>';
+        }).join('');
+
+        document.getElementById('ops-checklists').innerHTML = state.houses.map(function (h) {
+          const items = h.checklist || [];
+          const doneCount = items.filter(function (c) { return c.done; }).length;
+          const pct = items.length > 0 ? Math.round((doneCount / items.length) * 100) : 0;
+          return '<div class="py-4 first:pt-0 last:pb-0 space-y-2.5">' +
+            '<div class="flex items-center justify-between text-xs font-semibold">' +
+              '<span>' + esc(h.name) + '</span>' +
+              '<span class="font-mono text-[var(--muted-foreground)]">' + doneCount + '/' + items.length + ' (' + pct + '%)</span>' +
+            '</div>' +
+            '<div class="w-full h-1 rounded-full bg-[var(--content)] overflow-hidden"><div class="h-full bg-[var(--primary)]" style="width:' + pct + '%"></div></div>' +
+            '<div class="space-y-1.5 pt-1">' + items.map(function (c) {
+              return '<label class="flex items-start gap-2 text-xs cursor-pointer">' +
+                '<input type="checkbox" ' + (c.done ? 'checked' : '') + ' onchange="toggleChecklistItem(\'' + esc(h.id) + '\', \'' + esc(c.id) + '\')" class="mt-0.5 rounded" />' +
+                '<span class="' + (c.done ? 'line-through text-[var(--muted-foreground)]' : '') + '">' + esc(c.label) + '</span>' +
+              '</label>';
+            }).join('') + '</div>' +
+          '</div>';
+        }).join('');
+
+        const ticketFilter = document.getElementById('filter-ticket-status').value || 'all';
+        const houseMap = {};
+        const roomMap = {};
+        state.houses.forEach(function (h) {
+          houseMap[h.id] = h.name;
+          (h.rooms || []).forEach(function (r) { roomMap[r.id] = r.label; });
+        });
+
+        const visibleTickets = state.tickets.filter(function (t) {
+          return ticketFilter === 'all' || t.status === ticketFilter;
+        });
+
+        const ticketsEl = document.getElementById('ops-tickets-list');
+        if (visibleTickets.length === 0) {
+          ticketsEl.innerHTML = '<div class="text-xs text-[var(--muted-foreground)] py-4">Nenhum chamado encontrado neste status.</div>';
+        } else {
+          ticketsEl.innerHTML = visibleTickets.map(function (t) {
+            return '<div class="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+              '<div class="space-y-1">' +
+                '<div class="text-xs font-semibold text-[var(--muted-foreground)]">' + esc(houseMap[t.houseId] || 'Imóvel') + ' • ' + esc(roomMap[t.roomId] || 'Área comum') + '</div>' +
+                '<div class="text-xs sm:text-sm font-medium">' + esc(t.desc) + '</div>' +
+                '<div class="text-xs text-[var(--muted-foreground)]">Resp.: <strong class="text-[var(--foreground)]">' + esc(t.assignee) + '</strong> • Custo: <span class="font-mono font-medium text-[var(--foreground)]">' + formatMoney(t.cost) + '</span> • ' + esc(t.createdAt) + '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                '<select onchange="updateTicketStatus(\'' + esc(t.id) + '\', this.value)" class="rounded-lg px-2.5 py-1 text-xs">' +
+                  '<option value="aberto"' + (t.status === 'aberto' ? ' selected' : '') + '>Aberto</option>' +
+                  '<option value="andamento"' + (t.status === 'andamento' ? ' selected' : '') + '>Em andamento</option>' +
+                  '<option value="concluido"' + (t.status === 'concluido' ? ' selected' : '') + '>Concluído</option>' +
+                '</select>' +
+                '<button type="button" onclick="deleteTicket(\'' + esc(t.id) + '\')" class="px-2 py-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition" aria-label="Excluir chamado">✕</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+      }
+
+      function renderPartnersTab(pm) {
+        const banner = document.getElementById('partners-rule-banner');
+        if (pm.goalReached) {
+          banner.className = 'rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 accent-panel-success';
+          banner.innerHTML = '<div><div class="text-sm font-semibold text-[var(--success)]">Meta de ' + pm.targetHouses + ' casas atingida — Retirada mensal liberada</div><div class="text-xs text-[var(--muted-foreground)]">Lucro líquido mensal de ' + formatMoney(pm.netOperatingProfit) + ' disponível para distribuição pelas cotas abaixo.</div></div>';
+        } else {
+          const left = pm.targetHouses - pm.houseCount;
+          banner.className = 'rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 accent-panel-warning';
+          banner.innerHTML = '<div><div class="text-sm font-semibold text-[var(--warning)]">Regra Ativa: €0 retirado até atingir ' + pm.targetHouses + ' casas</div><div class="text-xs text-[var(--muted-foreground)]">Operação com ' + pm.houseCount + ' imóvel(is) (faltam ' + left + '). O lucro mensal de ' + formatMoney(pm.netOperatingProfit) + ' permanece reinvestido no caixa.</div></div>';
+        }
+
+        const chartTokens = ['--chart-1', '--chart-2', '--chart-3'];
+        document.getElementById('partners-allocation-bar').innerHTML = state.partners.map(function (p, idx) {
+          const shareObj = pm.partnerShares[idx] || { pct: 0 };
+          const token = chartTokens[idx % chartTokens.length];
+          return '<div style="width:' + shareObj.pct.toFixed(2) + '%; background-color: var(' + token + ');" class="h-full transition-all"></div>';
+        }).join('');
+
+        document.getElementById('partners-allocation-legend').innerHTML = state.partners.map(function (p, idx) {
+          const shareObj = pm.partnerShares[idx] || { pct: 0 };
+          const token = chartTokens[idx % chartTokens.length];
+          return '<span class="inline-flex items-center gap-1.5">' +
+            '<span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(' + token + ');"></span>' +
+            '<span class="font-medium">' + esc(p.name) + '</span>' +
+            '<span class="font-mono text-[var(--muted-foreground)]">' + shareObj.pct.toFixed(1) + '%</span>' +
+          '</span>';
+        }).join('');
+
+        const isManual = state.settings.splitMode === 'manual';
+        document.getElementById('partners-cards').innerHTML = state.partners.map(function (p, idx) {
+          const shareObj = pm.partnerShares[idx] || { pct: 0, share: 0 };
+          const currentWithdraw = pm.goalReached ? (pm.netOperatingProfit * shareObj.share) : 0;
+          const projectedAtGoal = pm.projectedProfitAtGoal * shareObj.share;
+          const inDublin = p.location !== 'brasil';
+          const token = chartTokens[idx % chartTokens.length];
+          return '<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="w-2.5 h-2.5 rounded-full" style="background-color: var(' + token + ');"></span>' +
+                '<span class="text-base font-semibold">' + esc(p.name) + '</span>' +
+              '</div>' +
+              '<button type="button" onclick="togglePartnerLocation(\'' + esc(p.id) + '\')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)]">' +
+                '<span class="w-1.5 h-1.5 rounded-full" style="background-color: var(' + (inDublin ? '--primary' : '--warning') + ');"></span>' +
+                '<span>' + (inDublin ? 'Em Dublin' : 'No Brasil') + '</span>' +
+              '</button>' +
+            '</div>' +
+            '<div class="space-y-3 text-xs">' +
+              '<label class="block">' +
+                '<span class="text-[var(--muted-foreground)]">Aporte Inicial (€)</span>' +
+                '<input type="number" min="0" step="100" value="' + num(p.contribution) + '" onchange="updatePartnerField(\'' + esc(p.id) + '\', \'contribution\', this.value)" class="mt-1 w-full rounded-lg px-3 py-1.5 text-xs font-mono" />' +
+              '</label>' +
+              (isManual
+                ? '<label class="block"><span class="text-[var(--muted-foreground)]">Cota Manual (%)</span><input type="number" min="0" max="100" step="0.5" value="' + num(p.manualPct) + '" onchange="updatePartnerField(\'' + esc(p.id) + '\', \'manualPct\', this.value)" class="mt-1 w-full rounded-lg px-3 py-1.5 text-xs font-mono" /></label>'
+                : '<div class="flex justify-between pt-1"><span class="text-[var(--muted-foreground)]">Cota Atual</span><span class="font-mono font-semibold text-sm">' + shareObj.pct.toFixed(1) + '%</span></div>') +
+              '<div class="border-t border-[var(--border)] pt-2.5 space-y-1.5">' +
+                '<div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Retirada Atual</span><span class="font-mono font-medium">' + formatMoney(currentWithdraw) + '/mês</span></div>' +
+                '<div class="flex justify-between"><span class="text-[var(--muted-foreground)]">Projeção em ' + pm.targetHouses + ' casas</span><span class="font-mono font-semibold text-[var(--success)]">' + formatMoney(projectedAtGoal) + '/mês</span></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        document.getElementById('partners-target-title').textContent = pm.targetHouses;
+        document.getElementById('partners-avg-house').textContent = formatMoney(pm.avgProfitPerHouse);
+
+        document.getElementById('partners-comparison-body').innerHTML = state.partners.map(function (p, idx) {
+          const sDub = pm.allDublinShares[idx] || { pct: 0, share: 0 };
+          const sBr = pm.gabrielBrShares[idx] || { pct: 0, share: 0 };
+          return '<tr class="row-hover">' +
+            '<td class="py-3 pr-3 font-medium">' + esc(p.name) + '</td>' +
+            '<td class="py-3 pr-3 text-right font-mono tabular-nums">' + sDub.pct.toFixed(1) + '%</td>' +
+            '<td class="py-3 pr-3 text-right font-mono font-medium tabular-nums">' + formatMoney(pm.projectedProfitAtGoal * sDub.share) + '</td>' +
+            '<td class="py-3 pr-3 text-right font-mono tabular-nums">' + sBr.pct.toFixed(1) + '%</td>' +
+            '<td class="py-3 text-right font-mono font-semibold tabular-nums text-[var(--success)]">' + formatMoney(pm.projectedProfitAtGoal * sBr.share) + '</td>' +
+          '</tr>';
+        }).join('');
+
+        document.getElementById('input-target-houses').value = pm.targetHouses;
+        document.getElementById('btn-split-auto').className = 'px-3 py-1.5 rounded-md font-medium transition ' + (!isManual ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]');
+        document.getElementById('btn-split-manual').className = 'px-3 py-1.5 rounded-md font-medium transition ' + (isManual ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]');
+        document.getElementById('split-auto-box').classList.toggle('hidden', isManual);
+
+        const capW = Math.max(0, Math.min(100, num(state.settings.capitalWeightPct)));
+        document.getElementById('input-capital-weight').value = capW;
+        document.getElementById('val-capital-weight').textContent = capW + '% Capital / ' + (100 - capW) + '% Dublin';
+
+        const manualWarn = document.getElementById('split-manual-warning');
+        if (isManual) {
+          const sumManual = (pm.partnerShares[0] && pm.partnerShares[0].manualSum) || 0;
+          if (Math.abs(sumManual - 100) > 0.1) {
+            manualWarn.classList.remove('hidden');
+            manualWarn.textContent = 'A soma das cotas manuais está em ' + sumManual.toFixed(1) + '% (recomendado 100%; normalizamos proporcionalmente).';
+          } else {
+            manualWarn.classList.add('hidden');
+          }
+        } else {
+          manualWarn.classList.add('hidden');
+        }
+      }
+
+      function renderAll() {
+        const pm = computePortfolioMetrics(state);
+        renderHeaderAndHero(pm);
+        renderOverview(pm);
+        renderHousesTab(pm);
+        renderBillingTab(pm);
+        renderOpsTab();
+        renderPartnersTab(pm);
+      }
+
+      // GLOBAL INTERACTIVE HANDLERS
+      window.__goTab = function (tabId) { switchTab(tabId); };
+
+      window.__goHouse = function (houseId) {
+        const filterEl = document.getElementById('filter-houses-id');
+        if (filterEl) filterEl.value = houseId;
+        switchTab('houses');
+        renderAll();
+      };
+
+      window.togglePrivacy = function () {
+        state.settings.hideValues = !state.settings.hideValues;
+        saveState(state);
+        renderAll();
+      };
+
+      window.toggleMoreMenu = function (e) {
+        if (e) e.stopPropagation();
+        const pop = document.getElementById('more-menu-popover');
+        if (pop) pop.classList.toggle('hidden');
+      };
+
+      window.closeMoreMenu = function () {
+        const pop = document.getElementById('more-menu-popover');
+        if (pop) pop.classList.add('hidden');
+      };
+
+      window.toggleLedgerForm = function () {
+        const form = document.getElementById('form-ledger-add');
+        if (form) form.classList.toggle('hidden');
+      };
+
+      window.setRoomStatusFilter = function (status) {
+        roomStatusFilter = status || 'all';
+        renderAll();
+      };
+
+      window.setNextHouseMode = function (mode) {
+        state.settings.nextHouseMode = mode === 'bruto' ? 'bruto' : 'giro';
+        saveState(state);
+        renderAll();
+      };
+
+      window.setWhatsappLang = function (lang) {
+        state.settings.whatsappLang = lang === 'en' ? 'en' : 'pt';
+        saveState(state);
+        renderAll();
+      };
+
+      window.setSplitMode = function (mode) {
+        state.settings.splitMode = mode === 'manual' ? 'manual' : 'auto';
+        saveState(state);
+        renderAll();
+      };
+
+      window.toggleRoomPaid = function (houseId, roomId) {
+        const h = state.houses.find(function (x) { return x.id === houseId; });
+        if (!h) return;
+        const r = (h.rooms || []).find(function (x) { return x.id === roomId; });
+        if (!r) return;
+        r.paid = !r.paid;
+        saveState(state);
+        renderAll();
+        showToast(r.paid ? 'Pagamento marcado como Pago.' : 'Status alterado para Pendente.');
+      };
+
+      window.toggleLandlordPaid = function (houseId) {
+        const h = state.houses.find(function (x) { return x.id === houseId; });
+        if (!h) return;
+        h.landlordPaid = !h.landlordPaid;
+        saveState(state);
+        renderAll();
+      };
+
+      window.toggleChecklistItem = function (houseId, itemId) {
+        const h = state.houses.find(function (x) { return x.id === houseId; });
+        if (!h || !h.checklist) return;
+        const item = h.checklist.find(function (x) { return x.id === itemId; });
+        if (!item) return;
+        item.done = !item.done;
+        saveState(state);
+        renderAll();
+      };
+
+      window.updateHouseBill = function (houseId, key, val) {
+        const h = state.houses.find(function (x) { return x.id === houseId; });
+        if (!h) return;
+        if (!h.bills) h.bills = {};
+        h.bills[key] = Math.max(0, num(val));
+        saveState(state);
+        renderAll();
+      };
+
+      window.convertDrywallRoom = function (houseId) {
+        const h = state.houses.find(function (x) { return x.id === houseId; });
+        if (!h) return;
+        h.hasDrywall = true;
+        if (!h.drywallCost || h.drywallCost <= 0) h.drywallCost = 1400;
+        const existingDrywall = (h.rooms || []).find(function (r) { return r.isDrywall; });
+        if (!existingDrywall) {
+          const nextNum = (h.rooms ? h.rooms.length : 0) + 1;
+          h.rooms.push({
+            id: 'r_' + Date.now(),
+            label: 'Q' + nextNum + ' Drywall (Sala)',
+            tenant: '',
+            phone: '',
+            status: 'vago',
+            rent: 800,
+            deposit: 800,
+            paid: false,
+            moveIn: '',
+            noticeDate: '',
+            isDrywall: true
+          });
+        }
+        saveState(state);
+        renderAll();
+        showToast('Sala convertida em quarto Drywall.');
+      };
+
+      window.copyWhatsApp = function (houseId, roomId) {
+        const h = state.houses.find(function (x) { return x.id === houseId; });
+        if (!h) return;
+        const r = (h.rooms || []).find(function (x) { return x.id === roomId; });
+        if (!r) return;
+        const metrics = computeHouseMetrics(h, state.tickets);
+        const msg = buildWhatsAppMessage(h, r, metrics, state.settings);
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(function () {
+            showToast('Cobrança copiada para a área de transferência.');
+          }).catch(function () {
+            fallbackCopyText(msg);
+          });
+        } else {
+          fallbackCopyText(msg);
+        }
+      };
+
+      function fallbackCopyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Cobrança copiada para a área de transferência.');
+        } catch (e) {
+          showToast('Abra "Prévia" para copiar manualmente.');
+        }
+      }
+
+      window.previewWhatsApp = function (houseId, roomId) {
+        const h = state.houses.find(function (x) { return x.id === houseId; });
+        if (!h) return;
+        const r = (h.rooms || []).find(function (x) { return x.id === roomId; });
+        if (!r) return;
+        const metrics = computeHouseMetrics(h, state.tickets);
+        const msg = buildWhatsAppMessage(h, r, metrics, state.settings);
+        document.getElementById('modal-wa-title').textContent = 'WhatsApp — ' + (r.tenant || r.label);
+        document.getElementById('modal-wa-text').value = msg;
+        const cleanPhone = String(r.phone || '').replace(/\D/g, '');
+        const link = document.getElementById('modal-wa-link');
+        if (cleanPhone) {
+          link.href = 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg);
+          link.classList.remove('hidden');
+        } else {
+          link.classList.add('hidden');
+        }
+        document.getElementById('modal-whatsapp').classList.remove('hidden');
+      };
+
+      window.copyFromModal = function () {
+        const text = document.getElementById('modal-wa-text').value;
+        fallbackCopyText(text);
+      };
+
+      window.closeModal = function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      };
+
+      window.onBackdropClick = function (e, id) {
+        if (e.target && e.target.id === id) closeModal(id);
+      };
+
+      window.openHouseModal = function (houseId) {
+        const isEdit = Boolean(houseId);
+        const h = isEdit ? state.houses.find(function (x) { return x.id === houseId; }) : null;
+        document.getElementById('modal-house-title').textContent = isEdit ? ('Editar ' + h.name) : 'Novo Imóvel';
+        document.getElementById('house-edit-id').value = h ? h.id : '';
+        document.getElementById('house-name').value = h ? h.name : ('Casa ' + (state.houses.length + 1) + ' — Dublin D22');
+        document.getElementById('house-landlord').value = h ? h.landlord : '';
+        document.getElementById('house-landlord-phone').value = h ? (h.landlordPhone || '') : '';
+        document.getElementById('house-rent').value = h ? h.landlordRent : 3000;
+        document.getElementById('house-deposit').value = h ? h.landlordDeposit : 3000;
+        document.getElementById('house-due-day').value = h ? (h.dueDay || 1) : 1;
+        document.getElementById('house-renewal').value = h ? (h.renewalDate || '') : '2027-12-31';
+        document.getElementById('house-has-drywall').checked = h ? Boolean(h.hasDrywall) : false;
+        document.getElementById('house-drywall-cost').value = h ? num(h.drywallCost) : 0;
+        document.getElementById('house-initial-rooms-wrap').classList.toggle('hidden', isEdit);
+        document.getElementById('btn-delete-house').classList.toggle('hidden', !isEdit);
+        document.getElementById('modal-house').classList.remove('hidden');
+      };
+
+      window.saveHouseForm = function (e) {
+        e.preventDefault();
+        const editId = document.getElementById('house-edit-id').value;
+        const payload = {
+          name: document.getElementById('house-name').value.trim(),
+          landlord: document.getElementById('house-landlord').value.trim(),
+          landlordPhone: document.getElementById('house-landlord-phone').value.trim(),
+          landlordRent: Math.max(0, num(document.getElementById('house-rent').value)),
+          landlordDeposit: Math.max(0, num(document.getElementById('house-deposit').value)),
+          dueDay: Math.max(1, Math.min(31, num(document.getElementById('house-due-day').value))),
+          renewalDate: document.getElementById('house-renewal').value,
+          hasDrywall: document.getElementById('house-has-drywall').checked,
+          drywallCost: Math.max(0, num(document.getElementById('house-drywall-cost').value))
+        };
+
+        if (editId) {
+          const existing = state.houses.find(function (x) { return x.id === editId; });
+          if (existing) Object.assign(existing, payload);
+          showToast('Imóvel atualizado.');
+        } else {
+          const roomCount = Math.max(1, Math.min(10, num(document.getElementById('house-initial-rooms').value) || 5));
+          const rooms = [];
+          for (let i = 1; i <= roomCount; i++) {
+            const isDw = payload.hasDrywall && i === roomCount;
+            rooms.push({
+              id: 'r_' + Date.now() + '_' + i,
+              label: isDw ? ('Q' + i + ' Drywall (Sala)') : ('Q' + i + ' Individual'),
+              tenant: '',
+              phone: '',
+              status: 'vago',
+              rent: 850,
+              deposit: 850,
+              paid: false,
+              moveIn: '',
+              noticeDate: '',
+              isDrywall: isDw
+            });
+          }
+          state.houses.push(Object.assign({
+            id: 'h_' + Date.now(),
+            startDate: '2026-12-14',
+            landlordPaid: false,
+            bills: { electric: 150, gas: 110, internet: 50, bins: 30, other: 0 },
+            checklist: [
+              { id: 'chk1_' + Date.now(), label: 'Fotos e vídeo detalhados da vistoria de entrada', done: false },
+              { id: 'chk2_' + Date.now(), label: 'Leitura inicial dos medidores (luz & gás)', done: false },
+              { id: 'chk3_' + Date.now(), label: 'Autorização escrita do landlord para sublocação', done: false },
+              { id: 'chk4_' + Date.now(), label: 'Detector de fumaça / CO e extintor checados', done: false }
+            ],
+            rooms: rooms
+          }, payload));
+          showToast('Novo imóvel adicionado.');
+        }
+        saveState(state);
+        closeModal('modal-house');
+        renderAll();
+      };
+
+      window.deleteCurrentHouse = function () {
+        const editId = document.getElementById('house-edit-id').value;
+        if (!editId) return;
+        state.houses = state.houses.filter(function (h) { return h.id !== editId; });
+        state.tickets = state.tickets.filter(function (t) { return t.houseId !== editId; });
+        saveState(state);
+        closeModal('modal-house');
+        renderAll();
+        showToast('Imóvel removido.');
+      };
+
+      window.openRoomModal = function (houseId, roomId) {
+        const h = state.houses.find(function (x) { return x.id === houseId; });
+        if (!h) return;
+        const isEdit = Boolean(roomId);
+        const r = isEdit ? (h.rooms || []).find(function (x) { return x.id === roomId; }) : null;
+        document.getElementById('modal-room-title').textContent = isEdit ? ('Editar ' + r.label + ' — ' + h.name) : ('Novo Quarto — ' + h.name);
+        document.getElementById('room-house-id').value = houseId;
+        document.getElementById('room-edit-id').value = r ? r.id : '';
+        document.getElementById('room-label').value = r ? r.label : ('Q' + ((h.rooms ? h.rooms.length : 0) + 1));
+        document.getElementById('room-status').value = r ? r.status : 'vago';
+        document.getElementById('room-tenant').value = r ? (r.tenant || '') : '';
+        document.getElementById('room-phone').value = r ? (r.phone || '') : '';
+        document.getElementById('room-rent').value = r ? num(r.rent) : 850;
+        document.getElementById('room-deposit').value = r ? num(r.deposit) : 850;
+        document.getElementById('room-move-in').value = r ? (r.moveIn || '') : '';
+        document.getElementById('room-notice-date').value = r ? (r.noticeDate || '') : '';
+        document.getElementById('room-paid').checked = r ? Boolean(r.paid) : false;
+        document.getElementById('room-is-drywall').checked = r ? Boolean(r.isDrywall) : false;
+        document.getElementById('btn-delete-room').classList.toggle('hidden', !isEdit);
+        document.getElementById('modal-room').classList.remove('hidden');
+      };
+
+      window.saveRoomForm = function (e) {
+        e.preventDefault();
+        const houseId = document.getElementById('room-house-id').value;
+        const editId = document.getElementById('room-edit-id').value;
+        const h = state.houses.find(function (x) { return x.id === houseId; });
+        if (!h) return;
+        const payload = {
+          label: document.getElementById('room-label').value.trim(),
+          status: document.getElementById('room-status').value,
+          tenant: document.getElementById('room-tenant').value.trim(),
+          phone: document.getElementById('room-phone').value.trim(),
+          rent: Math.max(0, num(document.getElementById('room-rent').value)),
+          deposit: Math.max(0, num(document.getElementById('room-deposit').value)),
+          moveIn: document.getElementById('room-move-in').value,
+          noticeDate: document.getElementById('room-notice-date').value,
+          paid: document.getElementById('room-paid').checked,
+          isDrywall: document.getElementById('room-is-drywall').checked
+        };
+        if (editId) {
+          const existing = (h.rooms || []).find(function (x) { return x.id === editId; });
+          if (existing) Object.assign(existing, payload);
+          showToast('Quarto atualizado.');
+        } else {
+          h.rooms.push(Object.assign({ id: 'r_' + Date.now() }, payload));
+          showToast('Quarto adicionado.');
+        }
+        saveState(state);
+        closeModal('modal-room');
+        renderAll();
+      };
+
+      window.deleteCurrentRoom = function () {
+        const houseId = document.getElementById('room-house-id').value;
+        const editId = document.getElementById('room-edit-id').value;
+        const h = state.houses.find(function (x) { return x.id === houseId; });
+        if (!h || !editId) return;
+        h.rooms = (h.rooms || []).filter(function (r) { return r.id !== editId; });
+        saveState(state);
+        closeModal('modal-room');
+        renderAll();
+        showToast('Quarto removido.');
+      };
+
+      window.populateTicketRoomsSelect = function () {
+        const houseId = document.getElementById('ticket-house').value;
+        const h = state.houses.find(function (x) { return x.id === houseId; });
+        const roomSel = document.getElementById('ticket-room');
+        const opts = ['<option value="">Área comum</option>'];
+        if (h && h.rooms) {
+          h.rooms.forEach(function (r) {
+            opts.push('<option value="' + esc(r.id) + '">' + esc(r.label) + '</option>');
+          });
+        }
+        roomSel.innerHTML = opts.join('');
+      };
+
+      window.openTicketModal = function () {
+        const houseSel = document.getElementById('ticket-house');
+        houseSel.innerHTML = state.houses.map(function (h) {
+          return '<option value="' + esc(h.id) + '">' + esc(h.name) + '</option>';
+        }).join('');
+        populateTicketRoomsSelect();
+        document.getElementById('ticket-desc').value = '';
+        document.getElementById('ticket-cost').value = 0;
+        document.getElementById('modal-ticket').classList.remove('hidden');
+      };
+
+      window.saveTicketForm = function (e) {
+        e.preventDefault();
+        state.tickets.unshift({
+          id: 't_' + Date.now(),
+          houseId: document.getElementById('ticket-house').value,
+          roomId: document.getElementById('ticket-room').value,
+          desc: document.getElementById('ticket-desc').value.trim(),
+          assignee: document.getElementById('ticket-assignee').value,
+          cost: Math.max(0, num(document.getElementById('ticket-cost').value)),
+          status: 'aberto',
+          createdAt: '2026-12-14'
+        });
+        saveState(state);
+        closeModal('modal-ticket');
+        renderAll();
+        showToast('Chamado registrado.');
+      };
+
+      window.updateTicketStatus = function (ticketId, status) {
+        const t = state.tickets.find(function (x) { return x.id === ticketId; });
+        if (!t) return;
+        t.status = status;
+        saveState(state);
+        renderAll();
+      };
+
+      window.deleteTicket = function (ticketId) {
+        state.tickets = state.tickets.filter(function (x) { return x.id !== ticketId; });
+        saveState(state);
+        renderAll();
+      };
+
+      window.addLedgerEntry = function (e) {
+        e.preventDefault();
+        state.ledger.push({
+          id: 'l_' + Date.now(),
+          date: document.getElementById('ledger-date').value,
+          type: document.getElementById('ledger-type').value,
+          houseId: document.getElementById('ledger-house').value,
+          desc: document.getElementById('ledger-desc').value.trim(),
+          amount: Math.max(0, num(document.getElementById('ledger-amount').value))
+        });
+        document.getElementById('ledger-desc').value = '';
+        document.getElementById('ledger-amount').value = '';
+        document.getElementById('form-ledger-add').classList.add('hidden');
+        saveState(state);
+        renderAll();
+        showToast('Movimentação lançada.');
+      };
+
+      window.deleteLedgerEntry = function (id) {
+        state.ledger = state.ledger.filter(function (x) { return x.id !== id; });
+        saveState(state);
+        renderAll();
+      };
+
+      window.togglePartnerLocation = function (partnerId) {
+        const p = state.partners.find(function (x) { return x.id === partnerId; });
+        if (!p) return;
+        p.location = p.location === 'brasil' ? 'dublin' : 'brasil';
+        saveState(state);
+        renderAll();
+      };
+
+      window.updatePartnerField = function (partnerId, field, value) {
+        const p = state.partners.find(function (x) { return x.id === partnerId; });
+        if (!p) return;
+        p[field] = Math.max(0, num(value));
+        saveState(state);
+        renderAll();
+      };
+
+      window.exportBackup = function () {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'backup_dublin_admin_' + state.settings.currentMonth + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON exportado.');
+      };
+
+      window.importBackup = function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            if (parsed && parsed.settings && Array.isArray(parsed.houses) && Array.isArray(parsed.partners)) {
+              if (typeof parsed.settings.hideValues !== 'boolean') parsed.settings.hideValues = false;
+              state = parsed;
+              saveState(state);
+              renderAll();
+              closeMoreMenu();
+              showToast('Backup importado com sucesso.');
+            } else {
+              showToast('Arquivo JSON inválido.');
+            }
+          } catch (err) {
+            showToast('Erro ao ler arquivo JSON.');
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      };
+
+      window.resetDemo = function () {
+        state = defaultState();
+        saveState(state);
+        renderAll();
+        showToast('Dados de demonstração restaurados.');
+      };
+
+      function bindStaticListeners() {
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchTab(btn.dataset.tab);
+          });
+        });
+
+        document.addEventListener('click', function (e) {
+          const pop = document.getElementById('more-menu-popover');
+          const btn = document.getElementById('btn-more-menu');
+          if (pop && !pop.classList.contains('hidden')) {
+            if (!pop.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
+              pop.classList.add('hidden');
+            }
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            ['modal-house', 'modal-room', 'modal-ticket', 'modal-whatsapp'].forEach(closeModal);
+            closeMoreMenu();
+          }
+        });
+
+        document.getElementById('input-current-month').addEventListener('change', function (e) {
+          state.settings.currentMonth = e.target.value || '2026-12';
+          saveState(state);
+          renderAll();
+        });
+
+        document.getElementById('input-reserve-pct').addEventListener('change', function (e) {
+          state.settings.reservePct = Math.max(0, Math.min(100, num(e.target.value)));
+          saveState(state);
+          renderAll();
+        });
+
+        document.getElementById('input-target-houses').addEventListener('change', function (e) {
+          state.settings.targetHouses = Math.max(1, Math.min(30, num(e.target.value) || 8));
+          saveState(state);
+          renderAll();
+        });
+
+        document.getElementById('input-capital-weight').addEventListener('input', function (e) {
+          state.settings.capitalWeightPct = Math.max(0, Math.min(100, num(e.target.value)));
+          saveState(state);
+          renderAll();
+        });
+
+        [
+          { id: 'pay-account-name', key: 'accountName' },
+          { id: 'pay-iban', key: 'iban' },
+          { id: 'pay-revolut', key: 'revolut' },
+          { id: 'pay-note', key: 'note' }
+        ].forEach(function (item) {
+          document.getElementById(item.id).addEventListener('input', function (e) {
+            if (!state.settings.paymentInfo) state.settings.paymentInfo = {};
+            state.settings.paymentInfo[item.key] = e.target.value;
+            saveState(state);
+          });
+        });
+      }
+
+      bindStaticListeners();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
