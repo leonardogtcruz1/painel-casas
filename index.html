@@ -19,6 +19,8 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --background: #f6f7f9;
@@ -99,6 +101,93 @@
     .modal-backdrop {
       background-color: color-mix(in srgb, var(--background) 80%, transparent);
       backdrop-filter: blur(4px);
+    }
+    #dublin-map {
+      isolation: isolate;
+      z-index: 1;
+      background-color: var(--content);
+    }
+    .leaflet-container {
+      font-family: inherit;
+      background: var(--content);
+      color: var(--foreground);
+    }
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background-color: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.25);
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      padding: 2px;
+    }
+    .leaflet-popup-content {
+      margin: 12px 14px;
+      min-width: 220px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .leaflet-popup-close-button {
+      color: var(--muted-foreground) !important;
+      padding: 6px 8px 0 0 !important;
+    }
+    .leaflet-control-zoom a {
+      background-color: var(--card) !important;
+      color: var(--foreground) !important;
+      border-color: var(--border) !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background-color: var(--content) !important;
+    }
+    .leaflet-control-attribution {
+      background-color: color-mix(in srgb, var(--card) 85%, transparent) !important;
+      color: var(--muted-foreground) !important;
+      font-size: 12px !important;
+    }
+    .leaflet-control-attribution a {
+      color: var(--muted-foreground) !important;
+    }
+    .pin-house {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 9999px;
+      background-color: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.22);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+    }
+    .pin-room {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 34px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 9999px;
+      background-color: var(--card);
+      color: var(--foreground);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2px 8px -1px rgba(0, 0, 0, 0.2);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+    }
+    .pin-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      flex-shrink: 0;
     }
     @media print { .no-print { display: none !important; } }
   </style>
@@ -404,6 +493,44 @@
         </button>
       </div>
 
+      <!-- INTERACTIVE DUBLIN MAP -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
+        <div class="p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[var(--border)]">
+          <div class="space-y-0.5">
+            <h2 class="text-sm sm:text-base font-semibold tracking-tight">Mapa de Dublin — Imóveis &amp; Quartos</h2>
+            <p id="map-summary" class="text-xs text-[var(--muted-foreground)]">2 imóveis • 10 quartos exibidos</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 text-xs">
+              <button type="button" id="btn-map-both" onclick="setMapPinMode('both')" class="px-2.5 py-1 rounded-md font-medium transition">Casas + Quartos</button>
+              <button type="button" id="btn-map-houses" onclick="setMapPinMode('houses')" class="px-2.5 py-1 rounded-md font-medium transition">Só Casas</button>
+              <button type="button" id="btn-map-rooms" onclick="setMapPinMode('rooms')" class="px-2.5 py-1 rounded-md font-medium transition">Só Quartos</button>
+            </div>
+            <button type="button" onclick="fitDublinMap()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] transition">
+              Centralizar
+            </button>
+            <button type="button" id="btn-toggle-map" onclick="toggleMapCollapse()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] transition">
+              Recolher
+            </button>
+          </div>
+        </div>
+
+        <div id="map-body-wrap">
+          <div id="dublin-map" class="w-full h-[340px] sm:h-[420px]"></div>
+          <div class="px-4 sm:px-6 py-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span class="inline-flex items-center gap-1.5"><span class="font-semibold text-[var(--foreground)]">⌂</span> Imóvel</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--success);"></span> Ocupado</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--warning);"></span> Notice</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--error);"></span> Vago</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--muted-foreground);"></span> Manutenção</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ring-2 ring-[var(--warning)]" style="background-color: var(--warning);"></span> Pendente</span>
+            </div>
+            <span>Clique em qualquer pin para detalhes e edição rápida</span>
+          </div>
+        </div>
+      </div>
+
       <div id="houses-container" class="space-y-6"></div>
     </section>
 
@@ -641,6 +768,18 @@
             <label class="block text-[var(--muted-foreground)] mb-1" for="house-name">Nome / Endereço curto</label>
             <input id="house-name" type="text" required placeholder="Ex: Casa 3 — Lucan (D22)" class="w-full rounded-lg px-3 py-2 text-xs" />
           </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-area">Região / Postcode de Dublin (Pin no Mapa)</label>
+            <select id="house-area" onchange="onHouseAreaChange()" class="w-full rounded-lg px-3 py-2 text-xs"></select>
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-lat">Latitude</label>
+            <input id="house-lat" type="number" step="0.0001" required class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-lng">Longitude</label>
+            <input id="house-lng" type="number" step="0.0001" required class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
           <div>
             <label class="block text-[var(--muted-foreground)] mb-1" for="house-landlord">Landlord / Agência</label>
             <input id="house-landlord" type="text" required placeholder="Ex: Patrick Byrne" class="w-full rounded-lg px-3 py-2 text-xs" />
@@ -828,6 +967,77 @@
       let memoryStore = null;
       let currentTab = 'overview';
       let roomStatusFilter = 'all';
+      let mapPinMode = 'both';
+      let mapCollapsed = false;
+      let dublinMap = null;
+      let mapTileLayer = null;
+      let mapTileTheme = null;
+      let mapLayerGroup = null;
+      let activeRoomPinItems = [];
+
+      const DUBLIN_AREAS = {
+        'd22-clondalkin': { label: 'D22 — Clondalkin', lat: 53.3230, lng: -6.3945 },
+        'd24-tallaght': { label: 'D24 — Tallaght', lat: 53.2889, lng: -6.3734 },
+        'd22-lucan': { label: 'Lucan / K78', lat: 53.3563, lng: -6.4487 },
+        'd10-ballyfermot': { label: 'D10 — Ballyfermot', lat: 53.3426, lng: -6.3536 },
+        'd12-crumlin': { label: 'D12 — Crumlin / Walkinstown', lat: 53.3185, lng: -6.3185 },
+        'd15-blanchardstown': { label: 'D15 — Blanchardstown', lat: 53.3881, lng: -6.3756 },
+        'd8-inchicore': { label: 'D8 — Inchicore / Liberties', lat: 53.3396, lng: -6.3150 },
+        'd7-smithfield': { label: 'D7 — Smithfield / Phibsborough', lat: 53.3560, lng: -6.2760 },
+        'd9-drumcondra': { label: 'D9 — Drumcondra / Santry', lat: 53.3835, lng: -6.2470 },
+        'd1-city-north': { label: 'D1 — City Centre North', lat: 53.3501, lng: -6.2603 },
+        'd2-city-south': { label: 'D2 — City Centre South', lat: 53.3382, lng: -6.2591 },
+        'd6w-terenure': { label: 'D6W — Terenure / Templeogue', lat: 53.3046, lng: -6.2995 },
+        'd14-dundrum': { label: 'D14 — Dundrum', lat: 53.2908, lng: -6.2450 },
+        'd18-sandyford': { label: 'D18 — Sandyford', lat: 53.2740, lng: -6.2155 },
+        'swords': { label: 'Swords / North Dublin', lat: 53.4597, lng: -6.2181 }
+      };
+
+      function inferDublinAreaKey(name) {
+        const s = String(name || '').toLowerCase();
+        if (s.includes('clondalkin')) return 'd22-clondalkin';
+        if (s.includes('lucan') || s.includes('k78')) return 'd22-lucan';
+        if (s.includes('d22')) return 'd22-clondalkin';
+        if (s.includes('tallaght') || s.includes('d24')) return 'd24-tallaght';
+        if (s.includes('ballyfermot') || s.includes('d10')) return 'd10-ballyfermot';
+        if (s.includes('crumlin') || s.includes('walkinstown') || s.includes('d12')) return 'd12-crumlin';
+        if (s.includes('blanchardstown') || s.includes('d15')) return 'd15-blanchardstown';
+        if (s.includes('inchicore') || s.includes('liberties') || /\bd8\b/.test(s)) return 'd8-inchicore';
+        if (s.includes('smithfield') || s.includes('phibsborough') || /\bd7\b/.test(s)) return 'd7-smithfield';
+        if (s.includes('drumcondra') || s.includes('santry') || /\bd9\b/.test(s)) return 'd9-drumcondra';
+        if (/\bd1\b/.test(s)) return 'd1-city-north';
+        if (/\bd2\b/.test(s)) return 'd2-city-south';
+        if (s.includes('terenure') || s.includes('templeogue') || s.includes('d6w')) return 'd6w-terenure';
+        if (s.includes('dundrum') || s.includes('d14')) return 'd14-dundrum';
+        if (s.includes('sandyford') || s.includes('d18')) return 'd18-sandyford';
+        if (s.includes('swords')) return 'swords';
+        return '';
+      }
+
+      function ensureHouseCoords(house, idx) {
+        if (!house) return house;
+        const i = typeof idx === 'number' ? idx : 0;
+        const hasValidLat = Number.isFinite(Number(house.lat)) && Number(house.lat) !== 0;
+        const hasValidLng = Number.isFinite(Number(house.lng)) && Number(house.lng) !== 0;
+
+        if (!hasValidLat || !hasValidLng) {
+          const areaKey = (house.area && DUBLIN_AREAS[house.area]) ? house.area : inferDublinAreaKey(house.name);
+          if (areaKey && DUBLIN_AREAS[areaKey]) {
+            house.area = areaKey;
+            house.lat = DUBLIN_AREAS[areaKey].lat;
+            house.lng = DUBLIN_AREAS[areaKey].lng;
+          } else {
+            house.area = 'custom';
+            house.lat = Number((53.3498 + Math.cos(i * 1.9) * 0.012).toFixed(4));
+            house.lng = Number((-6.2603 + Math.sin(i * 1.9) * 0.018).toFixed(4));
+          }
+        } else if (!house.area || (house.area !== 'custom' && !DUBLIN_AREAS[house.area])) {
+          house.area = inferDublinAreaKey(house.name) || 'custom';
+        }
+        house.lat = Number(house.lat);
+        house.lng = Number(house.lng);
+        return house;
+      }
 
       function defaultState() {
         return {
@@ -857,6 +1067,9 @@
             {
               id: 'h1',
               name: 'Casa 1 — Clondalkin (D22)',
+              area: 'd22-clondalkin',
+              lat: 53.3230,
+              lng: -6.3945,
               landlord: 'Seán Murphy (D22 Lettings)',
               landlordPhone: '+353 87 000 0010',
               landlordRent: 3000,
@@ -886,6 +1099,9 @@
             {
               id: 'h2',
               name: 'Casa 2 — Tallaght (D24)',
+              area: 'd24-tallaght',
+              lat: 53.2889,
+              lng: -6.3734,
               landlord: 'Aoife Kelly',
               landlordPhone: '+353 86 000 0020',
               landlordRent: 3000,
@@ -934,6 +1150,7 @@
               const parsed = JSON.parse(raw);
               if (parsed && parsed.settings && Array.isArray(parsed.houses) && Array.isArray(parsed.partners)) {
                 if (typeof parsed.settings.hideValues !== 'boolean') parsed.settings.hideValues = false;
+                parsed.houses.forEach(function (h, idx) { ensureHouseCoords(h, idx); });
                 return parsed;
               }
             }
@@ -1290,6 +1507,360 @@
         if (lbl) lbl.textContent = isDark ? 'Tema claro' : 'Tema escuro';
       }
 
+      function getCurrentThemeName() {
+        return (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('dark'))
+          ? 'dark'
+          : 'light';
+      }
+
+      function getTileUrl(themeName) {
+        const theme = themeName || getCurrentThemeName();
+        return theme === 'dark'
+          ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+          : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+      }
+
+      function updateMapThemeTile() {
+        const nextTheme = getCurrentThemeName();
+        if (!dublinMap || !mapTileLayer) return;
+        if (mapTileTheme === nextTheme) return;
+        mapTileTheme = nextTheme;
+        if (typeof mapTileLayer.setUrl === 'function') {
+          mapTileLayer.setUrl(getTileUrl(nextTheme));
+        }
+      }
+
+      function getShortHouseName(name) {
+        const raw = String(name || 'Casa').split('—')[0].split(' - ')[0].trim();
+        return raw.length > 16 ? (raw.slice(0, 15) + '…') : raw;
+      }
+
+      function getShortRoomTag(room) {
+        const label = String((room && room.label) || 'Q').trim();
+        const match = label.match(/^([A-Za-z]\d+)/);
+        let tag = match ? match[1].toUpperCase() : label.split(/\s+/)[0].slice(0, 4);
+        if (room && room.isDrywall && tag.indexOf('*') === -1) tag += '*';
+        return tag;
+      }
+
+      function getStatusColorVar(status) {
+        if (status === 'ocupado') return '--success';
+        if (status === 'notice') return '--warning';
+        if (status === 'vago') return '--error';
+        return '--muted-foreground';
+      }
+
+      function getHousePinColorVar(metrics) {
+        if (!metrics || metrics.totalRooms === 0) return '--muted-foreground';
+        if (metrics.vacantCount > 0) return '--error';
+        if (metrics.noticeCount > 0) return '--warning';
+        return '--success';
+      }
+
+      function getAreaDisplayLabel(areaKey) {
+        if (typeof DUBLIN_AREAS === 'object' && DUBLIN_AREAS && areaKey && DUBLIN_AREAS[areaKey]) {
+          const info = DUBLIN_AREAS[areaKey];
+          return info.label || info.name || areaKey;
+        }
+        return areaKey === 'custom' ? 'Coordenada personalizada' : 'Dublin';
+      }
+
+      function initDublinMap() {
+        if (typeof L === 'undefined') return null;
+        const el = document.getElementById('dublin-map');
+        if (!el) return null;
+        if (dublinMap) {
+          updateMapThemeTile();
+          return dublinMap;
+        }
+        dublinMap = L.map(el, {
+          center: [53.333, -6.310],
+          zoom: 11,
+          zoomControl: true
+        });
+        mapTileTheme = getCurrentThemeName();
+        mapTileLayer = L.tileLayer(getTileUrl(mapTileTheme), {
+          subdomains: 'abcd',
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }).addTo(dublinMap);
+        mapLayerGroup = L.layerGroup().addTo(dublinMap);
+        if (typeof dublinMap.on === 'function') {
+          dublinMap.on('zoomend', repositionRoomPins);
+        }
+        return dublinMap;
+      }
+
+      function computeRoomSatelliteLatLng(baseLatLng, angle, radiusPx) {
+        if (dublinMap && typeof dublinMap.latLngToLayerPoint === 'function' && typeof dublinMap.layerPointToLatLng === 'function') {
+          const centerPt = dublinMap.latLngToLayerPoint(baseLatLng);
+          if (centerPt && typeof centerPt.x === 'number' && typeof centerPt.y === 'number') {
+            const satPt = {
+              x: centerPt.x + Math.cos(angle) * radiusPx,
+              y: centerPt.y + Math.sin(angle) * radiusPx
+            };
+            return dublinMap.layerPointToLatLng(satPt);
+          }
+        }
+        return [
+          baseLatLng[0] + Math.sin(angle) * 0.0022,
+          baseLatLng[1] + Math.cos(angle) * 0.0036
+        ];
+      }
+
+      function repositionRoomPins() {
+        if (!Array.isArray(activeRoomPinItems) || activeRoomPinItems.length === 0) return;
+        activeRoomPinItems.forEach(function (item) {
+          const targetLatLng = computeRoomSatelliteLatLng(item.baseLatLng, item.angle, item.radiusPx || 40);
+          if (item.marker && typeof item.marker.setLatLng === 'function') {
+            item.marker.setLatLng(targetLatLng);
+          }
+          if (item.line && typeof item.line.setLatLngs === 'function') {
+            item.line.setLatLngs([item.baseLatLng, targetLatLng]);
+          }
+        });
+      }
+
+      function buildHousePopupHtml(hr) {
+        const h = hr.house;
+        const m = hr.metrics;
+        const areaLabel = getAreaDisplayLabel(h.area);
+        const safeId = esc(h.id);
+        return '<div class="min-w-[215px] space-y-2 text-xs">' +
+          '<div>' +
+            '<div class="font-semibold text-sm leading-tight">' + esc(h.name) + '</div>' +
+            '<div class="text-[var(--muted-foreground)] mt-0.5">' + esc(areaLabel) + ' · Landlord: ' + esc(h.landlord || 'Não informado') + '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[var(--border)]">' +
+            '<div><span class="text-[var(--muted-foreground)] block">Ocupação</span><span class="font-mono font-semibold">' + m.activeCount + '/' + m.totalRooms + ' (' + m.occupancyPct + '%)</span></div>' +
+            '<div><span class="text-[var(--muted-foreground)] block">Lucro/mês</span><span class="font-mono font-semibold text-[var(--success)]">' + formatMoney(m.netOperatingProfit) + '</span></div>' +
+            '<div><span class="text-[var(--muted-foreground)] block">Aluguel base</span><span class="font-mono">' + formatMoney(h.landlordRent) + '</span></div>' +
+            '<div><span class="text-[var(--muted-foreground)] block">Depósitos</span><span class="font-mono">' + formatMoney(m.tenantDepositsHeld) + '</span></div>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 pt-1">' +
+            '<button type="button" onclick="openHouseModal(\'' + safeId + '\')" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-white hover:opacity-90">Editar casa</button>' +
+            '<button type="button" onclick="__goHouse(\'' + safeId + '\')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] hover:opacity-90">Focar</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function buildRoomPopupHtml(h, r) {
+        const safeHouseId = esc(h.id);
+        const safeRoomId = esc(r.id);
+        const isActive = isRoomActive(r);
+        return '<div class="min-w-[210px] space-y-2 text-xs">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div>' +
+              '<div class="font-semibold text-sm leading-tight">' + esc(r.label || 'Quarto') + '</div>' +
+              '<div class="text-[var(--muted-foreground)] mt-0.5">' + esc(getShortHouseName(h.name)) + ' · ' + esc(getAreaDisplayLabel(h.area)) + '</div>' +
+            '</div>' +
+            roomStatusIndicator(r.status) +
+          '</div>' +
+          '<div class="space-y-1 pt-1 border-t border-[var(--border)]">' +
+            '<div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">Inquilino</span><span class="font-medium truncate">' + esc(r.tenant || 'Vago / Disponível') + '</span></div>' +
+            '<div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">Aluguel</span><span class="font-mono font-semibold">' + formatMoney(r.rent) + '/mês</span></div>' +
+            '<div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">Depósito</span><span class="font-mono">' + formatMoney(r.deposit) + '</span></div>' +
+            (isActive
+              ? '<div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">Pagamento</span><span class="font-semibold ' + (r.paid ? 'text-[var(--success)]' : 'text-[var(--warning)]') + '">' + (r.paid ? 'Pago' : 'Pendente') + '</span></div>'
+              : '') +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 pt-1">' +
+            '<button type="button" onclick="openRoomModal(\'' + safeHouseId + '\', \'' + safeRoomId + '\')" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-white hover:opacity-90">Editar quarto</button>' +
+            (isActive
+              ? '<button type="button" onclick="toggleRoomPaid(\'' + safeHouseId + '\', \'' + safeRoomId + '\')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] hover:opacity-90">' + (r.paid ? 'Pendência' : 'Marcar pago') + '</button>'
+              : '') +
+          '</div>' +
+        '</div>';
+      }
+
+      let lastFilteredHouses = [];
+      let lastMapCounts = { houses: 0, rooms: 0 };
+
+      function renderDublinMap(filteredHouses) {
+        const list = Array.isArray(filteredHouses) ? filteredHouses : [];
+        lastFilteredHouses = list;
+        const map = initDublinMap();
+        activeRoomPinItems = [];
+        if (mapLayerGroup && typeof mapLayerGroup.clearLayers === 'function') {
+          mapLayerGroup.clearLayers();
+        }
+
+        let housePins = 0;
+        let roomPins = 0;
+        const showHouses = mapPinMode === 'both' || mapPinMode === 'houses';
+        const showRooms = mapPinMode === 'both' || mapPinMode === 'rooms';
+
+        list.forEach(function (hr, idx) {
+          const h = hr.house;
+          ensureHouseCoords(h, idx);
+          const baseLatLng = [num(h.lat), num(h.lng)];
+          const m = hr.metrics || computeHouseMetrics(h, state.tickets);
+
+          const matchingRooms = (h.rooms || []).filter(function (r) {
+            return roomStatusFilter === 'all' || r.status === roomStatusFilter;
+          });
+
+          if (showRooms && matchingRooms.length > 0 && map && mapLayerGroup && typeof L !== 'undefined') {
+            matchingRooms.forEach(function (r, rIdx) {
+              const angle = (2 * Math.PI * rIdx) / matchingRooms.length - Math.PI / 2;
+              const radiusPx = 40;
+              const satLatLng = computeRoomSatelliteLatLng(baseLatLng, angle, radiusPx);
+
+              let line = null;
+              if (typeof L.polyline === 'function') {
+                line = L.polyline([baseLatLng, satLatLng], {
+                  color: '#94a3b8',
+                  weight: 1,
+                  opacity: 0.45,
+                  dashArray: '3 4',
+                  interactive: false
+                });
+                line.addTo(mapLayerGroup);
+              }
+
+              const roomHtml = '<div class="pin-room">' +
+                '<span class="pin-dot" style="background-color: var(' + getStatusColorVar(r.status) + ');"></span>' +
+                '<span>' + esc(getShortRoomTag(r)) + '</span>' +
+              '</div>';
+              const roomIcon = L.divIcon({ className: '', html: roomHtml, iconSize: null });
+              const roomMarker = L.marker(satLatLng, { icon: roomIcon, zIndexOffset: 200 });
+              if (typeof roomMarker.bindPopup === 'function') {
+                roomMarker.bindPopup(buildRoomPopupHtml(h, r), { maxWidth: 260 });
+              }
+              roomMarker.addTo(mapLayerGroup);
+              activeRoomPinItems.push({ marker: roomMarker, line: line, baseLatLng: baseLatLng, angle: angle, radiusPx: radiusPx });
+              roomPins += 1;
+            });
+          } else if (showRooms) {
+            roomPins += matchingRooms.length;
+          }
+
+          if (showHouses) {
+            housePins += 1;
+            if (map && mapLayerGroup && typeof L !== 'undefined') {
+              const houseHtml = '<div class="pin-house">' +
+                '<span class="pin-dot" style="background-color: var(' + getHousePinColorVar(m) + ');"></span>' +
+                '<span>' + esc(getShortHouseName(h.name)) + '</span>' +
+                '<span class="opacity-70 font-mono">' + m.activeCount + '/' + m.totalRooms + '</span>' +
+              '</div>';
+              const houseIcon = L.divIcon({ className: '', html: houseHtml, iconSize: null });
+              const houseMarker = L.marker(baseLatLng, { icon: houseIcon, zIndexOffset: 500 });
+              if (typeof houseMarker.bindPopup === 'function') {
+                houseMarker.bindPopup(buildHousePopupHtml({ house: h, metrics: m }), { maxWidth: 280 });
+              }
+              houseMarker.addTo(mapLayerGroup);
+            }
+          }
+        });
+
+        lastMapCounts = { houses: housePins, rooms: roomPins };
+        const summaryEl = document.getElementById('map-summary');
+        if (summaryEl) {
+          const totalMatchingRooms = list.reduce(function (acc, hr) {
+            return acc + (hr.house.rooms || []).filter(function (r) {
+              return roomStatusFilter === 'all' || r.status === roomStatusFilter;
+            }).length;
+          }, 0);
+          summaryEl.textContent = list.length + (list.length === 1 ? ' casa' : ' casas') +
+            ' · ' + totalMatchingRooms + (totalMatchingRooms === 1 ? ' quarto' : ' quartos') +
+            (mapPinMode === 'houses' ? ' (só casas)' : (mapPinMode === 'rooms' ? ' (só quartos)' : ''));
+        }
+        return lastMapCounts;
+      }
+
+      window.fitDublinMap = function (filteredHouses) {
+        const map = initDublinMap();
+        if (!map || typeof L === 'undefined') return;
+        const source = Array.isArray(filteredHouses) && filteredHouses.length > 0
+          ? filteredHouses.map(function (hr) { return hr.house; })
+          : (lastFilteredHouses.length > 0 ? lastFilteredHouses.map(function (hr) { return hr.house; }) : (state.houses || []));
+        const coords = [];
+        source.forEach(function (h, idx) {
+          ensureHouseCoords(h, idx);
+          if (h.lat != null && h.lng != null) {
+            coords.push([num(h.lat), num(h.lng)]);
+          }
+        });
+        if (coords.length === 0) {
+          if (typeof map.setView === 'function') map.setView([53.333, -6.310], 11);
+          return;
+        }
+        if (coords.length === 1) {
+          if (typeof map.setView === 'function') map.setView(coords[0], 13);
+        } else if (typeof L.latLngBounds === 'function' && typeof map.fitBounds === 'function') {
+          map.fitBounds(L.latLngBounds(coords), { padding: [55, 55], maxZoom: 13 });
+        }
+        repositionRoomPins();
+      };
+
+      function ensureMapVisibleAndFit() {
+        if (mapCollapsed) return;
+        const map = initDublinMap();
+        if (!map) return;
+        const runFix = function () {
+          if (typeof map.invalidateSize === 'function') map.invalidateSize();
+          if (lastFilteredHouses && lastFilteredHouses.length > 0) {
+            renderDublinMap(lastFilteredHouses);
+            window.fitDublinMap(lastFilteredHouses);
+          } else {
+            repositionRoomPins();
+            window.fitDublinMap();
+          }
+        };
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(runFix);
+        } else {
+          runFix();
+        }
+        setTimeout(runFix, 80);
+      }
+
+      window.setMapPinMode = function (mode) {
+        mapPinMode = (mode === 'houses' || mode === 'rooms') ? mode : 'both';
+        renderAll();
+      };
+
+      window.toggleMapCollapse = function () {
+        mapCollapsed = !mapCollapsed;
+        const wrap = document.getElementById('map-body-wrap');
+        const btn = document.getElementById('btn-toggle-map');
+        if (wrap) wrap.classList.toggle('hidden', mapCollapsed);
+        if (btn) btn.textContent = mapCollapsed ? 'Mostrar mapa' : 'Ocultar mapa';
+        if (!mapCollapsed) {
+          ensureMapVisibleAndFit();
+        }
+      };
+
+      window.populateHouseAreaSelect = function (selectedKey) {
+        const sel = document.getElementById('house-area');
+        if (!sel || typeof DUBLIN_AREAS !== 'object' || !DUBLIN_AREAS) return;
+        const keys = Object.keys(DUBLIN_AREAS);
+        sel.innerHTML = keys.map(function (k) {
+          const info = DUBLIN_AREAS[k] || {};
+          const label = info.label || info.name || k;
+          return '<option value="' + esc(k) + '">' + esc(label) + '</option>';
+        }).join('') + '<option value="custom">Personalizado (Lat / Lng manual)</option>';
+        if (selectedKey && DUBLIN_AREAS[selectedKey]) {
+          sel.value = selectedKey;
+        } else if (selectedKey === 'custom') {
+          sel.value = 'custom';
+        } else if (keys.length > 0) {
+          sel.value = keys[0];
+        }
+      };
+
+      window.onHouseAreaChange = function () {
+        const sel = document.getElementById('house-area');
+        const latEl = document.getElementById('house-lat');
+        const lngEl = document.getElementById('house-lng');
+        if (!sel || !latEl || !lngEl) return;
+        const info = (typeof DUBLIN_AREAS === 'object' && DUBLIN_AREAS) ? DUBLIN_AREAS[sel.value] : null;
+        if (info && typeof info.lat === 'number' && typeof info.lng === 'number') {
+          latEl.value = info.lat.toFixed(4);
+          lngEl.value = info.lng.toFixed(4);
+        }
+      };
+
       window.toggleTheme = function () {
         if (!document.documentElement || !document.documentElement.classList) return;
         const isDark = document.documentElement.classList.toggle('dark');
@@ -1299,6 +1870,7 @@
           }
         } catch (e) {}
         updateThemeLabel();
+        updateMapThemeTile();
       };
 
       window.__DUBLIN_ADMIN__ = {
@@ -1309,7 +1881,14 @@
         formatMoney: formatMoney,
         eur: eur,
         toggleTheme: window.toggleTheme,
-        getState: function () { return state; }
+        getState: function () { return state; },
+        DUBLIN_AREAS: DUBLIN_AREAS,
+        ensureHouseCoords: ensureHouseCoords,
+        setMapPinMode: window.setMapPinMode,
+        setRoomStatusFilter: function (status) { return window.setRoomStatusFilter(status); },
+        renderDublinMap: renderDublinMap,
+        fitDublinMap: window.fitDublinMap,
+        getLastMapCounts: function () { return lastMapCounts; }
       };
 
       function showToast(msg) {
@@ -1330,6 +1909,9 @@
           const panel = document.getElementById('tab-' + id);
           if (panel) panel.classList.toggle('hidden', id !== tabId);
         });
+        if (tabId === 'houses') {
+          ensureMapVisibleAndFit();
+        }
       }
 
       function renderHeaderAndHero(pm) {
@@ -1530,6 +2112,18 @@
         const filteredHouses = pm.houseResults.filter(function (hr) {
           return houseFilterEl.value === 'all' || hr.house.id === houseFilterEl.value;
         });
+
+        [
+          { id: 'btn-map-both', mode: 'both' },
+          { id: 'btn-map-houses', mode: 'houses' },
+          { id: 'btn-map-rooms', mode: 'rooms' }
+        ].forEach(function (item) {
+          const btn = document.getElementById(item.id);
+          if (!btn) return;
+          const active = mapPinMode === item.mode;
+          btn.className = 'px-2.5 py-1 rounded-md text-xs font-medium transition ' + (active ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]');
+        });
+        renderDublinMap(filteredHouses);
 
         if (filteredHouses.length === 0) {
           container.innerHTML = '<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center text-xs text-[var(--muted-foreground)]">Nenhum imóvel encontrado.</div>';
@@ -2081,7 +2675,19 @@
         const h = isEdit ? state.houses.find(function (x) { return x.id === houseId; }) : null;
         document.getElementById('modal-house-title').textContent = isEdit ? ('Editar ' + h.name) : 'Novo Imóvel';
         document.getElementById('house-edit-id').value = h ? h.id : '';
-        document.getElementById('house-name').value = h ? h.name : ('Casa ' + (state.houses.length + 1) + ' — Dublin D22');
+        const defaultName = h ? h.name : ('Casa ' + (state.houses.length + 1) + ' — Dublin D22');
+        document.getElementById('house-name').value = defaultName;
+        const areaKey = h ? (h.area || inferDublinAreaKey(h.name) || 'custom') : (inferDublinAreaKey(defaultName) || 'custom');
+        if (typeof window.populateHouseAreaSelect === 'function') {
+          window.populateHouseAreaSelect(areaKey);
+        }
+        const areaInfo = (typeof DUBLIN_AREAS === 'object' && DUBLIN_AREAS && areaKey && DUBLIN_AREAS[areaKey]) ? DUBLIN_AREAS[areaKey] : null;
+        const initLat = (h && h.lat != null && isFinite(Number(h.lat))) ? Number(h.lat) : (areaInfo && typeof areaInfo.lat === 'number' ? areaInfo.lat : 53.3230);
+        const initLng = (h && h.lng != null && isFinite(Number(h.lng))) ? Number(h.lng) : (areaInfo && typeof areaInfo.lng === 'number' ? areaInfo.lng : -6.3945);
+        const latEl = document.getElementById('house-lat');
+        const lngEl = document.getElementById('house-lng');
+        if (latEl) latEl.value = initLat.toFixed(4);
+        if (lngEl) lngEl.value = initLng.toFixed(4);
         document.getElementById('house-landlord').value = h ? h.landlord : '';
         document.getElementById('house-landlord-phone').value = h ? (h.landlordPhone || '') : '';
         document.getElementById('house-rent').value = h ? h.landlordRent : 3000;
@@ -2098,8 +2704,20 @@
       window.saveHouseForm = function (e) {
         e.preventDefault();
         const editId = document.getElementById('house-edit-id').value;
+        const areaEl = document.getElementById('house-area');
+        const latEl = document.getElementById('house-lat');
+        const lngEl = document.getElementById('house-lng');
+        const selectedArea = areaEl ? String(areaEl.value || '').trim() : '';
+        const latRaw = latEl ? String(latEl.value || '').trim() : '';
+        const lngRaw = lngEl ? String(lngEl.value || '').trim() : '';
+        const hasValidLat = latRaw !== '' && !isNaN(Number(latRaw)) && isFinite(Number(latRaw));
+        const hasValidLng = lngRaw !== '' && !isNaN(Number(lngRaw)) && isFinite(Number(lngRaw));
+
         const payload = {
           name: document.getElementById('house-name').value.trim(),
+          area: selectedArea || undefined,
+          lat: hasValidLat ? Number(latRaw) : undefined,
+          lng: hasValidLng ? Number(lngRaw) : undefined,
           landlord: document.getElementById('house-landlord').value.trim(),
           landlordPhone: document.getElementById('house-landlord-phone').value.trim(),
           landlordRent: Math.max(0, num(document.getElementById('house-rent').value)),
@@ -2112,7 +2730,10 @@
 
         if (editId) {
           const existing = state.houses.find(function (x) { return x.id === editId; });
-          if (existing) Object.assign(existing, payload);
+          if (existing) {
+            Object.assign(existing, payload);
+            ensureHouseCoords(existing, state.houses.indexOf(existing));
+          }
           showToast('Imóvel atualizado.');
         } else {
           const roomCount = Math.max(1, Math.min(10, num(document.getElementById('house-initial-rooms').value) || 5));
@@ -2133,7 +2754,7 @@
               isDrywall: isDw
             });
           }
-          state.houses.push(Object.assign({
+          const newHouse = Object.assign({
             id: 'h_' + Date.now(),
             startDate: '2026-12-14',
             landlordPaid: false,
@@ -2145,7 +2766,9 @@
               { id: 'chk4_' + Date.now(), label: 'Detector de fumaça / CO e extintor checados', done: false }
             ],
             rooms: rooms
-          }, payload));
+          }, payload);
+          ensureHouseCoords(newHouse, state.houses.length);
+          state.houses.push(newHouse);
           showToast('Novo imóvel adicionado.');
         }
         saveState(state);
@@ -2347,6 +2970,7 @@
             const parsed = JSON.parse(String(ev.target.result || ''));
             if (parsed && parsed.settings && Array.isArray(parsed.houses) && Array.isArray(parsed.partners)) {
               if (typeof parsed.settings.hideValues !== 'boolean') parsed.settings.hideValues = false;
+              parsed.houses.forEach(function (h, idx) { ensureHouseCoords(h, idx); });
               state = parsed;
               saveState(state);
               renderAll();
