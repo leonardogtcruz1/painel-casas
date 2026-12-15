@@ -852,6 +852,10 @@
             <input id="house-address" type="text" placeholder="Ex: 15 Esker Lawns, Lucan, Co. Dublin, K78 Y2N6" class="w-full rounded-lg px-3 py-2 text-xs" />
           </div>
           <div class="sm:col-span-2">
+            <label class="block text-[var(--muted-foreground)] mb-1" for="house-listing-url">Link do anúncio (Daft.ie / MyHome — opcional)</label>
+            <input id="house-listing-url" type="url" placeholder="https://www.daft.ie/for-rent/..." class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
             <label class="block text-[var(--muted-foreground)] mb-1" for="house-area">Região / Postcode de Dublin (Pin no Mapa)</label>
             <select id="house-area" onchange="onHouseAreaChange()" class="w-full rounded-lg px-3 py-2 text-xs"></select>
           </div>
@@ -1045,8 +1049,9 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'dublin_sublet_admin_v2';
-      const LEGACY_STORAGE_KEY = 'dublin_sublet_admin_v1';
+      const STORAGE_KEY = 'dublin_sublet_admin_v3';
+      const LEGACY_STORAGE_KEYS = ['dublin_sublet_admin_v2', 'dublin_sublet_admin_v1'];
+      const DEMO_HOUSE_IDS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
       const THEME_KEY = 'dublin_sublet_theme_v1';
       let memoryStore = null;
       let currentTab = 'overview';
@@ -1125,8 +1130,9 @@
         'd24-tallaght': { label: 'D24 — Tallaght', lat: 53.2889, lng: -6.3734 },
         'd22-lucan': { label: 'Lucan / K78', lat: 53.3563, lng: -6.4487 },
         'd10-ballyfermot': { label: 'D10 — Ballyfermot', lat: 53.3426, lng: -6.3536 },
-        'd12-crumlin': { label: 'D12 — Crumlin / Walkinstown', lat: 53.3185, lng: -6.3185 },
-        'd15-blanchardstown': { label: 'D15 — Blanchardstown', lat: 53.3881, lng: -6.3756 },
+        'd12-crumlin': { label: 'D12 — Drimnagh / Crumlin', lat: 53.3185, lng: -6.3185 },
+        'd15-blanchardstown': { label: 'D15 — Carpenterstown / Blanchardstown', lat: 53.3881, lng: -6.3756 },
+        'd11-glasnevin': { label: 'D11 — Glasnevin / Ballymun', lat: 53.3766, lng: -6.2599 },
         'd8-inchicore': { label: 'D8 — Inchicore / Liberties', lat: 53.3396, lng: -6.3150 },
         'd7-smithfield': { label: 'D7 — Smithfield / Phibsborough', lat: 53.3560, lng: -6.2760 },
         'd9-drumcondra': { label: 'D9 — Drumcondra / Santry', lat: 53.3835, lng: -6.2470 },
@@ -1145,8 +1151,9 @@
         if (s.includes('d22')) return 'd22-clondalkin';
         if (s.includes('tallaght') || s.includes('d24')) return 'd24-tallaght';
         if (s.includes('ballyfermot') || s.includes('d10')) return 'd10-ballyfermot';
-        if (s.includes('crumlin') || s.includes('walkinstown') || s.includes('d12')) return 'd12-crumlin';
-        if (s.includes('blanchardstown') || s.includes('d15')) return 'd15-blanchardstown';
+        if (s.includes('drimnagh') || s.includes('crumlin') || s.includes('walkinstown') || s.includes('d12')) return 'd12-crumlin';
+        if (s.includes('carpenterstown') || s.includes('luttrellstown') || s.includes('blanchardstown') || s.includes('d15')) return 'd15-blanchardstown';
+        if (s.includes('glasnevin') || s.includes('ballymun') || s.includes('finglas') || s.includes('willow park') || /\bd11\b/.test(s)) return 'd11-glasnevin';
         if (s.includes('inchicore') || s.includes('liberties') || /\bd8\b/.test(s)) return 'd8-inchicore';
         if (s.includes('smithfield') || s.includes('phibsborough') || /\bd7\b/.test(s)) return 'd7-smithfield';
         if (s.includes('drumcondra') || s.includes('santry') || /\bd9\b/.test(s)) return 'd9-drumcondra';
@@ -1211,18 +1218,20 @@
           houses: [
             {
               id: 'h1',
-              name: 'Casa 1 — Clondalkin (D22)',
-              address: '42 Monastery Road, Clondalkin, Dublin 22, D22 X4K8',
+              name: 'Casa 1 — Nangor Rd, Clondalkin (D22)',
+              address: 'Nangor Road, Clondalkin, Dublin 22',
+              listingUrl: 'https://www.daft.ie/for-rent/nangor-road-clondalkin-dublin-22/6741402',
+              listingMeta: 'Daft.ie • 4 Bed, 2 Bath (10/12/2026)',
               area: 'd22-clondalkin',
-              lat: 53.3230,
-              lng: -6.3945,
-              landlord: 'Seán Murphy (D22 Lettings)',
+              lat: 53.3250,
+              lng: -6.3998,
+              landlord: 'Lettings Team 6 (Daft.ie)',
               landlordPhone: '+353 87 000 0010',
               landlordRent: 3000,
               landlordDeposit: 3000,
               dueDay: 1,
               startDate: '2026-07-01',
-              renewalDate: '2027-10-01',
+              renewalDate: '2027-07-01',
               landlordPaid: true,
               hasDrywall: true,
               drywallCost: 1400,
@@ -1235,97 +1244,103 @@
                 { id: 'c5', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: false }
               ],
               rooms: [
-                { id: 'r101', label: 'Q1 Suíte', tenant: 'Lucas Mendes', phone: '+353 83 000 0001', status: 'ocupado', rent: 900, deposit: 900, paid: true, moveIn: '2026-10-05', noticeDate: '', isDrywall: false },
-                { id: 'r102', label: 'Q2 Duplo', tenant: 'Camila Rocha', phone: '+353 83 000 0002', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-10-05', noticeDate: '', isDrywall: false },
-                { id: 'r103', label: 'Q3 Individual', tenant: 'Rafael Costa', phone: '+353 83 000 0003', status: 'notice', rent: 850, deposit: 850, paid: true, moveIn: '2026-10-10', noticeDate: '2026-12-31', isDrywall: false },
-                { id: 'r104', label: 'Q4 Individual', tenant: 'Mariana Silva', phone: '+353 83 000 0004', status: 'ocupado', rent: 850, deposit: 850, paid: false, moveIn: '2026-10-12', noticeDate: '', isDrywall: false },
-                { id: 'r105', label: 'Q5 Drywall (Sala)', tenant: 'Bruno Alves', phone: '+353 83 000 0005', status: 'ocupado', rent: 800, deposit: 800, paid: true, moveIn: '2026-11-01', noticeDate: '', isDrywall: true }
+                { id: 'r101', label: 'Q1 Duplo Principal', tenant: 'Lucas Mendes', phone: '+353 83 000 0001', status: 'ocupado', rent: 900, deposit: 900, paid: true, moveIn: '2026-07-05', noticeDate: '', isDrywall: false },
+                { id: 'r102', label: 'Q2 Duplo', tenant: 'Camila Rocha', phone: '+353 83 000 0002', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-07-05', noticeDate: '', isDrywall: false },
+                { id: 'r103', label: 'Q3 Duplo', tenant: 'Rafael Costa', phone: '+353 83 000 0003', status: 'notice', rent: 850, deposit: 850, paid: true, moveIn: '2026-07-10', noticeDate: '2026-12-31', isDrywall: false },
+                { id: 'r104', label: 'Q4 Individual', tenant: 'Mariana Silva', phone: '+353 83 000 0004', status: 'ocupado', rent: 800, deposit: 800, paid: false, moveIn: '2026-07-12', noticeDate: '', isDrywall: false },
+                { id: 'r105', label: 'Q5 Drywall (Sala)', tenant: 'Bruno Alves', phone: '+353 83 000 0005', status: 'ocupado', rent: 800, deposit: 800, paid: true, moveIn: '2026-08-01', noticeDate: '', isDrywall: true }
               ]
             },
             {
               id: 'h2',
-              name: 'Casa 2 — Tallaght (D24)',
-              address: '18 Belgard Heights, Tallaght, Dublin 24, D24 P9W2',
-              area: 'd24-tallaght',
-              lat: 53.2889,
-              lng: -6.3734,
-              landlord: 'Aoife Kelly',
+              name: 'Casa 2 — 60 Beech Grove, Lucan (K78)',
+              address: '60 Beech Grove, Lucan, Co. Dublin (K78)',
+              listingUrl: 'https://www.daft.ie/for-rent/60-beech-grove-lucan-lucan-co-dublin/6712286',
+              listingMeta: 'Daft.ie • 5 Bed, 1 Bath • BER C3',
+              area: 'd22-lucan',
+              lat: 53.3564,
+              lng: -6.4346,
+              landlord: 'DNG Lettings',
               landlordPhone: '+353 86 000 0020',
-              landlordRent: 3000,
-              landlordDeposit: 3000,
-              dueDay: 5,
-              startDate: '2026-12-01',
-              renewalDate: '2027-12-01',
+              landlordRent: 3350,
+              landlordDeposit: 3350,
+              dueDay: 1,
+              startDate: '2026-08-01',
+              renewalDate: '2027-08-01',
               landlordPaid: true,
               hasDrywall: false,
               drywallCost: 0,
-              bills: { electric: 150, gas: 110, internet: 50, bins: 30, other: 0 },
+              bills: { electric: 170, gas: 130, internet: 55, bins: 32, other: 0 },
               checklist: [
                 { id: 'c21', label: 'Fotos e vídeo detalhados da vistoria de entrada', done: true },
                 { id: 'c22', label: 'Leitura inicial dos medidores (luz & gás)', done: true },
                 { id: 'c23', label: 'Autorização escrita do landlord para sublocação', done: true },
-                { id: 'c24', label: 'Detector de fumaça / CO e extintor checados', done: false },
-                { id: 'c25', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: false }
+                { id: 'c24', label: 'Detector de fumaça / CO e extintor checados', done: true },
+                { id: 'c25', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: true }
               ],
               rooms: [
-                { id: 'r201', label: 'Q1 Individual', tenant: 'Tiago Ferreira', phone: '+353 83 000 0006', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-12-01', noticeDate: '', isDrywall: false },
-                { id: 'r202', label: 'Q2 Individual', tenant: 'Juliana Lima', phone: '+353 83 000 0007', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-12-01', noticeDate: '', isDrywall: false },
-                { id: 'r203', label: 'Q3 Individual', tenant: 'Pedro Henrique', phone: '+353 83 000 0008', status: 'ocupado', rent: 850, deposit: 850, paid: false, moveIn: '2026-12-02', noticeDate: '', isDrywall: false },
-                { id: 'r204', label: 'Q4 Individual', tenant: 'Fernanda Souza', phone: '+353 83 000 0009', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-12-03', noticeDate: '', isDrywall: false },
-                { id: 'r205', label: 'Q5 Individual', tenant: '', phone: '', status: 'vago', rent: 850, deposit: 850, paid: false, moveIn: '', noticeDate: '', isDrywall: false }
+                { id: 'r201', label: 'Q1 Duplo Grande', tenant: 'Gabrielly Santos', phone: '+353 83 000 0006', status: 'ocupado', rent: 880, deposit: 880, paid: true, moveIn: '2026-08-05', noticeDate: '', isDrywall: false },
+                { id: 'r202', label: 'Q2 Duplo', tenant: 'Matheus Oliveira', phone: '+353 83 000 0007', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-08-05', noticeDate: '', isDrywall: false },
+                { id: 'r203', label: 'Q3 Duplo', tenant: 'Beatriz Nogueira', phone: '+353 83 000 0008', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-08-08', noticeDate: '', isDrywall: false },
+                { id: 'r204', label: 'Q4 Duplo', tenant: 'Diego Carvalho', phone: '+353 83 000 0009', status: 'ocupado', rent: 840, deposit: 840, paid: true, moveIn: '2026-08-10', noticeDate: '', isDrywall: false },
+                { id: 'r205', label: 'Q5 Duplo', tenant: 'Larissa Duarte', phone: '+353 83 000 0010', status: 'ocupado', rent: 820, deposit: 820, paid: true, moveIn: '2026-08-12', noticeDate: '', isDrywall: false }
               ]
             },
             {
               id: 'h3',
-              name: 'Casa 3 — Lucan (K78)',
-              address: '15 Esker Lawns, Lucan, Co. Dublin, K78 Y2N6',
-              area: 'd22-lucan',
-              lat: 53.3563,
-              lng: -6.4487,
-              landlord: 'Cormac O\'Brien (West Dublin Homes)',
-              landlordPhone: '+353 87 000 0030',
-              landlordRent: 2950,
-              landlordDeposit: 2950,
-              dueDay: 1,
-              startDate: '2026-08-01',
-              renewalDate: '2027-10-15',
+              name: 'Casa 3 — Luttrellstown Ct, D15',
+              address: 'Luttrellstown Court, Carpenterstown, Dublin 15',
+              listingUrl: 'https://www.daft.ie/for-rent/luttrellstown-court-dublin-15-carpenterstown-dublin-15/6740697',
+              listingMeta: 'Daft.ie • 4 Bed, 3 Bath • Reformada (09/12/2026)',
+              area: 'd15-blanchardstown',
+              lat: 53.3722,
+              lng: -6.3971,
+              landlord: 'Brian Roberts (Daft.ie)',
+              landlordPhone: '+353 85 000 0030',
+              landlordRent: 3300,
+              landlordDeposit: 3300,
+              dueDay: 3,
+              startDate: '2026-09-01',
+              renewalDate: '2027-09-01',
               landlordPaid: true,
               hasDrywall: true,
-              drywallCost: 1350,
-              bills: { electric: 170, gas: 130, internet: 55, bins: 32, other: 0 },
+              drywallCost: 1450,
+              bills: { electric: 190, gas: 145, internet: 55, bins: 35, other: 0 },
               checklist: [
                 { id: 'c31', label: 'Fotos e vídeo detalhados da vistoria de entrada', done: true },
                 { id: 'c32', label: 'Leitura inicial dos medidores (luz & gás)', done: true },
                 { id: 'c33', label: 'Autorização escrita do landlord para sublocação', done: true },
                 { id: 'c34', label: 'Detector de fumaça / CO e extintor checados', done: true },
-                { id: 'c35', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: true }
+                { id: 'c35', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: false }
               ],
               rooms: [
-                { id: 'r301', label: 'Q1 Suíte', tenant: 'Gabrielly Santos', phone: '+353 83 000 0011', status: 'ocupado', rent: 900, deposit: 900, paid: true, moveIn: '2026-10-18', noticeDate: '', isDrywall: false },
-                { id: 'r302', label: 'Q2 Duplo', tenant: 'Matheus Oliveira', phone: '+353 83 000 0012', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-10-18', noticeDate: '', isDrywall: false },
-                { id: 'r303', label: 'Q3 Individual', tenant: 'Beatriz Nogueira', phone: '+353 83 000 0013', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-10-20', noticeDate: '', isDrywall: false },
-                { id: 'r304', label: 'Q4 Individual', tenant: 'Diego Carvalho', phone: '+353 83 000 0014', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-10-22', noticeDate: '', isDrywall: false },
-                { id: 'r305', label: 'Q5 Drywall (Sala)', tenant: 'Larissa Duarte', phone: '+353 83 000 0015', status: 'ocupado', rent: 800, deposit: 800, paid: true, moveIn: '2026-11-01', noticeDate: '', isDrywall: true }
+                { id: 'r301', label: 'Q1 Suíte Master', tenant: 'Vinícius Pereira', phone: '+353 83 000 0011', status: 'ocupado', rent: 980, deposit: 980, paid: true, moveIn: '2026-09-04', noticeDate: '', isDrywall: false },
+                { id: 'r302', label: 'Q2 Duplo Superior', tenant: 'Aline Barbosa', phone: '+353 83 000 0012', status: 'ocupado', rent: 880, deposit: 880, paid: true, moveIn: '2026-09-04', noticeDate: '', isDrywall: false },
+                { id: 'r303', label: 'Q3 Duplo Superior', tenant: 'João Victor Melo', phone: '+353 83 000 0013', status: 'ocupado', rent: 860, deposit: 860, paid: true, moveIn: '2026-09-06', noticeDate: '', isDrywall: false },
+                { id: 'r304', label: 'Q4 Quarto Térreo', tenant: 'Sofia Martins', phone: '+353 83 000 0014', status: 'ocupado', rent: 850, deposit: 850, paid: false, moveIn: '2026-09-08', noticeDate: '', isDrywall: false },
+                { id: 'r305', label: 'Q5 Drywall (Sala)', tenant: '', phone: '', status: 'manutencao', rent: 800, deposit: 800, paid: false, moveIn: '', noticeDate: '', isDrywall: true }
               ]
             },
             {
               id: 'h4',
-              name: 'Casa 4 — Blanchardstown (D15)',
-              address: '73 Roselawn Road, Blanchardstown, Dublin 15, D15 H6T4',
-              area: 'd15-blanchardstown',
-              lat: 53.3881,
-              lng: -6.3756,
-              landlord: 'Niamh Gallagher',
-              landlordPhone: '+353 85 000 0040',
-              landlordRent: 3100,
-              landlordDeposit: 3100,
-              dueDay: 3,
-              startDate: '2026-09-01',
-              renewalDate: '2027-11-01',
+              name: 'Casa 4 — Rafter\'s Court, Drimnagh (D12)',
+              address: 'Rafter\'s Court, Rafters Road, Drimnagh, Dublin 12',
+              listingUrl: 'https://www.daft.ie/for-rent/rafters-court-rafters-road-drimnagh-dublin-12/6725724',
+              listingMeta: 'Daft.ie • 4 Bed, 2 Bath • Luas 10m • Bins incl.',
+              area: 'd12-crumlin',
+              lat: 53.3305,
+              lng: -6.3149,
+              landlord: 'Rafters Stay Limited',
+              landlordPhone: '+353 87 000 0040',
+              landlordRent: 3600,
+              landlordDeposit: 3600,
+              dueDay: 1,
+              startDate: '2026-10-01',
+              renewalDate: '2027-10-01',
               landlordPaid: true,
               hasDrywall: true,
               drywallCost: 1500,
-              bills: { electric: 190, gas: 145, internet: 55, bins: 35, other: 0 },
+              bills: { electric: 175, gas: 130, internet: 55, bins: 0, other: 0 },
               checklist: [
                 { id: 'c41', label: 'Fotos e vídeo detalhados da vistoria de entrada', done: true },
                 { id: 'c42', label: 'Leitura inicial dos medidores (luz & gás)', done: true },
@@ -1334,60 +1349,64 @@
                 { id: 'c45', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: false }
               ],
               rooms: [
-                { id: 'r401', label: 'Q1 Suíte', tenant: 'Vinícius Pereira', phone: '+353 83 000 0016', status: 'ocupado', rent: 920, deposit: 920, paid: true, moveIn: '2026-11-03', noticeDate: '', isDrywall: false },
-                { id: 'r402', label: 'Q2 Individual', tenant: 'Aline Barbosa', phone: '+353 83 000 0017', status: 'ocupado', rent: 860, deposit: 860, paid: true, moveIn: '2026-11-03', noticeDate: '', isDrywall: false },
-                { id: 'r403', label: 'Q3 Individual', tenant: 'João Victor Melo', phone: '+353 83 000 0018', status: 'ocupado', rent: 860, deposit: 860, paid: true, moveIn: '2026-11-05', noticeDate: '', isDrywall: false },
-                { id: 'r404', label: 'Q4 Individual', tenant: 'Sofia Martins', phone: '+353 83 000 0019', status: 'ocupado', rent: 850, deposit: 850, paid: false, moveIn: '2026-11-06', noticeDate: '', isDrywall: false },
-                { id: 'r405', label: 'Q5 Drywall (Sala)', tenant: '', phone: '', status: 'manutencao', rent: 800, deposit: 800, paid: false, moveIn: '', noticeDate: '', isDrywall: true }
+                { id: 'r401', label: 'Q1 Suíte Fundos', tenant: 'Rodrigo Azevedo', phone: '+353 83 000 0016', status: 'ocupado', rent: 1080, deposit: 1080, paid: true, moveIn: '2026-10-05', noticeDate: '', isDrywall: false },
+                { id: 'r402', label: 'Q2 Duplo + Study', tenant: 'Isabela Teixeira', phone: '+353 83 000 0017', status: 'ocupado', rent: 940, deposit: 940, paid: true, moveIn: '2026-10-05', noticeDate: '', isDrywall: false },
+                { id: 'r403', label: 'Q3 Duplo + Study', tenant: 'Henrique Gomes', phone: '+353 83 000 0018', status: 'ocupado', rent: 920, deposit: 920, paid: true, moveIn: '2026-10-08', noticeDate: '', isDrywall: false },
+                { id: 'r404', label: 'Q4 Duplo + Study', tenant: 'Natália Ribeiro', phone: '+353 83 000 0019', status: 'notice', rent: 900, deposit: 900, paid: true, moveIn: '2026-10-08', noticeDate: '2027-01-15', isDrywall: false },
+                { id: 'r405', label: 'Q5 Drywall (Sala)', tenant: 'Eduardo Peixoto', phone: '+353 83 000 0020', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-10-15', noticeDate: '', isDrywall: true }
               ]
             },
             {
               id: 'h5',
-              name: 'Casa 5 — Crumlin (D12)',
-              address: '29 Sundrive Road, Crumlin, Dublin 12, D12 V8C1',
-              area: 'd12-crumlin',
-              lat: 53.3185,
-              lng: -6.3185,
-              landlord: 'Declan Walsh (Southside Lettings)',
-              landlordPhone: '+353 87 000 0050',
-              landlordRent: 3200,
-              landlordDeposit: 3200,
-              dueDay: 1,
-              startDate: '2026-10-01',
-              renewalDate: '2027-11-10',
+              name: 'Casa 5 — 100 The Dale, Tallaght (D24)',
+              address: '100 The Dale, Belgard Heights, Tallaght, Dublin 24',
+              listingUrl: 'https://www.daft.ie/for-rent/100-the-dale-belgard-heights-tallaght-dublin-24/6736727',
+              listingMeta: 'Daft.ie • 4 Bed • Red Luas 2m (03/12/2026)',
+              area: 'd24-tallaght',
+              lat: 53.3001,
+              lng: -6.3607,
+              landlord: 'Doran Estate Agents',
+              landlordPhone: '+353 86 000 0050',
+              landlordRent: 3645,
+              landlordDeposit: 3645,
+              dueDay: 5,
+              startDate: '2026-12-01',
+              renewalDate: '2027-12-01',
               landlordPaid: true,
-              hasDrywall: false,
-              drywallCost: 0,
-              bills: { electric: 165, gas: 125, internet: 50, bins: 30, other: 0 },
+              hasDrywall: true,
+              drywallCost: 1450,
+              bills: { electric: 165, gas: 120, internet: 50, bins: 30, other: 0 },
               checklist: [
                 { id: 'c51', label: 'Fotos e vídeo detalhados da vistoria de entrada', done: true },
                 { id: 'c52', label: 'Leitura inicial dos medidores (luz & gás)', done: true },
                 { id: 'c53', label: 'Autorização escrita do landlord para sublocação', done: true },
-                { id: 'c54', label: 'Detector de fumaça / CO e extintor checados', done: true },
+                { id: 'c54', label: 'Detector de fumaça / CO e extintor checados', done: false },
                 { id: 'c55', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: false }
               ],
               rooms: [
-                { id: 'r501', label: 'Q1 Suíte', tenant: 'Rodrigo Azevedo', phone: '+353 83 000 0021', status: 'ocupado', rent: 950, deposit: 950, paid: true, moveIn: '2026-11-12', noticeDate: '', isDrywall: false },
-                { id: 'r502', label: 'Q2 Duplo', tenant: 'Isabela Teixeira', phone: '+353 83 000 0022', status: 'ocupado', rent: 900, deposit: 900, paid: true, moveIn: '2026-11-12', noticeDate: '', isDrywall: false },
-                { id: 'r503', label: 'Q3 Individual', tenant: 'Henrique Gomes', phone: '+353 83 000 0023', status: 'ocupado', rent: 880, deposit: 880, paid: true, moveIn: '2026-11-14', noticeDate: '', isDrywall: false },
-                { id: 'r504', label: 'Q4 Individual', tenant: 'Natália Ribeiro', phone: '+353 83 000 0024', status: 'notice', rent: 880, deposit: 880, paid: true, moveIn: '2026-11-14', noticeDate: '2027-01-15', isDrywall: false },
-                { id: 'r505', label: 'Q5 Individual', tenant: 'Eduardo Peixoto', phone: '+353 83 000 0025', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-11-15', noticeDate: '', isDrywall: false }
+                { id: 'r501', label: 'Q1 Duplo Master', tenant: 'Tiago Ferreira', phone: '+353 83 000 0021', status: 'ocupado', rent: 1000, deposit: 1000, paid: true, moveIn: '2026-12-02', noticeDate: '', isDrywall: false },
+                { id: 'r502', label: 'Q2 Duplo', tenant: 'Juliana Lima', phone: '+353 83 000 0022', status: 'ocupado', rent: 920, deposit: 920, paid: true, moveIn: '2026-12-02', noticeDate: '', isDrywall: false },
+                { id: 'r503', label: 'Q3 Duplo', tenant: 'Pedro Henrique', phone: '+353 83 000 0023', status: 'ocupado', rent: 900, deposit: 900, paid: false, moveIn: '2026-12-03', noticeDate: '', isDrywall: false },
+                { id: 'r504', label: 'Q4 Individual', tenant: 'Fernanda Souza', phone: '+353 83 000 0024', status: 'ocupado', rent: 850, deposit: 850, paid: true, moveIn: '2026-12-04', noticeDate: '', isDrywall: false },
+                { id: 'r505', label: 'Q5 Drywall (Sala)', tenant: '', phone: '', status: 'vago', rent: 830, deposit: 830, paid: false, moveIn: '', noticeDate: '', isDrywall: true }
               ]
             },
             {
               id: 'h6',
-              name: 'Casa 6 — Drumcondra (D9)',
-              address: '104 Grace Park Road, Drumcondra, Dublin 9, D09 F3E9',
-              area: 'd9-drumcondra',
-              lat: 53.3835,
-              lng: -6.2470,
-              landlord: 'Eoin Fitzgerald',
+              name: 'Casa 6 — Willow Park Grove (D11)',
+              address: 'Willow Park Grove, Glasnevin / Ballymun, Dublin 11',
+              listingUrl: 'https://www.daft.ie/for-rent/willow-park-grove-ballymun-dublin-11/6732180',
+              listingMeta: 'Daft.ie • 4 Bed, 2 Bath • Perto DCU (27/11/2026)',
+              area: 'd11-glasnevin',
+              lat: 53.3766,
+              lng: -6.2599,
+              landlord: 'Ray Cooke Lettings',
               landlordPhone: '+353 86 000 0060',
-              landlordRent: 3250,
-              landlordDeposit: 3250,
+              landlordRent: 3600,
+              landlordDeposit: 3600,
               dueDay: 5,
               startDate: '2026-11-01',
-              renewalDate: '2027-11-20',
+              renewalDate: '2027-11-01',
               landlordPaid: true,
               hasDrywall: true,
               drywallCost: 1450,
@@ -1400,27 +1419,27 @@
                 { id: 'c65', label: 'Cópia das chaves etiquetada (3 sócios + reserva)', done: false }
               ],
               rooms: [
-                { id: 'r601', label: 'Q1 Suíte', tenant: 'Gustavo Moreira', phone: '+353 83 000 0026', status: 'ocupado', rent: 950, deposit: 950, paid: true, moveIn: '2026-11-22', noticeDate: '', isDrywall: false },
-                { id: 'r602', label: 'Q2 Duplo', tenant: 'Carolina Freitas', phone: '+353 83 000 0027', status: 'ocupado', rent: 900, deposit: 900, paid: true, moveIn: '2026-11-22', noticeDate: '', isDrywall: false },
-                { id: 'r603', label: 'Q3 Individual', tenant: 'Felipe Cardoso', phone: '+353 83 000 0028', status: 'ocupado', rent: 880, deposit: 880, paid: true, moveIn: '2026-11-25', noticeDate: '', isDrywall: false },
-                { id: 'r604', label: 'Q4 Individual', tenant: 'Amanda Correia', phone: '+353 83 000 0029', status: 'ocupado', rent: 880, deposit: 880, paid: false, moveIn: '2026-11-25', noticeDate: '', isDrywall: false },
-                { id: 'r605', label: 'Q5 Drywall (Sala)', tenant: 'Caio Santana', phone: '+353 83 000 0030', status: 'ocupado', rent: 820, deposit: 820, paid: true, moveIn: '2026-12-01', noticeDate: '', isDrywall: true }
+                { id: 'r601', label: 'Q1 Duplo Principal', tenant: 'Gustavo Moreira', phone: '+353 83 000 0026', status: 'ocupado', rent: 980, deposit: 980, paid: true, moveIn: '2026-11-05', noticeDate: '', isDrywall: false },
+                { id: 'r602', label: 'Q2 Duplo', tenant: 'Carolina Freitas', phone: '+353 83 000 0027', status: 'ocupado', rent: 920, deposit: 920, paid: true, moveIn: '2026-11-05', noticeDate: '', isDrywall: false },
+                { id: 'r603', label: 'Q3 Duplo', tenant: 'Felipe Cardoso', phone: '+353 83 000 0028', status: 'ocupado', rent: 900, deposit: 900, paid: true, moveIn: '2026-11-08', noticeDate: '', isDrywall: false },
+                { id: 'r604', label: 'Q4 Individual', tenant: 'Amanda Correia', phone: '+353 83 000 0029', status: 'ocupado', rent: 860, deposit: 860, paid: false, moveIn: '2026-11-10', noticeDate: '', isDrywall: false },
+                { id: 'r605', label: 'Q5 Drywall (Sala)', tenant: 'Caio Santana', phone: '+353 83 000 0030', status: 'ocupado', rent: 840, deposit: 840, paid: true, moveIn: '2026-11-15', noticeDate: '', isDrywall: true }
               ]
             }
           ],
           tickets: [
             { id: 't1', houseId: 'h1', roomId: 'r102', desc: 'Vedação e ajuste do radiador do Q2', assignee: 'Edu', cost: 65, status: 'concluido', createdAt: '2026-11-18' },
             { id: 't2', houseId: 'h1', roomId: 'r103', desc: 'Vistoria de saída e pintura rápida pós-notice (Q3)', assignee: 'Você', cost: 120, status: 'andamento', createdAt: '2026-12-10' },
-            { id: 't3', houseId: 'h2', roomId: 'r205', desc: 'Comprar cama casal + colchão para anunciar Q5 no Daft', assignee: 'Gabriel', cost: 340, status: 'aberto', createdAt: '2026-12-12' },
-            { id: 't4', houseId: 'h4', roomId: 'r405', desc: 'Acabamento, pintura e montagem de cama no Q5 Drywall', assignee: 'Edu', cost: 280, status: 'andamento', createdAt: '2026-12-11' },
-            { id: 't5', houseId: 'h5', roomId: 'r504', desc: 'Pré-anúncio no Daft.ie para repor saída de janeiro (Q4)', assignee: 'Gabriel', cost: 45, status: 'aberto', createdAt: '2026-12-13' },
-            { id: 't6', houseId: 'h6', roomId: 'r601', desc: 'Substituição de resistência do chuveiro elétrico (Q1)', assignee: 'Você', cost: 95, status: 'concluido', createdAt: '2026-12-04' }
+            { id: 't3', houseId: 'h5', roomId: 'r505', desc: 'Comprar cama + colchão para anunciar Q5 Drywall no Daft (The Dale)', assignee: 'Gabriel', cost: 340, status: 'aberto', createdAt: '2026-12-12' },
+            { id: 't4', houseId: 'h3', roomId: 'r305', desc: 'Acabamento, pintura e montagem de cama no Q5 Drywall (Luttrellstown)', assignee: 'Edu', cost: 280, status: 'andamento', createdAt: '2026-12-11' },
+            { id: 't5', houseId: 'h4', roomId: 'r404', desc: 'Pré-anúncio no Daft.ie para repor saída de janeiro (Q4 Rafter\'s Court)', assignee: 'Gabriel', cost: 45, status: 'aberto', createdAt: '2026-12-13' },
+            { id: 't6', houseId: 'h6', roomId: 'r601', desc: 'Substituição de resistência do chuveiro elétrico (Q1 Willow Park)', assignee: 'Você', cost: 95, status: 'concluido', createdAt: '2026-12-04' }
           ],
           ledger: [
-            { id: 'l1', date: '2026-10-15', type: 'out', houseId: 'h1', desc: 'Mobília complementar e enxoval inicial Casa 1', amount: 450 },
-            { id: 'l2', date: '2026-11-12', type: 'out', houseId: 'h3', desc: 'Camas, colchões e cortinas blackout Casas 3 e 4', amount: 620 },
-            { id: 'l3', date: '2026-11-28', type: 'out', houseId: 'h2', desc: 'Anúncios Daft.ie + fechaduras individuais', amount: 90 },
-            { id: 'l4', date: '2026-11-30', type: 'in', houseId: 'h1', desc: 'Lucro líquido acumulado meses anteriores (Out–Nov)', amount: 2200 }
+            { id: 'l1', date: '2026-07-15', type: 'out', houseId: 'h1', desc: 'Mobília complementar e enxoval inicial Casa 1 (Nangor Rd)', amount: 450 },
+            { id: 'l2', date: '2026-09-12', type: 'out', houseId: 'h2', desc: 'Camas, colchões e cortinas blackout Casas 2 e 3', amount: 620 },
+            { id: 'l3', date: '2026-12-02', type: 'out', houseId: 'h5', desc: 'Anúncios Daft.ie + fechaduras individuais (The Dale)', amount: 90 },
+            { id: 'l4', date: '2026-11-30', type: 'in', houseId: 'h1', desc: 'Lucro líquido acumulado meses anteriores (Jul–Nov)', amount: 6600 }
           ]
         };
       }
@@ -1437,15 +1456,19 @@
                 return parsed;
               }
             }
-            const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-            if (legacyRaw) {
-              const legacyParsed = JSON.parse(legacyRaw);
-              if (legacyParsed && legacyParsed.settings && Array.isArray(legacyParsed.houses) && Array.isArray(legacyParsed.partners)) {
-                const hasCustomHouses = legacyParsed.houses.some(function (h) { return h.id !== 'h1' && h.id !== 'h2'; });
-                if (hasCustomHouses) {
-                  if (typeof legacyParsed.settings.hideValues !== 'boolean') legacyParsed.settings.hideValues = false;
-                  legacyParsed.houses.forEach(function (h, idx) { ensureHouseCoords(h, idx); });
-                  return legacyParsed;
+            for (let i = 0; i < LEGACY_STORAGE_KEYS.length; i++) {
+              const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEYS[i]);
+              if (legacyRaw) {
+                const legacyParsed = JSON.parse(legacyRaw);
+                if (legacyParsed && legacyParsed.settings && Array.isArray(legacyParsed.houses) && Array.isArray(legacyParsed.partners)) {
+                  const hasCustomHouses = legacyParsed.houses.some(function (h) {
+                    return DEMO_HOUSE_IDS.indexOf(h.id) === -1;
+                  });
+                  if (hasCustomHouses) {
+                    if (typeof legacyParsed.settings.hideValues !== 'boolean') legacyParsed.settings.hideValues = false;
+                    legacyParsed.houses.forEach(function (h, idx) { ensureHouseCoords(h, idx); });
+                    return legacyParsed;
+                  }
                 }
               }
             }
@@ -1479,6 +1502,11 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function safeExternalUrl(url) {
+        const trimmed = String(url == null ? '' : url).trim();
+        return /^https?:\/\//i.test(trimmed) ? trimmed : '';
       }
 
       function num(val) {
@@ -1924,6 +1952,7 @@
         const m = hr.metrics;
         const areaLabel = getAreaDisplayLabel(h.area);
         const safeId = esc(h.id);
+        const safeListingUrl = safeExternalUrl(h.listingUrl);
         const filterEl = document.getElementById('filter-houses-id');
         const isFocused = Boolean(filterEl && filterEl.value === h.id);
         const focusBtnHtml = isFocused
@@ -1934,6 +1963,8 @@
             '<div class="font-semibold text-sm leading-tight">' + esc(h.name) + '</div>' +
             (h.address ? '<div class="text-[var(--foreground)] opacity-80 mt-0.5">' + esc(h.address) + '</div>' : '') +
             '<div class="text-[var(--muted-foreground)] mt-0.5">' + esc(areaLabel) + ' · Landlord: ' + esc(h.landlord || 'Não informado') + '</div>' +
+            (h.listingMeta ? '<div class="text-[var(--muted-foreground)] mt-0.5">' + esc(h.listingMeta) + '</div>' : '') +
+            (safeListingUrl ? '<a href="' + esc(safeListingUrl) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[var(--primary)] hover:underline font-medium mt-0.5">Ver anúncio Daft.ie ↗</a>' : '') +
           '</div>' +
           '<div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[var(--border)]">' +
             '<div><span class="text-[var(--muted-foreground)] block">Ocupação</span><span class="font-mono font-semibold">' + m.activeCount + '/' + m.totalRooms + ' (' + m.occupancyPct + '%)</span></div>' +
@@ -2801,6 +2832,11 @@
           const drywallEl = h.hasDrywall
             ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium pill-subtle">Drywall • Payback ' + (m.drywallPaybackMonths || 1) + 'm</span>'
             : '<button type="button" onclick="convertDrywallRoom(\'' + esc(h.id) + '\')" class="px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--primary)] hover:bg-[var(--content)] transition">+ Converter Sala Drywall</button>';
+          const safeListingUrl = safeExternalUrl(h.listingUrl);
+          const listingLinkEl = safeListingUrl
+            ? '<a href="' + esc(safeListingUrl) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--primary)] hover:bg-[var(--content)] transition">Ver anúncio Daft.ie ↗</a>'
+            : '';
+          const addressLineText = [h.address, h.listingMeta].filter(Boolean).join(' · ');
 
           const roomsRows = filteredRooms.length === 0
             ? '<tr><td colspan="8" class="py-4 text-center text-xs text-[var(--muted-foreground)]">Nenhum quarto corresponde ao filtro selecionado.</td></tr>'
@@ -2831,8 +2867,9 @@
                 '<div class="flex flex-wrap items-center gap-2.5">' +
                   '<h3 class="text-base font-semibold tracking-tight">' + esc(h.name) + '</h3>' +
                   drywallEl +
+                  listingLinkEl +
                 '</div>' +
-                (h.address ? '<div class="text-xs text-[var(--muted-foreground)]">' + esc(h.address) + '</div>' : '') +
+                (addressLineText ? '<div class="text-xs text-[var(--muted-foreground)]">' + esc(addressLineText) + '</div>' : '') +
                 '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">' +
                   '<span>Ocupação: <strong class="text-[var(--foreground)] font-mono">' + m.activeCount + '/' + m.totalRooms + '</strong></span>' +
                   '<span>Receita: <strong class="text-[var(--foreground)] font-mono">' + formatMoney(m.projectedRentRevenue) + '</strong></span>' +
@@ -3393,6 +3430,8 @@
         document.getElementById('house-name').value = defaultName;
         const addrEl = document.getElementById('house-address');
         if (addrEl) addrEl.value = h ? (h.address || '') : '';
+        const listingUrlEl = document.getElementById('house-listing-url');
+        if (listingUrlEl) listingUrlEl.value = h ? (h.listingUrl || '') : '';
         const areaKey = h ? (h.area || inferDublinAreaKey(h.name) || 'custom') : (inferDublinAreaKey(defaultName) || 'custom');
         if (typeof window.populateHouseAreaSelect === 'function') {
           window.populateHouseAreaSelect(areaKey);
@@ -3421,6 +3460,7 @@
         e.preventDefault();
         const editId = document.getElementById('house-edit-id').value;
         const addrEl = document.getElementById('house-address');
+        const listingUrlEl = document.getElementById('house-listing-url');
         const areaEl = document.getElementById('house-area');
         const latEl = document.getElementById('house-lat');
         const lngEl = document.getElementById('house-lng');
@@ -3433,6 +3473,7 @@
         const payload = {
           name: document.getElementById('house-name').value.trim(),
           address: addrEl ? addrEl.value.trim() : '',
+          listingUrl: listingUrlEl ? safeExternalUrl(listingUrlEl.value) : '',
           area: selectedArea || undefined,
           lat: hasValidLat ? Number(latRaw) : undefined,
           lng: hasValidLng ? Number(lngRaw) : undefined,
