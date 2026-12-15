@@ -405,6 +405,9 @@
         <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="houses">
           Imóveis &amp; Quartos
         </button>
+        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="tenants">
+          Inquilinos
+        </button>
         <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="billing">
           Cobranças &amp; Bills
         </button>
@@ -726,7 +729,87 @@
       <div id="houses-container" class="space-y-6"></div>
     </section>
 
-    <!-- TAB 3: COBRANÇAS & BILLS -->
+    <!-- TAB: INQUILINOS -->
+    <section id="tab-tenants" class="hidden space-y-6">
+      <div id="section-tenant-health" class="space-y-6">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold tracking-tight">Central de Inquilinos</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Diretório completo dos moradores, status mensal de aluguel e bills, score de confiabilidade, notices, depósitos e Blacklist.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openNewTenantModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">+ Alocar / Novo Inquilino</button>
+              <button type="button" onclick="openBlacklistModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] text-[var(--error)] hover:bg-[var(--content)] transition">+ Registrar na Blacklist</button>
+            </div>
+          </div>
+
+          <div id="tenant-health-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+          <div id="tenant-blacklist-warnings" class="hidden rounded-xl border border-[var(--border)] p-4 space-y-3 text-xs"></div>
+
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-[var(--border)]">
+            <div id="tenant-health-filters" class="flex flex-wrap items-center gap-2"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="tenant-search" type="search" placeholder="Buscar morador, WhatsApp, casa..." oninput="renderTenantsTable()" class="rounded-lg px-3 py-1.5 text-xs w-56" />
+              <select id="filter-tenants-house" onchange="renderTenantsTable()" aria-label="Filtrar inquilinos por imóvel" class="rounded-lg pl-3 pr-7 py-1.5 text-xs font-medium"></select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+                  <th class="py-2.5 pr-3 font-medium">Inquilino / Contato</th>
+                  <th class="py-2.5 pr-3 font-medium">Imóvel / Quarto</th>
+                  <th class="py-2.5 pr-3 font-medium text-center">Mês Atual (Alug / Bills)</th>
+                  <th class="py-2.5 pr-3 font-medium text-center">Atrasos Aluguel</th>
+                  <th class="py-2.5 pr-3 font-medium text-center">Atrasos Bills</th>
+                  <th class="py-2.5 pr-3 font-medium text-center">Méd. Dias / Ocorr.</th>
+                  <th class="py-2.5 pr-3 font-medium text-center">Score / Risco</th>
+                  <th class="py-2.5 font-medium text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tenant-metrics-body" class="divide-y divide-[var(--border)]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tenant-notices-deposits-card" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div>
+              <h3 class="text-base font-semibold tracking-tight">Avisos Prévios (Notice) &amp; Rotatividade</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Inquilinos com previsão de saída, depósitos a devolver e quartos vagos prontos para ocupação.</p>
+            </div>
+            <div id="tenant-notices-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+            <div>
+              <h3 class="text-base font-semibold tracking-tight">Depósitos de Inquilinos em Custódia</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Valores recebidos dos moradores e mantidos em caixa por imóvel.</p>
+            </div>
+            <div id="tenant-deposits-by-house" class="divide-y divide-[var(--border)]"></div>
+          </div>
+        </div>
+
+        <div id="tenant-blacklist-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-semibold tracking-tight">Lista Restrita / Blacklist de Inquilinos</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Bloqueia por nome ou telefone/WhatsApp e exibe aviso imediato ao cadastrar novos moradores.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="blacklist-search" type="search" placeholder="Buscar nome, telefone ou motivo..." oninput="renderBlacklistList()" class="rounded-lg px-3 py-1.5 text-xs w-56" />
+              <button type="button" onclick="openBlacklistModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">+ Adicionar à Blacklist</button>
+            </div>
+          </div>
+          <div id="tenant-blacklist-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: COBRANÇAS & BILLS -->
     <section id="tab-billing" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Bills Input Table -->
@@ -779,7 +862,10 @@
             <h2 class="text-base font-semibold tracking-tight">Faturas dos Inquilinos</h2>
             <p id="billing-summary-sub" class="text-xs text-[var(--muted-foreground)]">Resumo de recebidos e pendentes no mês.</p>
           </div>
-          <select id="filter-billing-house" onchange="renderAll()" aria-label="Filtrar faturas por imóvel" class="rounded-lg px-3 py-1.5 text-xs font-medium"></select>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-billing-house" onchange="renderAll()" aria-label="Filtrar faturas por imóvel" class="rounded-lg px-3 py-1.5 text-xs font-medium"></select>
+            <button type="button" onclick="openTenantHealthSection('all')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] text-[var(--primary)] hover:border-[var(--primary)] transition">Gerenciar Inquilinos &amp; Blacklist →</button>
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -798,59 +884,6 @@
             </thead>
             <tbody id="billing-table-body" class="divide-y divide-[var(--border)]"></tbody>
           </table>
-        </div>
-      </div>
-
-      <!-- MÉTRICAS DE INQUILINOS, WARNINGS & BLACKLIST -->
-      <div id="section-tenant-health" class="space-y-4">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base sm:text-lg font-semibold tracking-tight">Métricas de Inquilinos, Alertas &amp; Blacklist</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Score automático por histórico de atraso de aluguel, atraso de bills, média de dias vencidos e ocorrências.</p>
-            </div>
-            <button type="button" onclick="openBlacklistModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] text-[var(--error)] hover:bg-[var(--content)] transition">+ Registrar na Blacklist</button>
-          </div>
-
-          <div id="tenant-health-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
-
-          <div id="tenant-blacklist-warnings" class="hidden rounded-xl border border-[var(--border)] p-4 space-y-3 text-xs"></div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
-            <div id="tenant-health-filters" class="flex flex-wrap items-center gap-2"></div>
-            <span class="text-xs text-[var(--muted-foreground)]">Ajuste contadores rápidos para atualizar risco e alertas</span>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
-                  <th class="py-2.5 pr-3 font-medium">Inquilino / Imóvel</th>
-                  <th class="py-2.5 pr-3 font-medium text-center">Mês Atual</th>
-                  <th class="py-2.5 pr-3 font-medium text-center">Atrasos Aluguel</th>
-                  <th class="py-2.5 pr-3 font-medium text-center">Atrasos Bills</th>
-                  <th class="py-2.5 pr-3 font-medium text-center">Méd. Dias / Ocorr.</th>
-                  <th class="py-2.5 pr-3 font-medium text-center">Score / Risco</th>
-                  <th class="py-2.5 font-medium text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody id="tenant-metrics-body" class="divide-y divide-[var(--border)]"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="tenant-blacklist-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="text-base font-semibold tracking-tight">Lista Restrita / Blacklist de Inquilinos</h3>
-              <p class="text-xs text-[var(--muted-foreground)]">Bloqueia por nome ou telefone/WhatsApp e exibe aviso imediato ao cadastrar novos moradores.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="blacklist-search" type="search" placeholder="Buscar nome, telefone ou motivo..." oninput="renderBlacklistList()" class="rounded-lg px-3 py-1.5 text-xs w-56" />
-              <button type="button" onclick="openBlacklistModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">+ Adicionar à Blacklist</button>
-            </div>
-          </div>
-          <div id="tenant-blacklist-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </div>
     </section>
@@ -6252,7 +6285,10 @@
         removeBlacklistEntry: function (entryId) { return window.removeBlacklistEntry(entryId); },
         renderBlacklistList: function () { return window.renderBlacklistList(); },
         openRoomModal: function (houseId, roomId) { return window.openRoomModal(houseId, roomId); },
-        saveRoomForm: function (e) { return window.saveRoomForm(e); }
+        saveRoomForm: function (e) { return window.saveRoomForm(e); },
+        renderTenantsTab: renderTenantsTab,
+        renderTenantsTable: function () { return window.renderTenantsTable(); },
+        openNewTenantModal: function () { return window.openNewTenantModal(); }
       };
 
       function showToast(msg) {
@@ -6269,7 +6305,7 @@
         document.querySelectorAll('.tab-btn').forEach(function (btn) {
           btn.setAttribute('aria-selected', btn.dataset.tab === tabId ? 'true' : 'false');
         });
-        ['overview', 'houses', 'billing', 'ops', 'partners', 'opportunities'].forEach(function (id) {
+        ['overview', 'houses', 'tenants', 'billing', 'ops', 'partners', 'opportunities'].forEach(function (id) {
           const panel = document.getElementById('tab-' + id);
           if (panel) panel.classList.toggle('hidden', id !== tabId);
         });
@@ -6328,7 +6364,7 @@
           alertItems.push({ dot: '--warning', text: pm.pendingRentCount + ' aluguel(éis) pendente(s) (' + formatMoney(pm.pendingRentTotal) + ')', tab: 'billing' });
         }
         if (pm.noticeRooms > 0) {
-          alertItems.push({ dot: '--warning', text: pm.noticeRooms + ' quarto(s) em notice', tab: 'houses' });
+          alertItems.push({ dot: '--warning', text: pm.noticeRooms + ' quarto(s) em notice', tab: 'tenants-notice' });
         }
         if (pm.vacantRooms > 0) {
           alertItems.push({ dot: '--error', text: pm.vacantRooms + ' quarto(s) vago(s)', tab: 'houses' });
@@ -6342,7 +6378,10 @@
           alertsEl.innerHTML = '<div class="flex items-center gap-2 text-[var(--success)] font-medium"><span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--success);"></span><span>Operação 100% em dia neste mês — sem pendências de aluguel, vacância ou manutenção.</span></div>';
         } else {
           alertsEl.innerHTML = '<span class="text-[var(--muted-foreground)] font-medium">Atenção:</span>' + alertItems.map(function (a) {
-            return '<button type="button" onclick="window.__goTab(\'' + a.tab + '\')" class="inline-flex items-center gap-1.5 hover:underline transition">' +
+            const clickHandler = a.tab === 'tenants-notice'
+              ? 'openTenantHealthSection(\'notice\')'
+              : ('window.__goTab(\'' + a.tab + '\')');
+            return '<button type="button" onclick="' + clickHandler + '" class="inline-flex items-center gap-1.5 hover:underline transition">' +
               '<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(' + a.dot + ');"></span>' +
               '<span>' + esc(a.text) + '</span>' +
             '</button>';
@@ -6565,13 +6604,13 @@
                 let riskBadgeHtml = '';
                 if (tp && (r.tenant || tp.blacklistMatch || tp.riskLevel !== 'ok')) {
                   if (tp.blacklistMatch) {
-                    riskBadgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-[var(--error)] border border-[var(--error)]" style="background-color: color-mix(in srgb, var(--error) 10%, var(--card));">Na Blacklist</span>';
+                    riskBadgeHtml = '<button type="button" onclick="openTenantHealthSection(\'critical\')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-[var(--error)] border border-[var(--error)] hover:opacity-80" style="background-color: color-mix(in srgb, var(--error) 10%, var(--card));">Na Blacklist</button>';
                   } else if (tp.riskLevel === 'critical') {
-                    riskBadgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-[var(--error)] border border-[var(--border)]" style="background-color: color-mix(in srgb, var(--error) 10%, var(--card));">Risco Blacklist (' + tp.score + ')</span>';
+                    riskBadgeHtml = '<button type="button" onclick="openTenantHealthSection(\'critical\')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold text-[var(--error)] border border-[var(--border)] hover:opacity-80" style="background-color: color-mix(in srgb, var(--error) 10%, var(--card));">Risco Blacklist (' + tp.score + ')</button>';
                   } else if (tp.riskLevel === 'warning') {
-                    riskBadgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium text-[var(--warning)] border border-[var(--border)]" style="background-color: color-mix(in srgb, var(--warning) 10%, var(--card));">Atenção (' + tp.score + ')</span>';
+                    riskBadgeHtml = '<button type="button" onclick="openTenantHealthSection(\'warning\')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium text-[var(--warning)] border border-[var(--border)] hover:opacity-80" style="background-color: color-mix(in srgb, var(--warning) 10%, var(--card));">Atenção (' + tp.score + ')</button>';
                   } else {
-                    riskBadgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium text-[var(--success)] border border-[var(--border)] bg-[var(--content)]">Score ' + tp.score + '</span>';
+                    riskBadgeHtml = '<button type="button" onclick="openTenantHealthSection(\'all\')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium text-[var(--success)] border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]">Score ' + tp.score + '</button>';
                   }
                 }
                 const billsSubHtml = (tp && tp.billsPending)
@@ -6734,36 +6773,53 @@
         document.getElementById('billing-table-body').innerHTML = rows.length > 0
           ? rows.join('')
           : '<tr><td colspan="8" class="py-5 text-center text-xs text-[var(--muted-foreground)]">Nenhum quarto ativo para cobrar.</td></tr>';
-
-        renderTenantHealthSection(pm);
       }
 
-      function renderTenantHealthSection(pm) {
+      function renderTenantsTab(pm) {
+        const portfolio = pm || computePortfolioMetrics(state);
         const ts = computeTenantReliabilitySummary(state);
+
+        let noticeCount = 0;
+        let pendingCount = 0;
+        const noticeItems = [];
+        const vacantItems = [];
+        (state.houses || []).forEach(function (h) {
+          (h.rooms || []).forEach(function (r) {
+            if (r.status === 'notice') {
+              noticeCount += 1;
+              noticeItems.push({ house: h, room: r });
+            } else if (r.status === 'vago') {
+              vacantItems.push({ house: h, room: r });
+            }
+          });
+        });
+        ts.profiles.forEach(function (item) {
+          if (item.profile.rentPending || item.profile.billsPending) pendingCount += 1;
+        });
 
         const kpisEl = document.getElementById('tenant-health-kpis');
         if (kpisEl) {
           kpisEl.innerHTML =
+            '<div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1">' +
+              '<div class="text-xs text-[var(--muted-foreground)]">Inquilinos Ativos &amp; Custódia</div>' +
+              '<div class="text-xl font-mono font-semibold tabular-nums text-[var(--foreground)]">' + ts.totalActiveTenants + ' <span class="text-xs font-normal text-[var(--muted-foreground)]">(' + vacantItems.length + ' vago(s))</span></div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">Depósitos retidos: <strong class="font-mono text-[var(--foreground)]">' + formatMoney(portfolio.tenantDepositsHeld) + '</strong></div>' +
+            '</div>' +
             '<div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1">' +
               '<div class="text-xs text-[var(--muted-foreground)]">Score Médio da Carteira</div>' +
               '<div class="text-xl font-mono font-semibold tabular-nums" style="color: var(' + (ts.avgScore >= 85 ? '--success' : (ts.avgScore >= 65 ? '--warning' : '--error')) + ');">' + ts.avgScore + '/100</div>' +
               '<div class="text-xs text-[var(--muted-foreground)]">' + ts.okCount + ' pontuais de ' + ts.totalActiveTenants + ' ativos</div>' +
             '</div>' +
             '<div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1">' +
-              '<div class="text-xs text-[var(--muted-foreground)]">Risco Crítico / Blacklist</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">Risco Crítico / Alertas</div>' +
               '<div class="text-xl font-mono font-semibold tabular-nums" style="color: var(' + (ts.criticalCount > 0 ? '--error' : '--success') + ');">' + ts.criticalCount + '</div>' +
-              '<div class="text-xs text-[var(--muted-foreground)]">' + ts.blacklistCandidates.length + ' candidato(s) p/ Blacklist · ' + ts.warningCount + ' atenção</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">' + ts.blacklistCandidates.length + ' p/ Blacklist · ' + ts.warningCount + ' atenção · ' + noticeCount + ' notice</div>' +
             '</div>' +
             '<div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1">' +
-              '<div class="text-xs text-[var(--muted-foreground)]">Pendências no Mês Atual</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">Pendências &amp; Blacklist</div>' +
               '<div class="text-xl font-mono font-semibold tabular-nums text-[var(--warning)]">' + ts.rentPendingCount + ' alug · ' + ts.billsPendingCount + ' bills</div>' +
-              '<div class="text-xs text-[var(--muted-foreground)]">Histórico: ' + ts.totalRentLateEvents + ' atr. alug · ' + ts.totalBillsLateEvents + ' atr. bills</div>' +
-            '</div>' +
-            '<div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 space-y-1">' +
-              '<div class="text-xs text-[var(--muted-foreground)]">Registros na Blacklist</div>' +
-              '<div class="text-xl font-mono font-semibold tabular-nums text-[var(--foreground)]">' + ts.blacklistCount + '</div>' +
               '<div class="text-xs ' + (ts.blacklistMatches.length > 0 ? 'text-[var(--error)] font-semibold' : 'text-[var(--muted-foreground)]') + '">' +
-                (ts.blacklistMatches.length > 0 ? (ts.blacklistMatches.length + ' morador(es) ativo(s) bloqueado(s)!') : 'Checagem automática ativa por nome/WhatsApp') +
+                ts.blacklistCount + ' na Blacklist' + (ts.blacklistMatches.length > 0 ? (' (' + ts.blacklistMatches.length + ' ativo(s)!)') : (' · ' + ts.totalRentLateEvents + ' atr. hist.')) +
               '</div>' +
             '</div>';
         }
@@ -6813,13 +6869,24 @@
           }
         }
 
+        const filterHouseEl = document.getElementById('filter-tenants-house');
+        if (filterHouseEl) {
+          const prevHouse = filterHouseEl.value || 'all';
+          filterHouseEl.innerHTML = '<option value="all">Todos os imóveis</option>' + (state.houses || []).map(function (h) {
+            return '<option value="' + esc(h.id) + '">' + esc(h.name) + '</option>';
+          }).join('');
+          filterHouseEl.value = (state.houses || []).some(function (h) { return h.id === prevHouse; }) ? prevHouse : 'all';
+        }
+
         const filtersEl = document.getElementById('tenant-health-filters');
         if (filtersEl) {
           const filterDefs = [
             { key: 'all', label: 'Todos', count: ts.totalActiveTenants },
             { key: 'critical', label: 'Crítico / Blacklist', count: ts.criticalCount },
             { key: 'warning', label: 'Atenção', count: ts.warningCount },
-            { key: 'ok', label: 'Pontuais', count: ts.okCount }
+            { key: 'ok', label: 'Pontuais', count: ts.okCount },
+            { key: 'notice', label: 'Em Notice', count: noticeCount },
+            { key: 'pending', label: 'Pendências', count: pendingCount }
           ];
           filtersEl.innerHTML = filterDefs.map(function (fd) {
             const active = tenantHealthFilter === fd.key;
@@ -6830,74 +6897,169 @@
           }).join('');
         }
 
-        const metricsBodyEl = document.getElementById('tenant-metrics-body');
-        if (metricsBodyEl) {
-          const filtered = ts.profiles.filter(function (item) {
-            if (tenantHealthFilter === 'all') return true;
-            return item.profile.riskLevel === tenantHealthFilter;
-          });
-          if (filtered.length === 0) {
-            metricsBodyEl.innerHTML = '<tr><td colspan="7" class="py-5 text-center text-xs text-[var(--muted-foreground)]">Nenhum inquilino neste filtro.</td></tr>';
-          } else {
-            metricsBodyEl.innerHTML = filtered.map(function (item) {
-              const h = item.house;
-              const r = item.room;
-              const p = item.profile;
-              return '<tr class="row-hover">' +
-                '<td class="py-3 pr-3">' +
-                  '<div class="font-medium text-[var(--foreground)]">' + esc(r.tenant || 'Sem nome') + '</div>' +
-                  '<div class="text-xs text-[var(--muted-foreground)]">' + esc(getShortHouseName(h.name)) + ' · ' + esc(r.label) + (r.phone ? (' · ' + esc(r.phone)) : '') + '</div>' +
-                  (r.tenantNote ? '<div class="text-xs text-[var(--muted-foreground)] italic mt-0.5">' + esc(r.tenantNote) + '</div>' : '') +
-                '</td>' +
-                '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
-                  '<div class="inline-flex items-center gap-1">' +
-                    '<button type="button" onclick="toggleRoomPaid(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-2 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)]" style="color: var(' + (r.paid ? '--success' : '--warning') + ');">' + (r.paid ? 'Alug ✓' : 'Alug !') + '</button>' +
-                    '<button type="button" onclick="toggleRoomBillsPaid(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-2 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)]" style="color: var(' + (r.billsPaid ? '--success' : '--warning') + ');">' + (r.billsPaid ? 'Bills ✓' : 'Bills !') + '</button>' +
-                  '</div>' +
-                '</td>' +
-                '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
-                  '<div class="inline-flex items-center gap-1.5">' +
-                    '<button type="button" aria-label="Diminuir atrasos aluguel" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'rentLateCount\', -1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">−</button>' +
-                    '<span class="font-mono font-semibold w-5 text-center tabular-nums">' + p.rentLateCount + '</span>' +
-                    '<button type="button" aria-label="Aumentar atrasos aluguel" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'rentLateCount\', 1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">+</button>' +
-                  '</div>' +
-                '</td>' +
-                '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
-                  '<div class="inline-flex items-center gap-1.5">' +
-                    '<button type="button" aria-label="Diminuir atrasos bills" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'billsLateCount\', -1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">−</button>' +
-                    '<span class="font-mono font-semibold w-5 text-center tabular-nums">' + p.billsLateCount + '</span>' +
-                    '<button type="button" aria-label="Aumentar atrasos bills" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'billsLateCount\', 1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">+</button>' +
-                  '</div>' +
-                '</td>' +
-                '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
-                  '<div class="inline-flex items-center gap-2 text-xs">' +
-                    '<span class="font-mono text-[var(--muted-foreground)]">' + p.avgLateDays + 'd</span>' +
-                    '<span class="text-[var(--muted-foreground)]">/</span>' +
-                    '<button type="button" aria-label="Diminuir ocorrências" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'incidentsCount\', -1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">−</button>' +
-                    '<span class="font-mono font-semibold w-4 text-center tabular-nums">' + p.incidentsCount + '</span>' +
-                    '<button type="button" aria-label="Aumentar ocorrências" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'incidentsCount\', 1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">+</button>' +
-                  '</div>' +
-                '</td>' +
-                '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
-                  '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)]" style="color: var(' + p.colorVar + '); background-color: color-mix(in srgb, var(' + p.colorVar + ') 10%, var(--card));">' +
-                    '<span class="font-mono">' + p.score + '</span> · ' + esc(p.riskLabel) +
-                  '</span>' +
-                '</td>' +
-                '<td class="py-3 text-right whitespace-nowrap space-x-1.5">' +
-                  '<button type="button" onclick="openRoomModal(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--content)]">Editar</button>' +
-                  (p.blacklistMatch
-                    ? '<span class="px-2 py-1 rounded-lg text-xs font-semibold text-[var(--error)]">Bloqueado</span>'
-                    : '<button type="button" onclick="openBlacklistModalForRoom(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--error)] hover:bg-[var(--content)]">Blacklist</button>') +
-                '</td>' +
-              '</tr>';
-            }).join('');
-          }
+        window.renderTenantsTable(portfolio, ts);
+
+        const noticesEl = document.getElementById('tenant-notices-list');
+        if (noticesEl) {
+          const noticeCards = noticeItems.map(function (it) {
+            const h = it.house;
+            const r = it.room;
+            const hasDebt = !r.paid || !r.billsPaid;
+            return '<div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">' +
+              '<div class="space-y-1 min-w-0">' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="font-semibold text-sm text-[var(--foreground)]">' + esc(r.tenant || r.label) + '</span>' +
+                  '<span class="px-2 py-0.5 rounded-full text-xs font-medium text-[var(--warning)] border border-[var(--border)]" style="background-color: color-mix(in srgb, var(--warning) 10%, var(--card));">Saída: ' + esc(r.noticeDate || 'A definir') + '</span>' +
+                  (hasDebt ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold text-[var(--error)] border border-[var(--border)]" style="background-color: color-mix(in srgb, var(--error) 10%, var(--card));">Pendência antes de devolver dep.</span>' : '') +
+                '</div>' +
+                '<div class="text-[var(--muted-foreground)]">' + esc(getShortHouseName(h.name)) + ' · ' + esc(r.label) + ' · Depósito a devolver: <strong class="font-mono text-[var(--foreground)]">' + formatMoney(r.deposit) + '</strong></div>' +
+              '</div>' +
+              '<button type="button" onclick="openRoomModal(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-3 py-1 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition">Revisar</button>' +
+            '</div>';
+          }).join('');
+
+          const vacantFooter = '<div class="rounded-xl border border-dashed border-[var(--border)] p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<span class="text-[var(--muted-foreground)]">' +
+              (vacantItems.length > 0
+                ? ('<strong class="text-[var(--foreground)]">' + vacantItems.length + ' quarto(s) vago(s)</strong> pronto(s) para receber novos inquilinos.')
+                : 'Todos os quartos da carteira estão ocupados ou em manutenção.') +
+            '</span>' +
+            (vacantItems.length > 0 ? '<button type="button" onclick="openNewTenantModal()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">+ Alocar Inquilino</button>' : '') +
+          '</div>';
+
+          noticesEl.innerHTML = (noticeItems.length > 0
+            ? noticeCards
+            : '<div class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-4 text-xs text-[var(--muted-foreground)]">Nenhum inquilino em período de aviso prévio (Notice) no momento.</div>') + vacantFooter;
+        }
+
+        const depositsEl = document.getElementById('tenant-deposits-by-house');
+        if (depositsEl) {
+          depositsEl.innerHTML = (portfolio.houseResults || []).map(function (hr) {
+            return '<div class="py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">' +
+              '<div>' +
+                '<div class="font-medium text-[var(--foreground)]">' + esc(hr.house.name) + '</div>' +
+                '<div class="text-xs text-[var(--muted-foreground)]">' + hr.metrics.activeCount + ' inquilino(s) ativo(s)</div>' +
+              '</div>' +
+              '<span class="font-mono font-semibold tabular-nums text-[var(--primary)] shrink-0">' + formatMoney(hr.metrics.tenantDepositsHeld) + '</span>' +
+            '</div>';
+          }).join('') +
+          '<div class="pt-3 flex items-center justify-between gap-3 text-sm font-semibold">' +
+            '<span>Total de Depósitos em Custódia</span>' +
+            '<span class="font-mono text-base tabular-nums text-[var(--primary)]">' + formatMoney(portfolio.tenantDepositsHeld) + '</span>' +
+          '</div>';
         }
 
         if (typeof window.renderBlacklistList === 'function') {
           window.renderBlacklistList();
         }
       }
+
+      window.renderTenantsTable = function (precomputedPm, precomputedTs) {
+        const metricsBodyEl = document.getElementById('tenant-metrics-body');
+        if (!metricsBodyEl) return;
+        const portfolio = precomputedPm || computePortfolioMetrics(state);
+        const ts = precomputedTs || computeTenantReliabilitySummary(state);
+
+        const metricsByHouse = {};
+        (portfolio.houseResults || []).forEach(function (hr) {
+          metricsByHouse[hr.house.id] = hr.metrics;
+        });
+
+        const houseFilterEl = document.getElementById('filter-tenants-house');
+        const houseFilter = (houseFilterEl && houseFilterEl.value) ? houseFilterEl.value : 'all';
+        const searchEl = document.getElementById('tenant-search');
+        const q = String((searchEl && searchEl.value) || '').trim().toLowerCase();
+
+        const filtered = ts.profiles.filter(function (item) {
+          if (tenantHealthFilter === 'critical' || tenantHealthFilter === 'warning' || tenantHealthFilter === 'ok') {
+            if (item.profile.riskLevel !== tenantHealthFilter) return false;
+          } else if (tenantHealthFilter === 'notice') {
+            if (item.room.status !== 'notice') return false;
+          } else if (tenantHealthFilter === 'pending') {
+            if (!item.profile.rentPending && !item.profile.billsPending) return false;
+          }
+          if (houseFilter !== 'all' && item.house.id !== houseFilter) return false;
+          if (q) {
+            const hay = [item.room.tenant, item.room.phone, item.room.label, item.room.tenantNote, item.house.name].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          metricsBodyEl.innerHTML = '<tr><td colspan="8" class="py-5 text-center text-xs text-[var(--muted-foreground)]">Nenhum inquilino encontrado neste filtro ou busca.</td></tr>';
+          return;
+        }
+
+        metricsBodyEl.innerHTML = filtered.map(function (item) {
+          const h = item.house;
+          const r = item.room;
+          const p = item.profile;
+          const hm = metricsByHouse[h.id] || item.metrics;
+          const totalDue = num(r.rent) + num(hm && hm.billSharePerRoom);
+          const statusChip = r.status === 'notice'
+            ? '<span class="px-2 py-0.5 rounded-full text-xs font-medium text-[var(--warning)] border border-[var(--border)]" style="background-color: color-mix(in srgb, var(--warning) 10%, var(--card));">Notice' + (r.noticeDate ? (' · ' + esc(r.noticeDate)) : '') + '</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-xs font-medium text-[var(--success)] border border-[var(--border)] bg-[var(--content)]">Ocupado</span>';
+
+          return '<tr class="row-hover">' +
+            '<td class="py-3 pr-3">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="font-medium text-[var(--foreground)]">' + esc(r.tenant || 'Sem nome') + '</span>' +
+                statusChip +
+              '</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">' + esc(r.phone || 'Sem telefone') + (r.moveIn ? (' · Entrou ' + esc(r.moveIn)) : '') + '</div>' +
+              (r.tenantNote ? '<div class="text-xs text-[var(--muted-foreground)] italic mt-0.5">' + esc(r.tenantNote) + '</div>' : '') +
+            '</td>' +
+            '<td class="py-3 pr-3">' +
+              '<div class="text-xs font-medium text-[var(--foreground)]">' + esc(getShortHouseName(h.name)) + '</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">' + esc(r.label) + ' · ' + formatMoney(r.rent) + '/m · Dep. ' + formatMoney(r.deposit) + '</div>' +
+            '</td>' +
+            '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
+              '<div class="inline-flex items-center gap-1">' +
+                '<button type="button" onclick="toggleRoomPaid(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-2 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)]" style="color: var(' + (r.paid ? '--success' : '--warning') + ');">' + (r.paid ? 'Alug ✓' : 'Alug !') + '</button>' +
+                '<button type="button" onclick="toggleRoomBillsPaid(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-2 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)]" style="color: var(' + (r.billsPaid ? '--success' : '--warning') + ');">' + (r.billsPaid ? 'Bills ✓' : 'Bills !') + '</button>' +
+              '</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)] font-mono mt-0.5">Total ' + formatMoney(totalDue, 2) + '</div>' +
+            '</td>' +
+            '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
+              '<div class="inline-flex items-center gap-1.5">' +
+                '<button type="button" aria-label="Diminuir atrasos aluguel" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'rentLateCount\', -1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">−</button>' +
+                '<span class="font-mono font-semibold w-5 text-center tabular-nums">' + p.rentLateCount + '</span>' +
+                '<button type="button" aria-label="Aumentar atrasos aluguel" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'rentLateCount\', 1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">+</button>' +
+              '</div>' +
+            '</td>' +
+            '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
+              '<div class="inline-flex items-center gap-1.5">' +
+                '<button type="button" aria-label="Diminuir atrasos bills" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'billsLateCount\', -1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">−</button>' +
+                '<span class="font-mono font-semibold w-5 text-center tabular-nums">' + p.billsLateCount + '</span>' +
+                '<button type="button" aria-label="Aumentar atrasos bills" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'billsLateCount\', 1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">+</button>' +
+              '</div>' +
+            '</td>' +
+            '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
+              '<div class="inline-flex items-center gap-2 text-xs">' +
+                '<span class="font-mono text-[var(--muted-foreground)]">' + p.avgLateDays + 'd</span>' +
+                '<span class="text-[var(--muted-foreground)]">/</span>' +
+                '<button type="button" aria-label="Diminuir ocorrências" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'incidentsCount\', -1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">−</button>' +
+                '<span class="font-mono font-semibold w-4 text-center tabular-nums">' + p.incidentsCount + '</span>' +
+                '<button type="button" aria-label="Aumentar ocorrências" onclick="adjustRoomTenantMetric(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\', \'incidentsCount\', 1)" class="w-6 h-6 rounded border border-[var(--border)] text-xs font-mono hover:bg-[var(--content)]">+</button>' +
+              '</div>' +
+            '</td>' +
+            '<td class="py-3 pr-3 text-center whitespace-nowrap">' +
+              '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)]" style="color: var(' + p.colorVar + '); background-color: color-mix(in srgb, var(' + p.colorVar + ') 10%, var(--card));">' +
+                '<span class="font-mono">' + p.score + '</span> · ' + esc(p.riskLabel) +
+              '</span>' +
+            '</td>' +
+            '<td class="py-3 text-right whitespace-nowrap space-x-1.5">' +
+              '<button type="button" onclick="copyWhatsApp(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">WhatsApp</button>' +
+              '<button type="button" onclick="previewWhatsApp(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--content)]">Prévia</button>' +
+              '<button type="button" onclick="openRoomModal(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--content)]">Editar</button>' +
+              (p.blacklistMatch
+                ? '<span class="px-2 py-1 rounded-lg text-xs font-semibold text-[var(--error)]">Bloqueado</span>'
+                : '<button type="button" onclick="openBlacklistModalForRoom(\'' + esc(h.id) + '\', \'' + esc(r.id) + '\')" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--error)] hover:bg-[var(--content)]">Blacklist</button>') +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      };
 
       window.renderBlacklistList = function () {
         const listEl = document.getElementById('tenant-blacklist-list');
@@ -7130,6 +7292,7 @@
         renderHeaderAndHero(pm);
         renderOverview(pm);
         renderHousesTab(pm);
+        renderTenantsTab(pm);
         renderBillingTab(pm);
         renderOpsTab();
         renderPartnersTab(pm);
@@ -7276,20 +7439,52 @@
       };
 
       window.setTenantHealthFilter = function (filterKey) {
-        tenantHealthFilter = (filterKey === 'critical' || filterKey === 'warning' || filterKey === 'ok') ? filterKey : 'all';
+        const valid = ['all', 'critical', 'warning', 'ok', 'notice', 'pending'];
+        tenantHealthFilter = valid.indexOf(filterKey) !== -1 ? filterKey : 'all';
         renderAll();
       };
 
       window.openTenantHealthSection = function (filterKey) {
-        tenantHealthFilter = (filterKey === 'critical' || filterKey === 'warning' || filterKey === 'ok') ? filterKey : 'all';
-        if (currentTab !== 'billing') {
-          switchTab('billing');
-        } else {
-          renderAll();
+        const valid = ['all', 'critical', 'warning', 'ok', 'notice', 'pending'];
+        tenantHealthFilter = valid.indexOf(filterKey) !== -1 ? filterKey : 'all';
+        if (currentTab !== 'tenants') {
+          switchTab('tenants');
         }
+        renderAll();
         const sec = document.getElementById('section-tenant-health');
         if (sec && typeof sec.scrollIntoView === 'function') {
           sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      window.openNewTenantModal = function () {
+        const houses = Array.isArray(state.houses) ? state.houses : [];
+        let vacantHouse = null;
+        let vacantRoom = null;
+        for (let i = 0; i < houses.length; i++) {
+          const h = houses[i];
+          const found = (h.rooms || []).find(function (r) { return r.status === 'vago'; });
+          if (found) {
+            vacantHouse = h;
+            vacantRoom = found;
+            break;
+          }
+        }
+        if (vacantHouse && vacantRoom) {
+          window.openRoomModal(vacantHouse.id, vacantRoom.id);
+          const statusEl = document.getElementById('room-status');
+          if (statusEl) statusEl.value = 'ocupado';
+          const titleEl = document.getElementById('modal-room-title');
+          if (titleEl) titleEl.textContent = 'Alocar Inquilino — ' + vacantRoom.label + ' (' + getShortHouseName(vacantHouse.name) + ')';
+          window.checkRoomBlacklistMatch();
+        } else if (houses.length > 0) {
+          window.openRoomModal(houses[0].id, null);
+          const statusEl = document.getElementById('room-status');
+          if (statusEl) statusEl.value = 'ocupado';
+          const titleEl = document.getElementById('modal-room-title');
+          if (titleEl) titleEl.textContent = 'Novo Quarto & Inquilino — ' + getShortHouseName(houses[0].name);
+        } else {
+          showToast('Cadastre um imóvel primeiro para adicionar inquilinos.');
         }
       };
 
