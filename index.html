@@ -230,6 +230,34 @@
     .pin-room:hover {
       border-color: var(--primary);
     }
+    .pin-zone {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: max-content;
+      pointer-events: auto;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background-color: color-mix(in srgb, var(--card) 92%, transparent);
+      color: var(--foreground);
+      border: 1px dashed var(--border);
+      box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.16);
+      font-size: 12px;
+      line-height: 1.25;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+    .pin-zone:hover {
+      border-style: solid;
+      border-color: var(--primary);
+      background-color: var(--card);
+    }
     .pin-dot {
       width: 7px;
       height: 7px;
@@ -597,6 +625,12 @@
             <p id="map-summary" class="text-xs text-[var(--muted-foreground)]">Passe o mouse em uma casa para ver os quartos</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <select id="map-zone-mode" onchange="setMapZoneMode(this.value)" aria-label="Demarcadores de preço por área" class="rounded-lg px-2.5 py-1.5 text-xs font-medium">
+              <option value="both">Áreas: Casas &amp; Aptos</option>
+              <option value="houses">Áreas: Média Casas (3–4q)</option>
+              <option value="apartments">Áreas: Média Aptos (2q)</option>
+              <option value="off">Ocultar Áreas</option>
+            </select>
             <button type="button" id="btn-map-show-all" onclick="resetMapSelection()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--content)] transition">
               Ver todas
             </button>
@@ -623,9 +657,9 @@
               <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--warning);"></span> Notice</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--error);"></span> Vago</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--muted-foreground);"></span> Manutenção</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ring-2 ring-[var(--warning)]" style="background-color: var(--warning);"></span> Pendente</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-dashed border-[var(--primary)] bg-[var(--content)]"></span> Áreas (C: Casa · A: Apto)</span>
             </div>
-            <span>Passe o mouse em uma casa para ver os quartos · clique para detalhes e edição</span>
+            <span>Passe o mouse em uma casa para ver os quartos · clique na área para médias</span>
           </div>
         </div>
       </div>
@@ -1083,6 +1117,8 @@
       let mapTileTheme = null;
       let mapLayerGroup = null;
       let mapRoomsLayerGroup = null;
+      let mapZonesLayerGroup = null;
+      let mapZoneMode = 'both';
       let houseMarkersById = {};
       let activeRoomPinItems = [];
       let mapHoverHideTimer = null;
@@ -1150,22 +1186,205 @@
       };
 
       const DUBLIN_AREAS = {
-        'd22-clondalkin': { label: 'D22 — Clondalkin', lat: 53.3230, lng: -6.3945 },
-        'd24-tallaght': { label: 'D24 — Tallaght', lat: 53.2889, lng: -6.3734 },
-        'd22-lucan': { label: 'Lucan / K78', lat: 53.3563, lng: -6.4487 },
-        'd10-ballyfermot': { label: 'D10 — Ballyfermot', lat: 53.3426, lng: -6.3536 },
-        'd12-crumlin': { label: 'D12 — Drimnagh / Crumlin', lat: 53.3185, lng: -6.3185 },
-        'd15-blanchardstown': { label: 'D15 — Carpenterstown / Blanchardstown', lat: 53.3881, lng: -6.3756 },
-        'd11-glasnevin': { label: 'D11 — Glasnevin / Ballymun', lat: 53.3766, lng: -6.2599 },
-        'd8-inchicore': { label: 'D8 — Inchicore / Liberties', lat: 53.3396, lng: -6.3150 },
-        'd7-smithfield': { label: 'D7 — Smithfield / Phibsborough', lat: 53.3560, lng: -6.2760 },
-        'd9-drumcondra': { label: 'D9 — Drumcondra / Santry', lat: 53.3835, lng: -6.2470 },
-        'd1-city-north': { label: 'D1 — City Centre North', lat: 53.3501, lng: -6.2603 },
-        'd2-city-south': { label: 'D2 — City Centre South', lat: 53.3382, lng: -6.2591 },
-        'd6w-terenure': { label: 'D6W — Terenure / Templeogue', lat: 53.3046, lng: -6.2995 },
-        'd14-dundrum': { label: 'D14 — Dundrum', lat: 53.2908, lng: -6.2450 },
-        'd18-sandyford': { label: 'D18 — Sandyford', lat: 53.2740, lng: -6.2155 },
-        'swords': { label: 'Swords / North Dublin', lat: 53.4597, lng: -6.2181 }
+        'd22-clondalkin': {
+          label: 'D22 — Clondalkin',
+          shortCode: 'D22 Clondalkin',
+          mapZone: true,
+          lat: 53.3230, lng: -6.3945,
+          labelLat: 53.3402, labelLng: -6.4150,
+          radiusM: 2400, tier: 'value',
+          avgHouseRent: 3050, houseRange: '€2.750 – €3.400',
+          avgAptRent: 2250, aptRange: '€2.050 – €2.450',
+          overallAvgRent: 2223, roomRange: '€800 – €900',
+          subletNote: 'Alta atratividade (D22 / D10): 5q c/ Drywall gera ~€4.200/mês (+€1.150 margem).'
+        },
+        'd24-tallaght': {
+          label: 'D24 — Tallaght',
+          shortCode: 'D24 Tallaght',
+          mapZone: true,
+          lat: 53.2889, lng: -6.3734,
+          labelLat: 53.2850, labelLng: -6.3700,
+          radiusM: 2500, tier: 'mid',
+          avgHouseRent: 3400, houseRange: '€2.950 – €3.750',
+          avgAptRent: 2380, aptRange: '€2.200 – €2.600',
+          overallAvgRent: 2333, roomRange: '€850 – €980',
+          subletNote: 'Demanda forte perto da Red Luas; ideal buscar 4q até €3.550.'
+        },
+        'd22-lucan': {
+          label: 'Lucan / K78',
+          shortCode: 'K78 Lucan',
+          mapZone: true,
+          lat: 53.3563, lng: -6.4487,
+          labelLat: 53.3719, labelLng: -6.4783,
+          radiusM: 2300, tier: 'value',
+          avgHouseRent: 3350, houseRange: '€3.100 – €3.950',
+          avgAptRent: 2350, aptRange: '€2.150 – €2.550',
+          overallAvgRent: 2375, roomRange: '€820 – €920',
+          subletNote: 'Bom estoque de casas 4–5q; evita passar de €3.500 no landlord.'
+        },
+        'd10-ballyfermot': {
+          label: 'D10 — Ballyfermot',
+          shortCode: 'D10 Ballyfermot',
+          mapZone: false,
+          lat: 53.3426, lng: -6.3536,
+          radiusM: 1650, tier: 'value',
+          avgHouseRent: 2950, houseRange: '€2.700 – €3.300',
+          avgAptRent: 2200, aptRange: '€2.000 – €2.400',
+          overallAvgRent: 2200, roomRange: '€780 – €880',
+          subletNote: 'Entrada mais barata de West Dublin; foco em fácil acesso à M50/bus.'
+        },
+        'd12-crumlin': {
+          label: 'D12 — Drimnagh / Crumlin',
+          shortCode: 'D12 Drimnagh',
+          mapZone: true,
+          lat: 53.3185, lng: -6.3185,
+          labelLat: 53.3156, labelLng: -6.3172,
+          radiusM: 2200, tier: 'mid',
+          avgHouseRent: 3450, houseRange: '€3.100 – €3.800',
+          avgAptRent: 2450, aptRange: '€2.250 – €2.650',
+          overallAvgRent: 2344, roomRange: '€880 – €1.050',
+          subletNote: 'Perto da Luas e hospitais (D12 / D6W); quartos pagam €900–€1.050 rápido.'
+        },
+        'd15-blanchardstown': {
+          label: 'D15 — Carpenterstown / Blanchardstown',
+          shortCode: 'D15 Blanch.',
+          mapZone: true,
+          lat: 53.3881, lng: -6.3756,
+          labelLat: 53.3900, labelLng: -6.3820,
+          radiusM: 2650, tier: 'value',
+          avgHouseRent: 3300, houseRange: '€2.950 – €3.650',
+          avgAptRent: 2420, aptRange: '€2.200 – €2.650',
+          overallAvgRent: 2562, roomRange: '€850 – €980',
+          subletNote: 'Forte procura por técnicos/tech; casas 4q c/ 3 banhos convertem bem.'
+        },
+        'd11-glasnevin': {
+          label: 'D11 — Glasnevin / Ballymun',
+          shortCode: 'D11 Glasnevin',
+          mapZone: true,
+          lat: 53.3766, lng: -6.2599,
+          labelLat: 53.3912, labelLng: -6.2819,
+          radiusM: 2150, tier: 'mid',
+          avgHouseRent: 3450, houseRange: '€3.100 – €3.750',
+          avgAptRent: 2400, aptRange: '€2.200 – €2.600',
+          overallAvgRent: 2436, roomRange: '€860 – €980',
+          subletNote: 'Perto da DCU e aeroporto; ótima liquidez o ano todo.'
+        },
+        'd8-inchicore': {
+          label: 'D8 — Inchicore / Liberties',
+          shortCode: 'D8 Liberties',
+          mapZone: false,
+          lat: 53.3396, lng: -6.3150,
+          radiusM: 1500, tier: 'mid',
+          avgHouseRent: 3550, houseRange: '€3.200 – €4.000',
+          avgAptRent: 2550, aptRange: '€2.350 – €2.800',
+          overallAvgRent: 2419, roomRange: '€920 – €1.080',
+          subletNote: 'Próximo ao centro; aptos 2q caros empurram busca para quartos.'
+        },
+        'd7-smithfield': {
+          label: 'D7 — Smithfield / Inchicore (D7/D8)',
+          shortCode: 'D7/D8 Oeste',
+          mapZone: true,
+          lat: 53.3520, lng: -6.2920,
+          labelLat: 53.3550, labelLng: -6.2980,
+          radiusM: 1850, tier: 'mid',
+          avgHouseRent: 3600, houseRange: '€3.200 – €4.100',
+          avgAptRent: 2530, aptRange: '€2.350 – €2.780',
+          overallAvgRent: 2260, roomRange: '€920 – €1.100',
+          subletNote: 'Alta procura jovem/estudantes; oferta limitada de casas 4q.'
+        },
+        'd9-drumcondra': {
+          label: 'D9 — Drumcondra / Santry',
+          shortCode: 'D9 Drumcondra',
+          mapZone: true,
+          lat: 53.3860, lng: -6.2380,
+          labelLat: 53.4072, labelLng: -6.2450,
+          radiusM: 2100, tier: 'premium',
+          avgHouseRent: 3950, houseRange: '€3.500 – €4.950',
+          avgAptRent: 2550, aptRange: '€2.350 – €2.800',
+          overallAvgRent: 2702, roomRange: '€900 – €1.100',
+          subletNote: 'Ticket alto em casas 4–5q; só fecha se conseguir abaixo de €3.600.'
+        },
+        'd1-city-north': {
+          label: 'D1 — City Centre North',
+          shortCode: 'D1 Centro N.',
+          mapZone: false,
+          lat: 53.3501, lng: -6.2603,
+          radiusM: 1250, tier: 'premium',
+          avgHouseRent: 3950, houseRange: '€3.500 – €4.500',
+          avgAptRent: 2620, aptRange: '€2.400 – €2.900',
+          overallAvgRent: 2337, roomRange: '€1.000 – €1.250',
+          subletNote: 'Forte em aptos; raras casas 4q disponíveis para sublocação.'
+        },
+        'd2-city-south': {
+          label: 'D1 / D2 — City Centre (Centro)',
+          shortCode: 'D1/D2 Centro',
+          mapZone: true,
+          lat: 53.3440, lng: -6.2560,
+          labelLat: 53.3358, labelLng: -6.2322,
+          radiusM: 1750, tier: 'premium',
+          avgHouseRent: 4150, houseRange: '€3.700 – €5.200',
+          avgAptRent: 2720, aptRange: '€2.450 – €3.100',
+          overallAvgRent: 2706, roomRange: '€1.050 – €1.350',
+          subletNote: 'Centro tech/financeiro; aptos dominam e casas têm capex alto.'
+        },
+        'd4-d6-south': {
+          label: 'D4 / D6 — Ballsbridge / Rathmines',
+          shortCode: 'D4/D6 Sul',
+          mapZone: true,
+          lat: 53.3180, lng: -6.2450,
+          labelLat: 53.3160, labelLng: -6.2368,
+          radiusM: 2100, tier: 'premium',
+          avgHouseRent: 4550, houseRange: '€3.900 – €5.500',
+          avgAptRent: 2860, aptRange: '€2.600 – €3.300',
+          overallAvgRent: 3380, roomRange: '€1.100 – €1.400',
+          subletNote: 'Mais caro de Dublin; risco maior de depósito e margem comprimida.'
+        },
+        'd6w-terenure': {
+          label: 'D6W — Terenure / Templeogue',
+          shortCode: 'D6W Terenure',
+          mapZone: false,
+          lat: 53.3046, lng: -6.2995,
+          radiusM: 1850, tier: 'mid',
+          avgHouseRent: 3650, houseRange: '€3.300 – €4.200',
+          avgAptRent: 2620, aptRange: '€2.400 – €2.850',
+          overallAvgRent: 2421, roomRange: '€920 – €1.100',
+          subletNote: 'Bairro residencial valorizado; viável com 5 quartos acima de €900.'
+        },
+        'd14-dundrum': {
+          label: 'D14 — Dundrum',
+          shortCode: 'D14 Dundrum',
+          mapZone: false,
+          lat: 53.2908, lng: -6.2450,
+          radiusM: 1950, tier: 'premium',
+          avgHouseRent: 3950, houseRange: '€3.500 – €4.600',
+          avgAptRent: 2680, aptRange: '€2.450 – €2.950',
+          overallAvgRent: 3247, roomRange: '€950 – €1.150',
+          subletNote: 'Green Luas e UCD próximos; aluguel base alto exige triagem.'
+        },
+        'd18-sandyford': {
+          label: 'D14 / D18 — Dundrum & Sandyford',
+          shortCode: 'D14/D18 Sul',
+          mapZone: true,
+          lat: 53.2780, lng: -6.2280,
+          labelLat: 53.2780, labelLng: -6.2280,
+          radiusM: 2500, tier: 'premium',
+          avgHouseRent: 3920, houseRange: '€3.450 – €4.550',
+          avgAptRent: 2690, aptRange: '€2.450 – €3.000',
+          overallAvgRent: 3070, roomRange: '€950 – €1.150',
+          subletNote: 'Polo corporativo na Green Luas; muita oferta de apartamentos.'
+        },
+        'swords': {
+          label: 'Swords / North Dublin',
+          shortCode: 'Swords / K67',
+          mapZone: true,
+          lat: 53.4597, lng: -6.2181,
+          labelLat: 53.4597, labelLng: -6.2181,
+          radiusM: 2600, tier: 'value',
+          avgHouseRent: 3350, houseRange: '€3.000 – €3.750',
+          avgAptRent: 2390, aptRange: '€2.150 – €2.600',
+          overallAvgRent: 2439, roomRange: '€840 – €960',
+          subletNote: 'Boa relação custo-retorno perto do aeroporto; checar transporte.'
+        }
       };
 
       function inferDublinAreaKey(name) {
@@ -1184,6 +1403,7 @@
         if (/\bd1\b/.test(s)) return 'd1-city-north';
         if (/\bd2\b/.test(s)) return 'd2-city-south';
         if (s.includes('terenure') || s.includes('templeogue') || s.includes('d6w')) return 'd6w-terenure';
+        if (s.includes('ballsbridge') || s.includes('rathmines') || s.includes('ranelagh') || s.includes('donnybrook') || /\bd4\b/.test(s) || /\bd6\b/.test(s)) return 'd4-d6-south';
         if (s.includes('dundrum') || s.includes('d14')) return 'd14-dundrum';
         if (s.includes('sandyford') || s.includes('d18')) return 'd18-sandyford';
         if (s.includes('swords')) return 'swords';
@@ -1934,6 +2154,7 @@
           maxZoom: 20,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
         }).addTo(dublinMap);
+        mapZonesLayerGroup = L.layerGroup().addTo(dublinMap);
         mapLayerGroup = L.layerGroup().addTo(dublinMap);
         mapRoomsLayerGroup = L.layerGroup().addTo(dublinMap);
         if (typeof dublinMap.on === 'function') {
@@ -2000,6 +2221,148 @@
         });
       }
 
+      function getZoneTierStyle(tier) {
+        if (tier === 'value') {
+          return { hex: '#16a34a', colorVar: '--success', badge: 'Sweet Spot Sublocação' };
+        }
+        if (tier === 'premium') {
+          return { hex: '#d97706', colorVar: '--warning', badge: 'Ticket Alto' };
+        }
+        return { hex: '#2563eb', colorVar: '--primary', badge: 'Faixa Intermediária' };
+      }
+
+      function buildZonePopupHtml(areaKey, zone, portfolioCount) {
+        const tierStyle = getZoneTierStyle(zone.tier);
+        const safeKey = esc(areaKey);
+        return '<div class="min-w-[235px] space-y-2 text-xs">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div>' +
+              '<div class="font-semibold text-sm leading-tight">' + esc(zone.label) + '</div>' +
+              '<div class="text-[var(--muted-foreground)] mt-0.5">' +
+                (portfolioCount > 0 ? (portfolioCount + (portfolioCount === 1 ? ' casa no portfólio' : ' casas no portfólio')) : 'Sem imóvel ativo nesta área') +
+              '</div>' +
+            '</div>' +
+            '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--content)] shrink-0">' +
+              '<span class="w-1.5 h-1.5 rounded-full" style="background-color: var(' + tierStyle.colorVar + ');"></span>' +
+              '<span>' + esc(tierStyle.badge) + '</span>' +
+            '</span>' +
+          '</div>' +
+          '<div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-[var(--border)]">' +
+            '<div>' +
+              '<span class="text-[var(--muted-foreground)] block">Casa (3–4+ q)</span>' +
+              '<span class="font-mono font-semibold text-[var(--foreground)]">' + esc(eur(zone.avgHouseRent)) + '/mês</span>' +
+              '<span class="block text-[var(--muted-foreground)]">' + esc(zone.houseRange || '') + '</span>' +
+            '</div>' +
+            '<div>' +
+              '<span class="text-[var(--muted-foreground)] block">Apartamento (2q)</span>' +
+              '<span class="font-mono font-semibold text-[var(--foreground)]">' + esc(eur(zone.avgAptRent)) + '/mês</span>' +
+              '<span class="block text-[var(--muted-foreground)]">' + esc(zone.aptRange || '') + '</span>' +
+            '</div>' +
+            '<div>' +
+              '<span class="text-[var(--muted-foreground)] block">Média geral área</span>' +
+              '<span class="font-mono font-medium">' + esc(eur(zone.overallAvgRent)) + '/mês</span>' +
+            '</div>' +
+            '<div>' +
+              '<span class="text-[var(--muted-foreground)] block">Quarto (/share/)</span>' +
+              '<span class="font-mono font-medium">' + esc(zone.roomRange || '€850 – €1.000') + '</span>' +
+            '</div>' +
+          '</div>' +
+          (zone.subletNote ? '<div class="text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)] leading-snug">' + esc(zone.subletNote) + '</div>' : '') +
+          '<div class="flex items-center justify-between gap-2 pt-1">' +
+            '<span class="text-[var(--muted-foreground)]">Daft Q3 / Rentevi Dez/26</span>' +
+            '<button type="button" onclick="openHouseModalForArea(\'' + safeKey + '\')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--primary)] text-white hover:opacity-90">+ Simular aqui</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderMapZones(filteredHouses) {
+        const list = Array.isArray(filteredHouses) ? filteredHouses : [];
+        const map = initDublinMap();
+        if (mapZonesLayerGroup && typeof mapZonesLayerGroup.clearLayers === 'function') {
+          mapZonesLayerGroup.clearLayers();
+        }
+        const zoneSel = document.getElementById('map-zone-mode');
+        if (zoneSel && zoneSel.value !== mapZoneMode) {
+          zoneSel.value = mapZoneMode;
+        }
+        if (mapZoneMode === 'off') {
+          lastMapCounts.zones = 0;
+          return 0;
+        }
+
+        const countsByArea = {};
+        (state.houses || []).forEach(function (h) {
+          if (h && h.area) countsByArea[h.area] = (countsByArea[h.area] || 0) + 1;
+        });
+
+        let zoneCount = 0;
+        const formatZoneShortK = function (val) {
+          const k = num(val) / 1000;
+          return '€' + k.toFixed(1).replace('.', ',') + 'k';
+        };
+        Object.keys(DUBLIN_AREAS).forEach(function (areaKey) {
+          const z = DUBLIN_AREAS[areaKey];
+          if (!z || z.mapZone === false || !Number.isFinite(z.lat) || !Number.isFinite(z.lng)) return;
+          zoneCount += 1;
+          if (!map || !mapZonesLayerGroup || typeof L === 'undefined') return;
+
+          const tierStyle = getZoneTierStyle(z.tier);
+          const popupHtml = buildZonePopupHtml(areaKey, z, countsByArea[areaKey] || 0);
+
+          if (typeof L.circle === 'function') {
+            const circle = L.circle([z.lat, z.lng], {
+              radius: z.radiusM || 2000,
+              color: tierStyle.hex,
+              weight: 1.5,
+              opacity: 0.55,
+              dashArray: '5 5',
+              fillColor: tierStyle.hex,
+              fillOpacity: 0.08
+            });
+            if (typeof circle.bindPopup === 'function') {
+              circle.bindPopup(popupHtml, { maxWidth: 290 });
+            }
+            circle.addTo(mapZonesLayerGroup);
+          }
+
+          const badgeLat = Number.isFinite(z.labelLat) ? z.labelLat : z.lat;
+          const badgeLng = Number.isFinite(z.labelLng) ? z.labelLng : z.lng;
+          const housePriceStr = formatZoneShortK(z.avgHouseRent);
+          const aptPriceStr = formatZoneShortK(z.avgAptRent);
+          let priceLineHtml = '';
+          if (mapZoneMode === 'houses') {
+            priceLineHtml = '<span class="font-mono text-[var(--muted-foreground)]">Casa <strong class="text-[var(--foreground)]">' + esc(eur(z.avgHouseRent)) + '</strong></span>';
+          } else if (mapZoneMode === 'apartments') {
+            priceLineHtml = '<span class="font-mono text-[var(--muted-foreground)]">Apto <strong class="text-[var(--foreground)]">' + esc(eur(z.avgAptRent)) + '</strong></span>';
+          } else {
+            priceLineHtml = '<span class="font-mono text-[var(--muted-foreground)]">C <strong class="text-[var(--foreground)]">' + esc(housePriceStr) + '</strong> · A <strong class="text-[var(--foreground)]">' + esc(aptPriceStr) + '</strong></span>';
+          }
+
+          const zoneHtml = '<div class="pin-zone" style="border-color: color-mix(in srgb, var(' + tierStyle.colorVar + ') 42%, var(--border));">' +
+            '<div class="inline-flex items-center gap-1.5 font-semibold">' +
+              '<span class="pin-dot" style="background-color: var(' + tierStyle.colorVar + ');"></span>' +
+              '<span>' + esc(z.shortCode || z.label) + '</span>' +
+            '</div>' +
+            priceLineHtml +
+          '</div>';
+          const zoneIcon = L.divIcon({
+            className: '',
+            html: zoneHtml,
+            iconSize: [0, 0],
+            iconAnchor: [0, 0],
+            popupAnchor: [0, -14]
+          });
+          const zoneMarker = L.marker([badgeLat, badgeLng], { icon: zoneIcon, zIndexOffset: 150 });
+          if (typeof zoneMarker.bindPopup === 'function') {
+            zoneMarker.bindPopup(popupHtml, { maxWidth: 290 });
+          }
+          zoneMarker.addTo(mapZonesLayerGroup);
+        });
+
+        lastMapCounts.zones = zoneCount;
+        return zoneCount;
+      }
+
       function buildHousePopupHtml(hr) {
         const h = hr.house;
         const m = hr.metrics;
@@ -2062,7 +2425,7 @@
       }
 
       let lastFilteredHouses = [];
-      let lastMapCounts = { houses: 0, rooms: 0 };
+      let lastMapCounts = { houses: 0, rooms: 0, zones: 0 };
 
       function syncHousePinActiveStyles() {
         Object.keys(houseMarkersById).forEach(function (id) {
@@ -2115,8 +2478,10 @@
               return;
             }
           }
-          summaryEl.textContent = list.length + (list.length === 1 ? ' casa no mapa' : ' casas no mapa') +
-            ' · passe o mouse em uma casa para ver os quartos';
+          const zonesCount = lastMapCounts.zones || 0;
+          summaryEl.textContent = list.length + (list.length === 1 ? ' casa' : ' casas') +
+            (zonesCount > 0 ? (' · ' + zonesCount + ' áreas com média Casa/Apto') : '') +
+            ' · passe o mouse na casa para ver quartos';
         }
       }
 
@@ -2236,6 +2601,9 @@
           expandedMapHouseId = null;
         }
 
+        lastMapCounts = { houses: 0, rooms: 0, zones: 0 };
+        renderMapZones(list);
+
         let housePins = 0;
         list.forEach(function (hr, idx) {
           const h = hr.house;
@@ -2293,7 +2661,7 @@
           }
         });
 
-        lastMapCounts = { houses: housePins, rooms: 0 };
+        lastMapCounts.houses = housePins;
         renderExpandedHouseRooms(list);
         return lastMapCounts;
       }
@@ -2344,6 +2712,19 @@
         }
         setTimeout(runFix, 80);
       }
+
+      window.setMapZoneMode = function (mode) {
+        mapZoneMode = (mode === 'houses' || mode === 'apartments' || mode === 'off') ? mode : 'both';
+        renderMapZones(lastFilteredHouses);
+        updateMapSelectionUI(lastFilteredHouses);
+      };
+
+      window.openHouseModalForArea = function (areaKey) {
+        if (dublinMap && typeof dublinMap.closePopup === 'function') {
+          dublinMap.closePopup();
+        }
+        window.openHouseModal(null, areaKey);
+      };
 
       window.selectMapHouse = function (houseId) {
         clearMapHoverHideTimer();
@@ -2772,6 +3153,9 @@
         collapseMapRooms: function () { return window.collapseMapRooms(); },
         resetMapSelection: function () { return window.resetMapSelection(); },
         getExpandedMapHouseId: function () { return expandedMapHouseId; },
+        setMapZoneMode: function (mode) { return window.setMapZoneMode(mode); },
+        getMapZoneMode: function () { return mapZoneMode; },
+        openHouseModalForArea: function (areaKey) { return window.openHouseModalForArea(areaKey); },
         setRoomStatusFilter: function (status) { return window.setRoomStatusFilter(status); },
         renderDublinMap: renderDublinMap,
         fitDublinMap: window.fitDublinMap,
@@ -3628,18 +4012,19 @@
         if (e.target && e.target.id === id) closeModal(id);
       };
 
-      window.openHouseModal = function (houseId) {
+      window.openHouseModal = function (houseId, presetAreaKey) {
         const isEdit = Boolean(houseId);
         const h = isEdit ? state.houses.find(function (x) { return x.id === houseId; }) : null;
-        document.getElementById('modal-house-title').textContent = isEdit ? ('Editar ' + h.name) : 'Novo Imóvel';
+        const presetZone = (!isEdit && presetAreaKey && DUBLIN_AREAS[presetAreaKey]) ? DUBLIN_AREAS[presetAreaKey] : null;
+        document.getElementById('modal-house-title').textContent = isEdit ? ('Editar ' + h.name) : (presetZone ? ('Simular Imóvel — ' + (presetZone.shortCode || presetZone.label)) : 'Novo Imóvel');
         document.getElementById('house-edit-id').value = h ? h.id : '';
-        const defaultName = h ? h.name : ('Casa ' + (state.houses.length + 1) + ' — Dublin D22');
+        const defaultName = h ? h.name : ('Casa ' + (state.houses.length + 1) + ' — ' + (presetZone ? presetZone.label : 'Dublin D22'));
         document.getElementById('house-name').value = defaultName;
         const addrEl = document.getElementById('house-address');
-        if (addrEl) addrEl.value = h ? (h.address || '') : '';
+        if (addrEl) addrEl.value = h ? (h.address || '') : (presetZone ? presetZone.label : '');
         const listingUrlEl = document.getElementById('house-listing-url');
         if (listingUrlEl) listingUrlEl.value = h ? (h.listingUrl || '') : '';
-        const areaKey = h ? (h.area || inferDublinAreaKey(h.name) || 'custom') : (inferDublinAreaKey(defaultName) || 'custom');
+        const areaKey = h ? (h.area || inferDublinAreaKey(h.name) || 'custom') : (presetZone ? presetAreaKey : (inferDublinAreaKey(defaultName) || 'custom'));
         if (typeof window.populateHouseAreaSelect === 'function') {
           window.populateHouseAreaSelect(areaKey);
         }
@@ -3652,8 +4037,9 @@
         if (lngEl) lngEl.value = initLng.toFixed(4);
         document.getElementById('house-landlord').value = h ? h.landlord : '';
         document.getElementById('house-landlord-phone').value = h ? (h.landlordPhone || '') : '';
-        document.getElementById('house-rent').value = h ? h.landlordRent : 3000;
-        document.getElementById('house-deposit').value = h ? h.landlordDeposit : 3000;
+        const defaultRent = presetZone && presetZone.avgHouseRent ? presetZone.avgHouseRent : 3000;
+        document.getElementById('house-rent').value = h ? h.landlordRent : defaultRent;
+        document.getElementById('house-deposit').value = h ? h.landlordDeposit : defaultRent;
         document.getElementById('house-due-day').value = h ? (h.dueDay || 1) : 1;
         document.getElementById('house-renewal').value = h ? (h.renewalDate || '') : '2027-12-31';
         document.getElementById('house-has-drywall').checked = h ? Boolean(h.hasDrywall) : false;
