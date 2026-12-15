@@ -370,6 +370,36 @@
             + Nova Casa
           </button>
 
+          <!-- Notifications Bell Menu -->
+          <div class="relative">
+            <button type="button" id="btn-notifications" onclick="toggleNotificationsMenu(event)" aria-label="Notificações e alertas" aria-expanded="false" title="Notificações, lembretes e oportunidades" class="relative w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--content)] transition">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+              <span id="notifications-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-xs font-mono font-semibold text-white flex items-center justify-center leading-none" style="background-color: var(--error);">0</span>
+            </button>
+
+            <div id="notifications-popover" class="hidden absolute right-0 mt-2 w-[340px] sm:w-[410px] max-w-[92vw] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl z-50 overflow-hidden text-xs">
+              <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-sm font-semibold tracking-tight">Notificações</span>
+                  <span id="notifications-unread-summary" class="text-xs text-[var(--muted-foreground)]"></span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="btn-notifications-read-all" onclick="markAllNotificationsRead()" class="text-xs font-medium text-[var(--primary)] hover:underline">Marcar lidas</button>
+                  <button type="button" id="btn-notifications-reset-read" onclick="resetReadNotifications()" class="hidden text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Restaurar</button>
+                </div>
+              </div>
+              <div id="notifications-filter-bar" class="px-3.5 py-2 border-b border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center gap-1.5"></div>
+              <div id="notifications-list" class="max-h-[420px] overflow-y-auto divide-y divide-[var(--border)]"></div>
+              <div class="px-4 py-2 border-t border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+                <span>Alertas, lembretes e oportunidades de margem alta</span>
+                <button type="button" onclick="closeNotificationsMenu()" class="font-medium hover:text-[var(--foreground)]">Fechar</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Compact Overflow Menu -->
           <div class="relative">
             <button type="button" id="btn-more-menu" onclick="toggleMoreMenu(event)" aria-label="Mais opções e backup" class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-sm font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--content)] transition">
@@ -1435,6 +1465,7 @@
       let currentTab = 'overview';
       let roomStatusFilter = 'all';
       let tenantHealthFilter = 'all';
+      let notificationsFilter = 'all';
       let expandedMapHouseId = null;
       let mapCollapsed = false;
       let dublinMap = null;
@@ -2765,7 +2796,8 @@
               sourceHouse: 'Casa 1 — Clondalkin Village (D22)',
               note: 'Saiu deixando débito em aberto de bills e parede danificada.'
             }
-          ]
+          ],
+          readNotificationIds: []
         };
       }
 
@@ -3119,6 +3151,9 @@
             renderOppLiveBar();
           } else {
             renderOpportunitiesTab();
+          }
+          if (typeof renderNotifications === 'function') {
+            renderNotifications();
           }
         }
       }
@@ -3601,6 +3636,14 @@
             };
           });
         }
+        if (!Array.isArray(st.readNotificationIds)) {
+          st.readNotificationIds = [];
+        } else {
+          st.readNotificationIds = st.readNotificationIds
+            .map(function (id) { return String(id || '').trim(); })
+            .filter(Boolean)
+            .slice(-200);
+        }
         (st.houses || []).forEach(function (h) {
           (h.rooms || []).forEach(function (r) {
             ensureRoomTenantMetrics(r);
@@ -3788,6 +3831,283 @@
           criticalProfiles: criticalProfiles,
           atRiskProfiles: atRiskProfiles,
           profiles: profiles
+        };
+      }
+
+      function computeNotifications(pm) {
+        const portfolio = pm || computePortfolioMetrics(state);
+        const ts = computeTenantReliabilitySummary(state);
+        const readList = Array.isArray(state.readNotificationIds) ? state.readNotificationIds : [];
+        const readSet = new Set(readList);
+        const items = [];
+        const pushNotif = function (n) {
+          n.read = readSet.has(n.id);
+          items.push(n);
+        };
+
+        (ts.blacklistMatches || []).forEach(function (item) {
+          const r = item.room;
+          const h = item.house;
+          pushNotif({
+            id: 'bl-match-' + r.id,
+            category: 'critical',
+            severity: 'critical',
+            colorVar: '--error',
+            tag: 'Blacklist',
+            title: (r.tenant || r.label) + ' consta na Blacklist',
+            detail: getShortHouseName(h.name) + ' · ' + r.label + ' — ' + item.profile.blacklistMatch.reason,
+            actionType: 'tenant-filter',
+            actionArg: 'critical',
+            actionArg2: '',
+            priority: 100
+          });
+        });
+
+        (ts.blacklistCandidates || []).forEach(function (item) {
+          const r = item.room;
+          const h = item.house;
+          const p = item.profile;
+          pushNotif({
+            id: 'bl-cand-' + r.id + '-' + p.score,
+            category: 'critical',
+            severity: 'critical',
+            colorVar: '--error',
+            tag: 'Risco Blacklist',
+            title: 'Risco crítico: ' + (r.tenant || r.label) + ' (Score ' + p.score + '/100)',
+            detail: getShortHouseName(h.name) + ' · ' + (p.reasons.slice(0, 2).join(' · ') || 'Avaliar envio p/ Blacklist'),
+            actionType: 'tenant-filter',
+            actionArg: 'critical',
+            actionArg2: '',
+            priority: 95
+          });
+        });
+
+        (state.houses || []).forEach(function (h) {
+          if (!h.landlordPaid) {
+            pushNotif({
+              id: 'landlord-unpaid-' + h.id + '-' + (state.settings && state.settings.currentMonth),
+              category: 'critical',
+              severity: 'critical',
+              colorVar: '--error',
+              tag: 'Landlord',
+              title: 'Repasse pendente: ' + getShortHouseName(h.name),
+              detail: formatMoney(h.landlordRent) + ' · Venc. dia ' + (h.dueDay || 1) + ' (' + (h.landlord || 'Landlord') + ')',
+              actionType: 'tab',
+              actionArg: 'ops',
+              actionArg2: '',
+              priority: 90
+            });
+          }
+        });
+
+        if (typeof getAllOpportunityZoneKeys === 'function' && typeof computeListingSimMetrics === 'function') {
+          const oppCandidates = [];
+          getAllOpportunityZoneKeys().forEach(function (areaKey) {
+            const zone = DUBLIN_AREAS[areaKey];
+            const list = (DUBLIN_AREA_LISTINGS && Array.isArray(DUBLIN_AREA_LISTINGS[areaKey])) ? DUBLIN_AREA_LISTINGS[areaKey] : [];
+            list.forEach(function (listing) {
+              const sim = getListingSim(listing);
+              const m = computeListingSimMetrics(listing, zone, sim, portfolio);
+              if (m.monthlyNetProfit >= 400 || (m.marginPct >= 12 && m.monthlyNetProfit >= 250)) {
+                oppCandidates.push({ areaKey: areaKey, zone: zone, listing: listing, m: m });
+              }
+            });
+          });
+          if (oppCandidates.length === 0) {
+            getAllOpportunityZoneKeys().forEach(function (areaKey) {
+              const zone = DUBLIN_AREAS[areaKey];
+              const list = (DUBLIN_AREA_LISTINGS && Array.isArray(DUBLIN_AREA_LISTINGS[areaKey])) ? DUBLIN_AREA_LISTINGS[areaKey] : [];
+              list.forEach(function (listing) {
+                const sim = getListingSim(listing);
+                const m = computeListingSimMetrics(listing, zone, sim, portfolio);
+                if (m.monthlyNetProfit >= 250) {
+                  oppCandidates.push({ areaKey: areaKey, zone: zone, listing: listing, m: m });
+                }
+              });
+            });
+          }
+          oppCandidates.sort(function (a, b) {
+            if (b.m.monthlyNetProfit !== a.m.monthlyNetProfit) return b.m.monthlyNetProfit - a.m.monthlyNetProfit;
+            return b.m.marginPct - a.m.marginPct;
+          });
+          oppCandidates.slice(0, 4).forEach(function (row, idx) {
+            const m = row.m;
+            const listing = row.listing;
+            const zone = row.zone;
+            pushNotif({
+              id: 'opp-high-margin-' + listing.id,
+              category: 'opportunity',
+              severity: 'opportunity',
+              colorVar: '--success',
+              tag: 'Margem Alta',
+              title: 'Oportunidade: ' + listing.title + ' (+' + formatMoney(m.monthlyNetProfit) + '/mês)',
+              detail: ((zone && zone.shortCode) || row.areaKey) + ' · Margem ' + m.marginPct.toFixed(1) + '% · ' + m.totalRooms + 'q · Caixa ' + formatMoney(m.netCashNeeded) + (m.canFundNow ? ' · Caixa cobre ✓' : ''),
+              actionType: 'opportunity',
+              actionArg: row.areaKey,
+              actionArg2: listing.id,
+              priority: 82 - idx
+            });
+          });
+        }
+
+        if (portfolio.nextHouseMissing === 0 && !portfolio.goalReached) {
+          pushNotif({
+            id: 'next-house-ready-' + (portfolio.houseCount + 1),
+            category: 'opportunity',
+            severity: 'opportunity',
+            colorVar: '--primary',
+            tag: 'Expansão',
+            title: 'Caixa pronto para a Casa ' + (portfolio.houseCount + 1),
+            detail: formatMoney(portfolio.deployableForNextHouse) + ' disponíveis para nova aquisição (meta ' + formatMoney(portfolio.nextHouseTarget) + ')',
+            actionType: 'tab',
+            actionArg: 'opportunities',
+            actionArg2: '',
+            priority: 75
+          });
+        }
+
+        if (portfolio.pendingRentCount > 0 || ts.billsPendingCount > 0) {
+          pushNotif({
+            id: 'billing-pending-' + (state.settings && state.settings.currentMonth) + '-' + portfolio.pendingRentCount + '-' + ts.billsPendingCount,
+            category: 'warning',
+            severity: 'warning',
+            colorVar: '--warning',
+            tag: 'Cobrança',
+            title: 'Pendências no mês (' + portfolio.pendingRentCount + ' alug · ' + ts.billsPendingCount + ' bills)',
+            detail: 'Aluguéis em aberto: ' + formatMoney(portfolio.pendingRentTotal) + ' — enviar lembretes no WhatsApp',
+            actionType: 'tab',
+            actionArg: 'billing',
+            actionArg2: '',
+            priority: 65
+          });
+        }
+
+        (state.houses || []).forEach(function (h) {
+          (h.rooms || []).forEach(function (r) {
+            if (r.status === 'notice') {
+              pushNotif({
+                id: 'notice-room-' + r.id + '-' + (r.noticeDate || 'nd'),
+                category: 'warning',
+                severity: 'warning',
+                colorVar: '--warning',
+                tag: 'Notice',
+                title: 'Saída prevista: ' + (r.tenant || r.label),
+                detail: getShortHouseName(h.name) + ' · ' + r.label + ' — Saída ' + (r.noticeDate || 'a definir') + ' · Dep. ' + formatMoney(r.deposit),
+                actionType: 'tenant-filter',
+                actionArg: 'notice',
+                actionArg2: '',
+                priority: 60
+              });
+            }
+          });
+        });
+
+        if (portfolio.vacantRooms > 0) {
+          pushNotif({
+            id: 'vacant-rooms-' + portfolio.vacantRooms,
+            category: 'warning',
+            severity: 'warning',
+            colorVar: '--warning',
+            tag: 'Vacância',
+            title: portfolio.vacantRooms + ' quarto(s) vago(s) sem receita',
+            detail: 'Alocar novos inquilinos ou anunciar vagas disponíveis',
+            actionType: 'vacant',
+            actionArg: 'vago',
+            actionArg2: '',
+            priority: 55
+          });
+        }
+
+        const refNow = new Date(((state.settings && state.settings.currentMonth) || '2026-12') + '-15T00:00:00Z');
+        (state.houses || []).forEach(function (h) {
+          if (!h.renewalDate) return;
+          const renDate = new Date(h.renewalDate + 'T00:00:00Z');
+          const diffDays = Math.round((renDate - refNow) / 86400000);
+          if (diffDays <= 60) {
+            pushNotif({
+              id: 'renewal-' + h.id + '-' + h.renewalDate,
+              category: 'warning',
+              severity: 'warning',
+              colorVar: '--warning',
+              tag: 'Contrato',
+              title: 'Renovação próxima: ' + getShortHouseName(h.name),
+              detail: 'Vence em ' + h.renewalDate + ' (' + diffDays + ' dia(s))',
+              actionType: 'tab',
+              actionArg: 'ops',
+              actionArg2: '',
+              priority: 52
+            });
+          }
+        });
+
+        if (portfolio.openTicketsCount > 0) {
+          pushNotif({
+            id: 'open-tickets-' + portfolio.openTicketsCount,
+            category: 'warning',
+            severity: 'warning',
+            colorVar: '--primary',
+            tag: 'Manutenção',
+            title: portfolio.openTicketsCount + ' chamado(s) em aberto ou andamento',
+            detail: 'Acompanhe reparos, compras e drywall em Contratos & Operação',
+            actionType: 'tab',
+            actionArg: 'ops',
+            actionArg2: '',
+            priority: 48
+          });
+        }
+
+        let pendingChecks = 0;
+        (state.houses || []).forEach(function (h) {
+          (h.checklist || []).forEach(function (c) {
+            if (!c.done) pendingChecks += 1;
+          });
+        });
+        if (pendingChecks > 0) {
+          pushNotif({
+            id: 'pending-checklists-' + pendingChecks,
+            category: 'warning',
+            severity: 'warning',
+            colorVar: '--muted-foreground',
+            tag: 'Vistoria',
+            title: pendingChecks + ' item(ns) pendente(s) de vistoria',
+            detail: 'Checar checklists de proteção de depósito em Contratos & Operação',
+            actionType: 'tab',
+            actionArg: 'ops',
+            actionArg2: '',
+            priority: 40
+          });
+        }
+
+        items.sort(function (a, b) {
+          return b.priority - a.priority;
+        });
+
+        const counts = { all: items.length, critical: 0, warning: 0, opportunity: 0 };
+        let unreadCount = 0;
+        let criticalUnreadCount = 0;
+        let warningUnreadCount = 0;
+        let opportunityUnreadCount = 0;
+
+        items.forEach(function (n) {
+          if (n.category === 'critical') counts.critical += 1;
+          else if (n.category === 'warning') counts.warning += 1;
+          else if (n.category === 'opportunity') counts.opportunity += 1;
+          if (!n.read) {
+            unreadCount += 1;
+            if (n.category === 'critical') criticalUnreadCount += 1;
+            else if (n.category === 'warning') warningUnreadCount += 1;
+            else if (n.category === 'opportunity') opportunityUnreadCount += 1;
+          }
+        });
+
+        return {
+          items: items,
+          totalCount: items.length,
+          unreadCount: unreadCount,
+          criticalUnreadCount: criticalUnreadCount,
+          warningUnreadCount: warningUnreadCount,
+          opportunityUnreadCount: opportunityUnreadCount,
+          counts: counts
         };
       }
 
@@ -5200,6 +5520,9 @@
         renderOppKpis(dataset, pm);
         renderOppComparisonTable(dataset, pm);
         renderOppBulkSummary(dataset);
+        if (typeof renderNotifications === 'function') {
+          renderNotifications(pm);
+        }
       }
 
       window.selectOpportunityArea = function (areaKey) {
@@ -6288,7 +6611,15 @@
         saveRoomForm: function (e) { return window.saveRoomForm(e); },
         renderTenantsTab: renderTenantsTab,
         renderTenantsTable: function () { return window.renderTenantsTable(); },
-        openNewTenantModal: function () { return window.openNewTenantModal(); }
+        openNewTenantModal: function () { return window.openNewTenantModal(); },
+        computeNotifications: computeNotifications,
+        renderNotifications: renderNotifications,
+        toggleNotificationsMenu: function (e) { return window.toggleNotificationsMenu(e); },
+        closeNotificationsMenu: function () { return window.closeNotificationsMenu(); },
+        setNotificationsFilter: function (f) { return window.setNotificationsFilter(f); },
+        markAllNotificationsRead: function () { return window.markAllNotificationsRead(); },
+        resetReadNotifications: function () { return window.resetReadNotifications(); },
+        onNotificationClick: function (id, type, a1, a2) { return window.onNotificationClick(id, type, a1, a2); }
       };
 
       function showToast(msg) {
@@ -7287,6 +7618,84 @@
         }
       }
 
+      function renderNotifications(pm) {
+        const data = computeNotifications(pm);
+
+        const badgeEl = document.getElementById('notifications-badge');
+        if (badgeEl) {
+          if (data.unreadCount > 0) {
+            badgeEl.textContent = data.unreadCount > 99 ? '99+' : String(data.unreadCount);
+            badgeEl.classList.remove('hidden');
+            badgeEl.style.backgroundColor = data.criticalUnreadCount > 0
+              ? 'var(--error)'
+              : (data.opportunityUnreadCount > 0 && data.warningUnreadCount === 0 ? 'var(--success)' : 'var(--primary)');
+          } else {
+            badgeEl.textContent = '0';
+            badgeEl.classList.add('hidden');
+          }
+        }
+
+        const unreadEl = document.getElementById('notifications-unread-summary');
+        if (unreadEl) {
+          unreadEl.textContent = data.unreadCount > 0
+            ? ('(' + data.unreadCount + ' não ' + (data.unreadCount === 1 ? 'lida' : 'lidas') + ')')
+            : '(Tudo lido)';
+        }
+
+        const readAllBtn = document.getElementById('btn-notifications-read-all');
+        if (readAllBtn) readAllBtn.classList.toggle('hidden', data.unreadCount === 0);
+
+        const resetBtn = document.getElementById('btn-notifications-reset-read');
+        if (resetBtn) resetBtn.classList.toggle('hidden', data.unreadCount === data.totalCount || data.totalCount === 0);
+
+        const filterBarEl = document.getElementById('notifications-filter-bar');
+        if (filterBarEl) {
+          const filterDefs = [
+            { key: 'all', label: 'Todas', count: data.counts.all },
+            { key: 'critical', label: 'Críticos', count: data.counts.critical },
+            { key: 'warning', label: 'Lembretes', count: data.counts.warning },
+            { key: 'opportunity', label: 'Oportunidades', count: data.counts.opportunity }
+          ];
+          filterBarEl.innerHTML = filterDefs.map(function (fd) {
+            const active = notificationsFilter === fd.key;
+            const cls = active
+              ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-white shadow-sm transition'
+              : 'px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] transition';
+            return '<button type="button" onclick="setNotificationsFilter(\'' + fd.key + '\')" class="' + cls + '">' + esc(fd.label) + ' (' + fd.count + ')</button>';
+          }).join('');
+        }
+
+        const listEl = document.getElementById('notifications-list');
+        if (listEl) {
+          const visible = data.items.filter(function (n) {
+            if (notificationsFilter === 'all') return true;
+            return n.category === notificationsFilter;
+          });
+          if (visible.length === 0) {
+            listEl.innerHTML = '<div class="px-4 py-8 text-center text-xs text-[var(--muted-foreground)]">Nenhuma notificação nesta categoria.</div>';
+          } else {
+            listEl.innerHTML = visible.map(function (n) {
+              const rowBg = n.read
+                ? 'var(--card)'
+                : ('color-mix(in srgb, var(' + n.colorVar + ') 5%, var(--card))');
+              const tagBg = 'color-mix(in srgb, var(' + n.colorVar + ') 12%, var(--card))';
+              return '<button type="button" onclick="onNotificationClick(\'' + esc(n.id) + '\', \'' + esc(n.actionType) + '\', \'' + esc(n.actionArg) + '\', \'' + esc(n.actionArg2) + '\')" class="w-full text-left px-4 py-3 row-hover transition flex items-start gap-2.5" style="background-color:' + rowBg + ';">' +
+                '<span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background-color: var(' + (n.read ? '--border' : n.colorVar) + ');"></span>' +
+                '<div class="min-w-0 flex-1 space-y-1">' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' +
+                    '<span class="px-2 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)]" style="color: var(' + n.colorVar + '); background-color:' + tagBg + ';">' + esc(n.tag) + '</span>' +
+                    (n.read ? '<span class="text-xs text-[var(--muted-foreground)]">Lida</span>' : '') +
+                  '</div>' +
+                  '<div class="text-xs font-semibold text-[var(--foreground)] leading-snug">' + esc(n.title) + '</div>' +
+                  '<div class="text-xs text-[var(--muted-foreground)] leading-snug">' + esc(n.detail) + '</div>' +
+                '</div>' +
+                '<span class="text-xs text-[var(--muted-foreground)] shrink-0 mt-1">→</span>' +
+              '</button>';
+            }).join('');
+          }
+        }
+      }
+
       function renderAll() {
         const pm = computePortfolioMetrics(state);
         renderHeaderAndHero(pm);
@@ -7297,6 +7706,7 @@
         renderOpsTab();
         renderPartnersTab(pm);
         renderOpportunitiesTab(pm);
+        renderNotifications(pm);
       }
 
       // GLOBAL INTERACTIVE HANDLERS
@@ -7378,6 +7788,7 @@
 
       window.toggleMoreMenu = function (e) {
         if (e) e.stopPropagation();
+        window.closeNotificationsMenu();
         const pop = document.getElementById('more-menu-popover');
         if (pop) pop.classList.toggle('hidden');
       };
@@ -7385,6 +7796,91 @@
       window.closeMoreMenu = function () {
         const pop = document.getElementById('more-menu-popover');
         if (pop) pop.classList.add('hidden');
+      };
+
+      window.toggleNotificationsMenu = function (e) {
+        if (e) e.stopPropagation();
+        window.closeMoreMenu();
+        const pop = document.getElementById('notifications-popover');
+        const btn = document.getElementById('btn-notifications');
+        if (!pop) return;
+        const willOpen = pop.classList.contains('hidden');
+        pop.classList.toggle('hidden', !willOpen);
+        if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (willOpen) {
+          renderNotifications();
+        }
+      };
+
+      window.closeNotificationsMenu = function () {
+        const pop = document.getElementById('notifications-popover');
+        const btn = document.getElementById('btn-notifications');
+        if (pop) pop.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      };
+
+      window.setNotificationsFilter = function (filterKey) {
+        const valid = ['all', 'critical', 'warning', 'opportunity'];
+        notificationsFilter = valid.indexOf(filterKey) !== -1 ? filterKey : 'all';
+        renderNotifications();
+      };
+
+      window.markAllNotificationsRead = function () {
+        const data = computeNotifications();
+        const merged = Array.isArray(state.readNotificationIds) ? state.readNotificationIds.slice() : [];
+        data.items.forEach(function (n) {
+          if (merged.indexOf(n.id) === -1) merged.push(n.id);
+        });
+        state.readNotificationIds = merged.slice(-200);
+        saveState(state);
+        renderNotifications();
+        showToast('Todas as notificações marcadas como lidas.');
+      };
+
+      window.resetReadNotifications = function () {
+        state.readNotificationIds = [];
+        saveState(state);
+        renderNotifications();
+        showToast('Notificações restauradas.');
+      };
+
+      window.onNotificationClick = function (notifId, actionType, arg1, arg2) {
+        if (notifId) {
+          if (!Array.isArray(state.readNotificationIds)) state.readNotificationIds = [];
+          if (state.readNotificationIds.indexOf(notifId) === -1) {
+            state.readNotificationIds.push(notifId);
+            if (state.readNotificationIds.length > 200) {
+              state.readNotificationIds = state.readNotificationIds.slice(-200);
+            }
+          }
+          saveState(state);
+        }
+        window.closeNotificationsMenu();
+
+        if (actionType === 'tenant-filter') {
+          window.openTenantHealthSection(arg1 || 'all');
+        } else if (actionType === 'vacant') {
+          roomStatusFilter = 'vago';
+          if (currentTab !== 'houses') switchTab('houses');
+          renderAll();
+        } else if (actionType === 'opportunity') {
+          areaMenuFilter = 'all';
+          if (arg1 && DUBLIN_AREAS[arg1]) selectedMapAreaKey = arg1;
+          if (currentTab !== 'opportunities') switchTab('opportunities');
+          renderOpportunitiesTab();
+          syncZonePinActiveStyles();
+          if (arg2) {
+            const cardEl = document.getElementById('opp-metrics-' + arg2);
+            if (cardEl && typeof cardEl.scrollIntoView === 'function') {
+              cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+        } else {
+          const targetTab = arg1 || 'overview';
+          if (currentTab !== targetTab) switchTab(targetTab);
+          renderAll();
+        }
+        renderNotifications();
       };
 
       window.toggleLedgerForm = function () {
@@ -8179,12 +8675,20 @@
               pop.classList.add('hidden');
             }
           }
+          const nPop = document.getElementById('notifications-popover');
+          const nBtn = document.getElementById('btn-notifications');
+          if (nPop && !nPop.classList.contains('hidden')) {
+            if (!nPop.contains(e.target) && e.target !== nBtn && !(nBtn && typeof nBtn.contains === 'function' && nBtn.contains(e.target))) {
+              window.closeNotificationsMenu();
+            }
+          }
         });
 
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
             ['modal-house', 'modal-room', 'modal-blacklist', 'modal-ticket', 'modal-whatsapp'].forEach(closeModal);
             closeMoreMenu();
+            closeNotificationsMenu();
           }
         });
 
