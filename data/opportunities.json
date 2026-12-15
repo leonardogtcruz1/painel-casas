@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-15T16:53:54.015Z",
+  "updatedAt": "2026-12-15T20:16:25.288Z",
   "sources": {
     "listings": {
       "name": "MyHome.ie",
-      "totalDublinListings": 533,
-      "mappedListings": 510,
-      "selectedOpportunities": 111
+      "totalDublinListings": 535,
+      "mappedListings": 512,
+      "selectedOpportunities": 112
     },
     "officialIndex": {
       "name": "CSO / RTB RIQ02",
@@ -64,9 +64,9 @@
       "liveHouseCount": 6,
       "avgAptRent": 2805,
       "aptRange": "€2.500 – €3.400",
-      "liveAptCount": 7,
-      "overallAvgRent": 2679,
-      "liveTotalCount": 13,
+      "liveAptCount": 8,
+      "overallAvgRent": 2639,
+      "liveTotalCount": 14,
       "rtbAvgRent": 2092,
       "rtbHouseAvg": 2326,
       "rtbAptAvg": 2284,
@@ -87,14 +87,14 @@
       "rtbQuarter": "2025Q4"
     },
     "d11-glasnevin": {
-      "avgHouseRent": 3755,
-      "houseRange": "€2.600 – €5.500",
-      "liveHouseCount": 7,
+      "avgHouseRent": 3600,
+      "houseRange": "€2.500 – €5.500",
+      "liveHouseCount": 8,
       "avgAptRent": 2380,
       "aptRange": "€2.100 – €2.600",
       "liveAptCount": 10,
-      "overallAvgRent": 2765,
-      "liveTotalCount": 18,
+      "overallAvgRent": 2749,
+      "liveTotalCount": 19,
       "rtbAvgRent": 2015,
       "rtbHouseAvg": 2295,
       "rtbAptAvg": 2019,
@@ -1743,6 +1743,42 @@
       }
     ],
     "d11-glasnevin": [
+      {
+        "id": "mh-5045116",
+        "source": "myhome",
+        "sourceLabel": "MyHome.ie",
+        "title": "Belclare Crescent, Ballymun",
+        "address": "Belclare Crescent, Ballymun, Dublin 11",
+        "rent": 2500,
+        "rooms": 3,
+        "baths": 1,
+        "propertyType": "Casa",
+        "ber": "C",
+        "furnished": "Ver anúncio MyHome",
+        "listedDate": "15/12/2026",
+        "refreshedAt": "2026-12-15T16:53:57.3470000+00:00",
+        "highlight": "House · 3q / 1b · Ray Cooke Auctioneers",
+        "canConvertRoom": true,
+        "isDirectLandlord": false,
+        "suggestedRoomRent": 900,
+        "photoIsReal": true,
+        "photoUrl": "https://photos-a.propertyimages.ie/media/6/1/1/5045116/c57cc5b7-55df-486f-aa88-95265327cf25_l.jpeg",
+        "photoCount": 15,
+        "lat": 53.39886474609375,
+        "lng": -6.27703857421875,
+        "contact": {
+          "agency": "Ray Cooke Auctioneers",
+          "agent": "Lettings Team 6",
+          "phone": "+353 1 403 0720",
+          "email": "ethan.oreilly@raycooke.ie",
+          "office": "3 Main Street, Clondalkin, Dublin 22",
+          "website": "http://www.raycooke.ie",
+          "directChannel": "",
+          "note": "Preferência: e-mail / formulário MyHome.ie",
+          "psr": "002307"
+        },
+        "url": "https://www.myhome.ie/rentals/brochure/belclare-crescent-ballymun-dublin-11/5045116"
+      },
       {
         "id": "mh-5044773",
         "source": "myhome",
