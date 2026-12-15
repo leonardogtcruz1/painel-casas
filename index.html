@@ -367,18 +367,19 @@
       <div id="overview-alerts" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs"></div>
 
       <!-- EVOLUTION BAR CHART WITH METRIC SELECTOR -->
-      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="space-y-1">
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h2 id="overview-chart-title" class="text-base font-semibold tracking-tight">Evolução de Patrimônio &amp; Caixa</h2>
-              <span id="overview-chart-badge" class="px-2 py-0.5 rounded-full text-xs font-medium pill-subtle">Mensal + 2m proj.</span>
+              <h2 id="overview-chart-title" class="text-sm font-semibold tracking-tight">Evolução de Patrimônio &amp; Caixa</h2>
+              <span id="overview-chart-badge" class="text-xs text-[var(--muted-foreground)]">· 6m + 2m proj.</span>
             </div>
             <p id="overview-chart-subtitle" class="text-xs text-[var(--muted-foreground)]">Acompanhe a evolução mês a mês e a projeção para as próximas aquisições.</p>
+            <div id="overview-chart-kpis" class="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-1.5"></div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <label for="overview-chart-metric" class="text-xs text-[var(--muted-foreground)] hidden sm:inline">Métrica:</label>
-            <select id="overview-chart-metric" onchange="setOverviewChartMetric(this.value)" aria-label="Selecionar métrica do gráfico" class="rounded-lg px-3 py-1.5 text-xs font-medium min-w-[240px]">
+            <select id="overview-chart-metric" onchange="setOverviewChartMetric(this.value)" aria-label="Selecionar métrica do gráfico" class="rounded-lg px-3 py-1.5 text-xs font-medium min-w-[220px]">
               <option value="patrimonio">Patrimônio / Saldo em Conta (€)</option>
               <option value="fluxo_caixa">Fluxo de Caixa / Lucro Líquido (€)</option>
               <option value="receita">Dinheiro Entrando — Receita (€)</option>
@@ -390,22 +391,24 @@
           </div>
         </div>
 
-        <div id="overview-chart-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        <div id="overview-bar-chart" class="w-full overflow-x-auto"></div>
 
-        <div id="overview-bar-chart" class="w-full overflow-x-auto pt-1"></div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+        <div class="pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
           <div class="flex flex-wrap items-center gap-4">
             <span class="inline-flex items-center gap-1.5">
-              <span id="overview-chart-legend-real" class="w-3 h-3 rounded-sm inline-block" style="background-color: var(--primary);"></span>
-              <span>Realizado (histórico e mês atual)</span>
+              <span id="overview-chart-legend-hist" class="w-2 h-2 rounded-sm inline-block" style="background-color: color-mix(in srgb, var(--primary) 42%, transparent);"></span>
+              <span>Histórico</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
-              <span id="overview-chart-legend-proj" class="w-3 h-3 rounded-sm inline-block border border-dashed" style="border-color: var(--primary); background-color: color-mix(in srgb, var(--primary) 24%, transparent);"></span>
-              <span>Projeção (próximos 2 meses)</span>
+              <span id="overview-chart-legend-real" class="w-2 h-2 rounded-sm inline-block" style="background-color: var(--primary);"></span>
+              <span>Mês atual</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span id="overview-chart-legend-proj" class="w-2 h-2 rounded-sm inline-block border border-dashed" style="border-color: var(--primary); background-color: color-mix(in srgb, var(--primary) 16%, transparent);"></span>
+              <span>Projeção</span>
             </span>
           </div>
-          <span id="overview-chart-hover-info" class="font-medium text-[var(--foreground)]">Passe ou clique em uma barra para detalhar</span>
+          <span id="overview-chart-hover-info" class="text-xs text-[var(--muted-foreground)]"></span>
         </div>
       </section>
 
@@ -2353,6 +2356,14 @@
         return points;
       }
 
+      function formatShortMonthLabel(ym) {
+        if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return formatMonthLabel(ym);
+        const parts = ym.split('-');
+        const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+        return months[mIdx] + '/' + parts[0].slice(-2);
+      }
+
       function renderOverviewChart(pm) {
         if (!OVERVIEW_CHART_METRICS[overviewChartMetric]) overviewChartMetric = 'patrimonio';
         const meta = OVERVIEW_CHART_METRICS[overviewChartMetric];
@@ -2367,12 +2378,14 @@
         const subEl = document.getElementById('overview-chart-subtitle');
         if (subEl) subEl.textContent = meta.subtitle;
 
+        const legHist = document.getElementById('overview-chart-legend-hist');
+        if (legHist) legHist.style.backgroundColor = 'color-mix(in srgb, var(' + meta.colorVar + ') 42%, transparent)';
         const legReal = document.getElementById('overview-chart-legend-real');
         if (legReal) legReal.style.backgroundColor = 'var(' + meta.colorVar + ')';
         const legProj = document.getElementById('overview-chart-legend-proj');
         if (legProj) {
           legProj.style.borderColor = 'var(' + meta.colorVar + ')';
-          legProj.style.backgroundColor = 'color-mix(in srgb, var(' + meta.colorVar + ') 24%, transparent)';
+          legProj.style.backgroundColor = 'color-mix(in srgb, var(' + meta.colorVar + ') 16%, transparent)';
         }
 
         const firstPt = series[0];
@@ -2384,116 +2397,113 @@
         const deltaVal = curVal - firstVal;
         const isHidden = Boolean(state.settings && state.settings.hideValues);
 
-        let evoValText = '';
+        let growthBadgeText = '';
         if (meta.kind === 'currency' && isHidden) {
-          evoValText = '€ ••••';
+          growthBadgeText = '€ •••• em 6m';
         } else {
           const sign = deltaVal > 0 ? '+' : '';
-          evoValText = meta.kind === 'currency'
+          const absDelta = meta.kind === 'currency'
             ? (sign + eur(deltaVal, 0))
             : (sign + Math.round(deltaVal) + ' ' + (Math.abs(Math.round(deltaVal)) === 1 ? meta.unitSingular : meta.unitPlural));
+          const pctStr = firstVal > 0
+            ? (' · ' + (deltaVal >= 0 ? '+' : '') + Math.round((deltaVal / firstVal) * 100) + '%')
+            : '';
+          growthBadgeText = absDelta + pctStr + ' em 6m';
         }
-        const evoPctText = firstVal > 0
-          ? (((deltaVal >= 0 ? '+' : '') + Math.round((deltaVal / firstVal) * 100) + '%') + ' desde ' + firstPt.label)
-          : ('Desde ' + firstPt.label);
+        const growthPillCls = (meta.kind === 'currency' && isHidden)
+          ? 'pill-subtle'
+          : (deltaVal >= 0
+            ? 'accent-panel-success text-[var(--success)]'
+            : 'border border-[var(--error)] text-[var(--error)]');
 
         const kpisEl = document.getElementById('overview-chart-kpis');
         if (kpisEl) {
           kpisEl.innerHTML =
-            '<div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-4 py-3 space-y-1">' +
-              '<div class="text-xs text-[var(--muted-foreground)]">Atual (' + esc(curPt.label) + ')</div>' +
-              '<div class="text-base sm:text-lg font-semibold tabular-nums">' + esc(formatChartValue(curVal, meta, false)) + '</div>' +
-              '<div class="text-xs text-[var(--muted-foreground)]">' + curPt.casas + (curPt.casas === 1 ? ' casa' : ' casas') + ' · ' + curPt.pessoas + ' pessoas abrigadas</div>' +
-            '</div>' +
-            '<div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-4 py-3 space-y-1">' +
-              '<div class="text-xs text-[var(--muted-foreground)]">Evolução (6 meses)</div>' +
-              '<div class="text-base sm:text-lg font-semibold tabular-nums ' + (deltaVal >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]') + '">' + esc(evoValText) + '</div>' +
-              '<div class="text-xs text-[var(--muted-foreground)]">' + esc(evoPctText) + '</div>' +
-            '</div>' +
-            '<div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-4 py-3 space-y-1">' +
-              '<div class="text-xs text-[var(--muted-foreground)]">Projeção (' + esc(lastPt.label) + ')</div>' +
-              '<div class="text-base sm:text-lg font-semibold tabular-nums text-[var(--primary)]">' + esc(formatChartValue(lastVal, meta, false)) + '</div>' +
-              '<div class="text-xs text-[var(--muted-foreground)]">Alvo: ' + lastPt.casas + ' / ' + pm.targetHouses + ' casas · ' + lastPt.pessoas + ' pessoas</div>' +
-            '</div>';
+            '<span class="text-xl sm:text-2xl font-semibold tracking-tight tabular-nums text-[var(--foreground)]">' +
+              esc(formatChartValue(curVal, meta, false)) +
+            '</span>' +
+            '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ' + growthPillCls + '">' +
+              esc(growthBadgeText) +
+            '</span>' +
+            '<span class="text-xs text-[var(--muted-foreground)]">' +
+              'Projeção <strong class="font-mono font-medium text-[var(--foreground)]">' + esc(formatChartValue(lastVal, meta, false)) + '</strong>' +
+              ' (' + esc(formatShortMonthLabel(lastPt.ym)) + ' · ' + lastPt.casas + (lastPt.casas === 1 ? ' casa' : ' casas') + ')' +
+            '</span>';
         }
 
         const chartEl = document.getElementById('overview-bar-chart');
         if (chartEl) {
           const vals = series.map(function (pt) { return num(pt[overviewChartMetric]); });
-          const rawMax = Math.max.apply(null, vals);
-          const minVal = Math.min(0, Math.min.apply(null, vals));
-          const maxVal = computeNiceMaxVal(Math.max(0, rawMax), meta.kind === 'count');
-          const span = (maxVal - minVal) || 1;
+          const rawMax = Math.max(0, Math.max.apply(null, vals));
+          const maxVal = computeNiceMaxVal(rawMax, meta.kind === 'count');
+          const plotHeight = 152;
+          const headroom = 28;
+          const dataHeight = plotHeight - headroom; // 124px
+          const midTop = headroom + Math.round(dataHeight / 2); // 90px
+          const colorExpr = 'var(' + meta.colorVar + ')';
 
-          const svgW = 800;
-          const svgH = 260;
-          const padL = 68;
-          const padR = 20;
-          const padT = 30;
-          const padB = 54;
-          const plotW = svgW - padL - padR;
-          const plotH = svgH - padT - padB;
-          const baseY = padT + ((maxVal - 0) / span) * plotH;
-
-          let gridSvg = '';
-          [0, 0.3333, 0.6667, 1].forEach(function (frac) {
-            const v = minVal + span * frac;
-            const y = padT + (1 - frac) * plotH;
-            gridSvg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (svgW - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--border)" stroke-width="1" ' + (frac === 0 ? '' : 'stroke-dasharray="4 4"') + ' />' +
-              '<text x="' + (padL - 10) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" fill="var(--muted-foreground)" font-size="12">' + esc(formatChartValue(v, meta, true)) + '</text>';
-          });
-
-          const colW = plotW / series.length;
-          const barW = Math.min(54, Math.max(28, Math.round(colW * 0.56)));
-          let barsSvg = '';
-
-          series.forEach(function (pt, idx) {
+          const columnsHtml = series.map(function (pt, idx) {
             const v = num(pt[overviewChartMetric]);
-            const colX = padL + idx * colW;
-            const cx = colX + colW / 2;
-            const x = cx - barW / 2;
-            const vY = padT + ((maxVal - v) / span) * plotH;
-            const topY = v >= 0 ? vY : baseY;
-            const barH = Math.max(4, Math.abs(vY - baseY));
-            const barColor = v < 0 ? 'var(--error)' : ('var(' + meta.colorVar + ')');
-
-            let colHighlight = '';
-            if (pt.isCurrent) {
-              const hx = (colX + 4).toFixed(1);
-              const hw = (colW - 8).toFixed(1);
-              const hy = (padT - 14).toFixed(1);
-              const hh = (plotH + 54).toFixed(1);
-              const r = 10;
-              colHighlight = '<path d="M' + (Number(hx) + r) + ',' + hy +
-                ' h' + (Number(hw) - 2 * r) +
-                ' a' + r + ',' + r + ' 0 0 1 ' + r + ',' + r +
-                ' v' + (Number(hh) - 2 * r) +
-                ' a' + r + ',' + r + ' 0 0 1 -' + r + ',' + r +
-                ' h-' + (Number(hw) - 2 * r) +
-                ' a' + r + ',' + r + ' 0 0 1 -' + r + ',-' + r +
-                ' v-' + (Number(hh) - 2 * r) +
-                ' a' + r + ',' + r + ' 0 0 1 ' + r + ',-' + r + ' z" fill="var(--content)" fill-opacity="0.7" />';
+            const barPx = Math.max(4, Math.round((Math.max(0, v) / (maxVal || 1)) * dataHeight));
+            let barBgStyle = '';
+            if (v < 0) {
+              barBgStyle = 'background-color: var(--error);';
+            } else if (pt.isCurrent) {
+              barBgStyle = 'background-color: ' + colorExpr + ';';
+            } else if (pt.projected) {
+              barBgStyle = 'background-color: color-mix(in srgb, ' + colorExpr + ' 16%, transparent); border: 1.5px dashed ' + colorExpr + '; border-bottom: none;';
+            } else {
+              barBgStyle = 'background-color: color-mix(in srgb, ' + colorExpr + ' 42%, transparent);';
             }
 
-            const rectAttrs = pt.projected
-              ? 'fill="' + barColor + '" fill-opacity="0.24" stroke="' + barColor + '" stroke-width="1.75" stroke-dasharray="4 3"'
-              : 'fill="' + barColor + '"';
+            const labelCls = pt.isCurrent
+              ? 'font-semibold text-[var(--foreground)]'
+              : 'text-[var(--muted-foreground)] group-hover:text-[var(--foreground)]';
 
-            const valLabelY = v >= 0 ? Math.max(15, topY - 7) : (topY + barH + 15);
-            const subTag = pt.isCurrent ? 'Atual' : (pt.projected ? 'Proj.' : '');
+            return '<div data-bar-index="' + idx + '" onmouseenter="showChartBarDetail(' + idx + ')" onclick="showChartBarDetail(' + idx + ')" class="group flex flex-col items-center justify-end h-full cursor-pointer">' +
+              '<span class="text-xs font-mono tabular-nums mb-1 leading-none transition-colors ' + labelCls + '">' + esc(formatChartValue(v, meta, true)) + '</span>' +
+              '<div class="w-5 sm:w-7 rounded-t-[4px] transition-all duration-150 group-hover:brightness-110" style="height: ' + barPx + 'px; ' + barBgStyle + '"></div>' +
+            '</div>';
+          }).join('');
 
-            barsSvg += '<g class="cursor-pointer" onmouseenter="showChartBarDetail(' + idx + ')" onclick="showChartBarDetail(' + idx + ')">' +
-              colHighlight +
-              '<rect x="' + x.toFixed(1) + '" y="' + topY.toFixed(1) + '" width="' + barW + '" height="' + barH.toFixed(1) + '" rx="6" ' + rectAttrs + ' data-bar-index="' + idx + '" />' +
-              '<text x="' + cx.toFixed(1) + '" y="' + valLabelY.toFixed(1) + '" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">' + esc(formatChartValue(v, meta, true)) + '</text>' +
-              '<text x="' + cx.toFixed(1) + '" y="' + (svgH - 28) + '" text-anchor="middle" fill="' + (pt.isCurrent ? 'var(--foreground)' : 'var(--muted-foreground)') + '" font-size="12" font-weight="' + (pt.isCurrent ? '600' : '500') + '">' + esc(pt.label) + '</text>' +
-              (subTag ? '<text x="' + cx.toFixed(1) + '" y="' + (svgH - 11) + '" text-anchor="middle" fill="' + (pt.isCurrent ? barColor : 'var(--muted-foreground)') + '" font-size="12" font-weight="600">' + subTag + '</text>' : '') +
-            '</g>';
-          });
+          const xLabelsHtml = series.map(function (pt) {
+            const shortLbl = esc(formatShortMonthLabel(pt.ym));
+            if (pt.isCurrent) {
+              return '<div class="text-xs tabular-nums font-semibold text-[var(--foreground)]">' +
+                shortLbl +
+                '<span class="inline-block w-1.5 h-1.5 rounded-full ml-1 align-middle" style="background-color: ' + colorExpr + ';"></span>' +
+              '</div>';
+            }
+            if (pt.projected) {
+              return '<div class="text-xs tabular-nums text-[var(--muted-foreground)] italic">' + shortLbl + '</div>';
+            }
+            return '<div class="text-xs tabular-nums text-[var(--muted-foreground)]">' + shortLbl + '</div>';
+          }).join('');
 
-          chartEl.innerHTML = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" class="w-full min-w-[540px] h-auto select-none" role="img" aria-label="' + esc(meta.title) + '">' +
-            gridSvg + barsSvg +
-          '</svg>';
+          chartEl.innerHTML =
+            '<div class="min-w-[500px] select-none">' +
+              '<div class="flex items-stretch" style="height: ' + plotHeight + 'px;">' +
+                '<div class="w-14 shrink-0 relative pr-2.5 text-xs font-mono tabular-nums text-[var(--muted-foreground)] text-right">' +
+                  '<span class="absolute right-2.5 leading-none" style="top: 20px;">' + esc(formatChartValue(maxVal, meta, true)) + '</span>' +
+                  '<span class="absolute right-2.5 leading-none" style="top: 82px;">' + esc(formatChartValue(maxVal / 2, meta, true)) + '</span>' +
+                  '<span class="absolute right-2.5 leading-none" style="bottom: -6px;">' + esc(formatChartValue(0, meta, true)) + '</span>' +
+                '</div>' +
+                '<div class="relative flex-1">' +
+                  '<div class="pointer-events-none absolute inset-x-0 border-t border-dashed border-[var(--border)]" style="top: ' + headroom + 'px;"></div>' +
+                  '<div class="pointer-events-none absolute inset-x-0 border-t border-dashed border-[var(--border)]" style="top: ' + midTop + 'px;"></div>' +
+                  '<div class="pointer-events-none absolute inset-x-0 bottom-0 border-b border-[var(--border)]"></div>' +
+                  '<div class="relative z-10 grid grid-cols-8 gap-2 h-full">' +
+                    columnsHtml +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-start pt-2">' +
+                '<div class="w-14 shrink-0"></div>' +
+                '<div class="flex-1 grid grid-cols-8 gap-2 text-center">' +
+                  xLabelsHtml +
+                '</div>' +
+              '</div>' +
+            '</div>';
         }
 
         if (typeof window.showChartBarDetail === 'function') {
@@ -3150,7 +3160,7 @@
         const tag = pt.isCurrent ? 'Atual' : (pt.projected ? 'Projeção' : 'Histórico');
         const mainVal = formatChartValue(pt[overviewChartMetric], meta, false);
         const profitText = formatMoney(pt.fluxo_caixa);
-        el.textContent = pt.label + ' (' + tag + '): ' + mainVal + ' · ' + pt.casas + (pt.casas === 1 ? ' casa' : ' casas') + ' · ' + pt.pessoas + ' pessoas · Lucro ' + profitText + '/mês';
+        el.textContent = formatShortMonthLabel(pt.ym) + ' (' + tag + '): ' + mainVal + ' · ' + pt.casas + (pt.casas === 1 ? ' casa' : ' casas') + ' · ' + pt.pessoas + ' pessoas · Lucro ' + profitText + '/mês';
       };
 
       window.clearHouseFilter = function () {
