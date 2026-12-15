@@ -258,6 +258,23 @@
       border-color: var(--primary);
       background-color: var(--card);
     }
+    .pin-zone-active {
+      border-style: solid;
+      border-color: var(--primary);
+      background-color: var(--card);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent), 0 4px 12px -2px rgba(0, 0, 0, 0.24);
+    }
+    @keyframes areaMenuSlideIn {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .area-menu-panel {
+      animation: areaMenuSlideIn 150ms ease-out;
+    }
+    .area-menu-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
     .pin-dot {
       width: 7px;
       height: 7px;
@@ -644,11 +661,16 @@
         </div>
 
         <div id="map-body-wrap">
-          <div class="relative">
-            <div id="dublin-map" class="w-full h-[340px] sm:h-[420px]"></div>
-            <button type="button" id="btn-map-floating-all" onclick="resetMapSelection()" class="hidden absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--card)] text-[var(--foreground)] border border-[var(--primary)] shadow-lg hover:bg-[var(--content)] transition">
+          <div class="relative isolate">
+            <div id="dublin-map" class="w-full h-[380px] sm:h-[470px]"></div>
+            <button type="button" id="btn-map-floating-all" onclick="resetMapSelection()" class="hidden absolute top-3 left-14 z-[1050] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--card)] text-[var(--foreground)] border border-[var(--primary)] shadow-lg hover:bg-[var(--content)] transition">
               ← Ver todas as casas
             </button>
+            <aside id="map-area-menu" aria-label="Imóveis disponíveis na área" class="hidden area-menu-panel absolute top-3 right-3 bottom-3 left-3 sm:left-auto sm:w-[395px] lg:w-[420px] z-[1050] rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden">
+              <div id="map-area-menu-header" class="px-4 py-3 border-b border-[var(--border)] bg-[var(--card)] shrink-0"></div>
+              <div id="map-area-menu-body" class="flex-1 min-h-0 overflow-y-auto area-menu-scroll p-3 space-y-2.5"></div>
+              <div id="map-area-menu-footer" class="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--content)] shrink-0"></div>
+            </aside>
           </div>
           <div class="px-4 sm:px-6 py-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -659,7 +681,7 @@
               <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--muted-foreground);"></span> Manutenção</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-dashed border-[var(--primary)] bg-[var(--content)]"></span> Áreas (C: Casa · A: Apto)</span>
             </div>
-            <span>Passe o mouse em uma casa para ver os quartos · clique na área para médias</span>
+            <span>Passe o mouse na casa para ver quartos · clique numa área para ver casas disponíveis e contatos</span>
           </div>
         </div>
       </div>
@@ -1119,6 +1141,11 @@
       let mapRoomsLayerGroup = null;
       let mapZonesLayerGroup = null;
       let mapZoneMode = 'both';
+      let selectedMapAreaKey = null;
+      let areaMenuFilter = 'all';
+      let areaMenuSort = 'rent';
+      let lastZoneClickTs = 0;
+      let zoneMarkersByArea = {};
       let houseMarkersById = {};
       let activeRoomPinItems = [];
       let mapHoverHideTimer = null;
@@ -1385,6 +1412,613 @@
           overallAvgRent: 2439, roomRange: '€840 – €960',
           subletNote: 'Boa relação custo-retorno perto do aeroporto; checar transporte.'
         }
+      };
+
+      const DUBLIN_AREA_DAFT_SEARCH = {
+        'd22-clondalkin': 'https://www.daft.ie/property-for-rent/clondalkin-dublin/houses',
+        'd22-lucan': 'https://www.daft.ie/property-for-rent/lucan-dublin/houses',
+        'd24-tallaght': 'https://www.daft.ie/property-for-rent/tallaght-dublin/houses',
+        'd15-blanchardstown': 'https://www.daft.ie/property-for-rent/blanchardstown-dublin/houses',
+        'd12-crumlin': 'https://www.daft.ie/property-for-rent/dublin-12-dublin/houses',
+        'd11-glasnevin': 'https://www.daft.ie/property-for-rent/dublin-11-dublin/houses',
+        'd7-smithfield': 'https://www.daft.ie/property-for-rent/dublin-7-dublin/houses',
+        'd9-drumcondra': 'https://www.daft.ie/property-for-rent/dublin-9-dublin/houses',
+        'd2-city-south': 'https://www.daft.ie/property-for-rent/dublin-city-centre-dublin',
+        'd4-d6-south': 'https://www.daft.ie/property-for-rent/dublin-4-dublin/houses',
+        'd18-sandyford': 'https://www.daft.ie/property-for-rent/dublin-18-dublin/houses',
+        'swords': 'https://www.daft.ie/property-for-rent/swords-dublin/houses'
+      };
+
+      const DUBLIN_AREA_LISTINGS = {
+        'd22-clondalkin': [
+          {
+            id: 'clon-1',
+            title: 'Nangor Road, Clondalkin',
+            address: 'Nangor Road, Clondalkin, Dublin 22',
+            rent: 3000, rooms: 4, baths: 2, propertyType: 'Casa', ber: 'C2',
+            furnished: 'Mobiliado', listedDate: '10/12/2026',
+            highlight: 'Bungalow amplo perto do The Mill SC e N7/M50',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 850,
+            contact: {
+              agency: 'Ray Cooke Lettings', agent: 'Lettings Team 6', psr: '002307',
+              phone: '+353 1 403 0720', mobile: '+353 86 033 0572', email: 'terenure@raycooke.ie',
+              office: '98 Terenure Rd N, D6W / Clondalkin', note: 'Preferência: e-mail / formulário Daft'
+            },
+            url: 'https://www.daft.ie/for-rent/nangor-road-clondalkin-dublin-22/6741402'
+          },
+          {
+            id: 'clon-2',
+            title: "Saint John's Drive, Clondalkin",
+            address: "Saint John's Drive, Clondalkin, Dublin 22",
+            rent: 2600, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'C2',
+            furnished: 'Mobiliado · Disp. 11/01/2027', listedDate: '15/12/2026',
+            highlight: 'Perto da Red Cow Luas, ônibus 69 e estacionamento',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 850,
+            contact: {
+              agency: "Property Partners O'Brien Swaine", agent: 'Lettings Office', psr: '004224',
+              phone: '+353 1 457 8909', email: 'hq@propertypartners.ie',
+              office: 'Omac Business Centre / 16 Tower Rd, Clondalkin, D22', note: 'Preferência: e-mail via anúncio Daft'
+            },
+            url: 'https://www.daft.ie/for-rent/-saint-johns-drive-dublin-22-clondalkin-dublin-22/6743919'
+          },
+          {
+            id: 'clon-3',
+            title: 'Old Tower, Clondalkin',
+            address: 'Old Tower, Clondalkin, Dublin 22',
+            rent: 2800, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'C1',
+            furnished: 'Mobiliado · Disp. 01/01/2027', listedDate: '04/12/2026',
+            highlight: '5 min a pé do Liffey Valley SC, garagem e jardim',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 850,
+            contact: {
+              agency: 'DRT Estates', agent: 'Daniel / Lettings', psr: '004610',
+              phone: '+353 85 115 0719', website: 'https://www.drtestates.ie/contact',
+              office: 'Lucan / West Dublin'
+            },
+            url: 'https://www.daft.ie/for-rent/old-tower-clondalkin-dublin-22/6737270'
+          }
+        ],
+        'd22-lucan': [
+          {
+            id: 'lucan-1',
+            title: 'Rosse Court Terrace, Lucan',
+            address: 'Rosse Court Terrace, Lucan, Co. Dublin',
+            rent: 3300, rooms: 4, baths: 3, propertyType: 'Casa', ber: 'C1',
+            furnished: 'Mobiliado', listedDate: '10/12/2026',
+            highlight: 'Duplex 4q duplos, 3 varandas, ônibus C1/C2/L54',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 875,
+            contact: {
+              agency: 'Colman Grimes Estate Agents', agent: 'Lettings Inquiry', psr: '003595',
+              phone: '+353 1 467 0838', email: 'sales@colmangrimes.ie',
+              office: '291 Templeogue Road, Dublin 6W', note: 'Preferência: e-mail / formulário Daft'
+            },
+            url: 'https://www.daft.ie/for-rent/rosse-court-terrace-lucan-lucan-co-dublin/6741329'
+          },
+          {
+            id: 'lucan-2',
+            title: '6 The Avenue, Grange Manor',
+            address: '6 The Avenue, Grange Manor, Lucan, Co. Dublin',
+            rent: 3950, rooms: 4, baths: 3, propertyType: 'Casa', ber: 'A3',
+            furnished: 'Mobiliado', listedDate: '08/12/2026',
+            highlight: 'Recém-renovada BER A3, 3 duplos + 1 single, sala + jantar',
+            canConvertRoom: true, isDirectLandlord: false, suggestedRoomRent: 900,
+            contact: {
+              agency: 'Henry Wiltshire Estate Agents', agent: 'Lettings Team',
+              phone: '+353 45 436 025', mobile: '+353 1 458 8820', email: 'enquiries@henrywiltshire.ie',
+              office: 'Saggart (Dublin) & Naas'
+            },
+            url: 'https://www.daft.ie/for-rent/6-the-avenue-grange-manor-lucan-co-dublin/6739385'
+          },
+          {
+            id: 'lucan-3',
+            title: 'Liffey Avenue, Liffey Valley Park',
+            address: 'Liffey Avenue, Liffey Valley Park, Lucan, Co. Dublin',
+            rent: 3999, rooms: 5, baths: 3, propertyType: 'Casa', ber: 'C1',
+            furnished: 'Mobiliado', listedDate: '07/12/2026',
+            highlight: '5 quartos duplos, 2 vagas, acesso N4/M50 e Liffey Valley',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 875,
+            contact: {
+              agency: "Property Partners O'Brien Swaine", agent: 'Lettings Office', psr: '004224',
+              phone: '+353 1 457 8909', email: 'hq@propertypartners.ie',
+              office: 'Omac Business Centre, Clondalkin, D22', note: 'Preferência: e-mail via anúncio Daft'
+            },
+            url: 'https://www.daft.ie/for-rent/liffey-avenue-liffey-valley-park-lucan-co-dublin/6738778'
+          }
+        ],
+        'd24-tallaght': [
+          {
+            id: 'tal-1',
+            title: '14 Alderwood Drive, Springfield',
+            address: '14 Alderwood Drive, Tallaght, Dublin 24',
+            rent: 2500, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'D2',
+            furnished: 'Mobiliado', listedDate: '17/11/2026',
+            highlight: 'Ao lado da Red Luas, The Square SC e Tallaght Hospital',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 875,
+            contact: {
+              agency: 'Doran Estates', agent: 'Andreas Neamti (Lettings)', psr: '001461',
+              phone: '+353 1 465 9777', email: 'info@doranestates.ie',
+              office: '308 Kimmage Road Lower, Dublin 6W', note: 'Preferência: e-mail'
+            },
+            url: 'https://www.daft.ie/for-rent/14-alderwood-drive-tallaght-dublin-24/6724249'
+          },
+          {
+            id: 'tal-2',
+            title: 'Ellensborough Grove, Tallaght',
+            address: 'Ellensborough Grove, Tallaght, Dublin 24',
+            rent: 3250, rooms: 3, baths: 3, propertyType: 'Casa', ber: 'C1',
+            furnished: 'Sem mobília', listedDate: '08/12/2026',
+            highlight: '3q (1 suíte) + sótão convertido extra, cozinha ampliada',
+            canConvertRoom: true, isDirectLandlord: false, suggestedRoomRent: 900,
+            contact: {
+              agency: 'OMD Estate Agents', agent: "Brian O'Connor", psr: '001580',
+              phone: '+353 1 497 1004',
+              office: '6 Olivemount Terrace, Windy Arbour, D14'
+            },
+            url: 'https://www.daft.ie/for-rent/ellensborough-grove-dublin-24-tallaght-dublin-24/6739484'
+          },
+          {
+            id: 'tal-3',
+            title: '100 The Dale, Belgard Heights',
+            address: '100 The Dale, Belgard Heights, Tallaght, Dublin 24',
+            rent: 3645, rooms: 4, baths: 3, propertyType: 'Casa', ber: 'G',
+            furnished: 'Mobiliado', listedDate: '03/12/2026',
+            highlight: 'Red Luas a 2 min (150m), sala extra térrea reversível p/ 5º quarto',
+            canConvertRoom: true, isDirectLandlord: false, suggestedRoomRent: 875,
+            contact: {
+              agency: 'Doran Estates', agent: 'Bridget-Anne Doran (Lettings)', psr: '001461',
+              phone: '+353 1 465 9777', email: 'info@doranestates.ie',
+              office: '308 Kimmage Road Lower, Dublin 6W'
+            },
+            url: 'https://www.daft.ie/for-rent/100-the-dale-belgard-heights-tallaght-dublin-24/6736727'
+          }
+        ],
+        'd15-blanchardstown': [
+          {
+            id: 'd15-1',
+            title: '135 Park Drive Ave, Castleknock',
+            address: '135 Park Drive Avenue, Castleknock, Dublin 15',
+            rent: 2800, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'D1',
+            furnished: 'Mobiliado · Disp. 19/12/2026', listedDate: '15/12/2026',
+            highlight: '1ª locação, perto da estação de trem, Phoenix Park e ônibus 37/38',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 925,
+            contact: {
+              agency: 'DNG Lettings', agent: 'Lettings Department', psr: '002232',
+              phone: '+353 1 491 1223', mobile: '+353 1 406 0000', email: 'info@dnglettings.ie',
+              office: '1–9 Upper Rathmines Road, Dublin 6'
+            },
+            url: 'https://www.daft.ie/for-rent/135-park-drive-avenue-castleknock-dublin-15/6743929'
+          },
+          {
+            id: 'd15-2',
+            title: 'Luttrellstown Court, Carpenterstown',
+            address: 'Luttrellstown Court, Carpenterstown, Dublin 15',
+            rent: 3300, rooms: 4, baths: 3, propertyType: 'Casa', ber: 'B2',
+            furnished: 'Sem mobília', listedDate: '09/12/2026',
+            highlight: 'Recém-reformada (BER B2), 3q em cima + opção 4º quarto térreo',
+            canConvertRoom: false, isDirectLandlord: true, suggestedRoomRent: 900,
+            contact: {
+              agency: 'Proprietário Direto (Daft.ie)', agent: 'Brian Roberts',
+              directChannel: 'Mensagem direta no anúncio Daft.ie'
+            },
+            url: 'https://www.daft.ie/for-rent/luttrellstown-court-dublin-15-carpenterstown-dublin-15/6740697'
+          },
+          {
+            id: 'd15-3',
+            title: 'Charnwood, Clonsilla',
+            address: 'Charnwood, Clonsilla, Dublin 15',
+            rent: 3750, rooms: 4, baths: 3, propertyType: 'Casa', ber: 'D1',
+            furnished: 'Mobília opcional', listedDate: '10/12/2026',
+            highlight: 'Casa detached 4q, salas de estar e jantar separadas, perto N3/M50',
+            canConvertRoom: true, isDirectLandlord: true, suggestedRoomRent: 900,
+            contact: {
+              agency: 'Proprietário Direto (Daft.ie)', agent: 'Rachel Andrade',
+              directChannel: 'Mensagem direta no anúncio Daft.ie'
+            },
+            url: 'https://www.daft.ie/for-rent/charnwood-clonsilla-dublin-15-clonsilla-dublin-15/6731981'
+          },
+          {
+            id: 'd15-4',
+            title: 'Warrenstown Walk, Mulhuddart',
+            address: 'Warrenstown Walk, Mulhuddart, Dublin 15',
+            rent: 3750, rooms: 4, baths: 3, propertyType: 'Casa', ber: 'C3',
+            furnished: 'Mobiliado', listedDate: '03/12/2026',
+            highlight: 'A pé do Blanchardstown SC, Connolly Hospital e parques empresariais',
+            canConvertRoom: false, isDirectLandlord: true, suggestedRoomRent: 900,
+            contact: {
+              agency: 'Proprietário Direto (Daft.ie)', agent: 'James',
+              directChannel: 'Mensagem direta no anúncio Daft.ie'
+            },
+            url: 'https://www.daft.ie/for-rent/warrenstown-walk-mulhuddart-dublin-15-dublin-15/6736728'
+          }
+        ],
+        'd12-crumlin': [
+          {
+            id: 'd12-1',
+            title: '27 Walkinstown Parade, D12',
+            address: '27 Walkinstown Parade, Walkinstown, Dublin 12',
+            rent: 2665, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'E1',
+            furnished: 'Mobiliado', listedDate: '08/12/2026',
+            highlight: 'Perto da Luas e ônibus 151/S4/56a, jardim amplo',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 925,
+            contact: {
+              agency: 'Fumbally Property Services Ltd.', agent: 'Roisin Carter', psr: '004307',
+              phone: '+353 1 263 0083', email: 'info@fumballyproperty.ie',
+              office: 'Dunshaughlin / Dublin'
+            },
+            url: 'https://www.daft.ie/for-rent/27-walkinstown-parade-walkinstown-walkinstown-dublin-12/6739207'
+          },
+          {
+            id: 'd12-2',
+            title: "Rafter's Court, Drimnagh",
+            address: "Rafter's Court, Rafters Road, Drimnagh, Dublin 12",
+            rent: 3600, rooms: 4, baths: 2, propertyType: 'Casa', ber: 'C3',
+            furnished: 'Mobiliado', listedDate: '18/11/2026',
+            highlight: '4q duplos c/ escrivaninha, bins incluídos, Red Luas a 10 min',
+            canConvertRoom: false, isDirectLandlord: true, suggestedRoomRent: 950,
+            contact: {
+              agency: 'Rafters Stay Limited / Dublin Rentals', agent: 'Dublin Rentals',
+              directChannel: 'Mensagem via anúncio Daft.ie'
+            },
+            url: 'https://www.daft.ie/for-rent/rafters-court-rafters-road-drimnagh-dublin-12/6725724'
+          },
+          {
+            id: 'd12-3',
+            title: '110 Dolphin Road, Drimnagh',
+            address: '110 Dolphin Road, Drimnagh, Dublin 12',
+            rent: 3900, rooms: 3, baths: 2, propertyType: 'Casa', ber: 'C2',
+            furnished: 'Mobiliado · Curto prazo até 9m', listedDate: '23/11/2026',
+            highlight: 'Reformada + sótão convertido + garden room, perto Red Luas',
+            canConvertRoom: true, isDirectLandlord: false, suggestedRoomRent: 950,
+            contact: {
+              agency: 'Clare Connolly Estate Agent', agent: 'Clare Connolly', psr: '004238',
+              phone: '+353 1 216 4724', mobile: '+353 86 161 8471', email: 'info@clareconnolly.ie',
+              office: '6 Main Street, Dundrum, Dublin 14'
+            },
+            url: 'https://www.daft.ie/for-rent/110-dolphin-road-drimnagh-dublin-12/6729035'
+          }
+        ],
+        'd11-glasnevin': [
+          {
+            id: 'd11-1',
+            title: 'Cappagh Road, Finglas',
+            address: 'Cappagh Road, Finglas, Dublin 11',
+            rent: 2500, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'Exempt',
+            furnished: 'Mobiliado', listedDate: '10/12/2026',
+            highlight: 'Perto do Cappagh Hospital, ônibus 40d/220/N4 e M50',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 900,
+            contact: {
+              agency: 'GWD Estates', agent: 'GWD Lettings', psr: '001150',
+              phone: '+353 1 874 6046', email: 'office@gwd.ie',
+              office: '26/27 Lower Dorset St, D1 / Finglas D11', note: 'Preferência: e-mail'
+            },
+            url: 'https://www.daft.ie/for-rent/cappagh-road-dublin-11-finglas-dublin-11/6741323'
+          },
+          {
+            id: 'd11-2',
+            title: 'Dunsink Drive, Finglas',
+            address: 'Dunsink Drive, Finglas, Dublin 11',
+            rent: 2600, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'C',
+            furnished: 'Mobília opcional', listedDate: '11/12/2026',
+            highlight: 'End-of-terrace c/ sala + jantar separados, perto Charlestown SC',
+            canConvertRoom: true, isDirectLandlord: false, suggestedRoomRent: 900,
+            contact: {
+              agency: 'Ray Cooke Lettings', agent: 'Lettings Team 6', psr: '002307',
+              phone: '+353 1 541 1455', mobile: '+353 86 033 0572', email: 'finglas@raycooke.ie',
+              office: 'Finglas Village Centre, Dublin 11', note: 'Preferência: e-mail / formulário Daft'
+            },
+            url: 'https://www.daft.ie/for-rent/dunsink-drive-finglas-dublin-11/6742131'
+          },
+          {
+            id: 'd11-3',
+            title: 'Kippure Park, Finglas',
+            address: 'Kippure Park, Finglas, Dublin 11',
+            rent: 2600, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'B2',
+            furnished: 'Mobília opcional', listedDate: '09/12/2026',
+            highlight: 'BER B2, ônibus 220/F3/40e na porta (acesso Broombridge Luas)',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 900,
+            contact: {
+              agency: 'Ray Cooke Lettings', agent: 'Lettings Team 6', psr: '002307',
+              phone: '+353 1 541 1455', mobile: '+353 86 033 0572', email: 'finglas@raycooke.ie',
+              office: 'Finglas Village Centre, Dublin 11', note: 'Preferência: e-mail / formulário Daft'
+            },
+            url: 'https://www.daft.ie/for-rent/kippure-park-finglas-dublin-11/6740261'
+          }
+        ],
+        'd7-smithfield': [
+          {
+            id: 'd78-1',
+            title: 'Broadstone Avenue, NCR (D7)',
+            address: 'Broadstone Avenue, North Circular Road, Dublin 7',
+            rent: 2800, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'Exempt',
+            furnished: 'Mobiliado', listedDate: '15/12/2026',
+            highlight: 'Recém-reformada, perto TU Dublin Grangegorman e Broadstone Luas',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1050,
+            contact: {
+              agency: 'Arkcon Property Services', agent: 'Arkcon Lettings',
+              phone: '+353 1 830 9088', website: 'https://www.arkconproperty.ie/contact/',
+              office: '8 Botanic Road, Glasnevin, D9', note: 'Preferência: e-mail / formulário Daft'
+            },
+            url: 'https://www.daft.ie/for-rent/broadstone-avenue-dublin-7-north-circular-road-dublin-7/6744010'
+          },
+          {
+            id: 'd78-2',
+            title: 'Church Avenue South, Rialto (D8)',
+            address: 'Church Avenue South, Rialto, Dublin 8',
+            rent: 2995, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'D1',
+            furnished: 'Mobiliado · Disp. 01/01/2027', listedDate: '15/12/2026',
+            highlight: '3 quartos duplos, Red Luas (Fatima/Rialto) a 260m',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1050,
+            contact: {
+              agency: "O'Connor Shannon", agent: 'Jason', psr: '003320',
+              phone: '+353 1 496 8111', email: 'info@oconnorshannon.ie',
+              office: '176 Lower Rathmines Road, Dublin 6'
+            },
+            url: 'https://www.daft.ie/for-rent/-church-avenue-south-dublin-8-rialto-dublin-8/6743999'
+          },
+          {
+            id: 'd78-3',
+            title: '4 Hanover Square, Christchurch (D8)',
+            address: '4 Hanover Square, Christchurch, Dublin 8',
+            rent: 3000, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'C1',
+            furnished: 'Mobiliado', listedDate: '15/12/2026',
+            highlight: 'Coração de D8 (Liberties), recém-reformada, a pé do centro',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1075,
+            contact: {
+              agency: 'Brock DeLappe', agent: 'Lettings Team', psr: '002179',
+              phone: '+353 1 633 4446', email: 'info@brockdelappe.ie',
+              office: '21 Tyrconnell Rd, Inchicore, D8'
+            },
+            url: 'https://www.daft.ie/for-rent/4-hanover-square-dublin-8-christchurch-dublin-8/6744001'
+          },
+          {
+            id: 'd78-4',
+            title: 'Ceannt Fort, Kilmainham (D8)',
+            address: 'Ceannt Fort, Kilmainham, Dublin 8',
+            rent: 3000, rooms: 3, baths: 2, propertyType: 'Casa', ber: 'E1',
+            furnished: 'Mobiliado', listedDate: '10/12/2026',
+            highlight: 'Ao lado do St. James Hospital, Heuston Station e Red Luas',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1050,
+            contact: {
+              agency: 'Dublin Lettings', agent: 'Office', psr: '001131',
+              phone: '+353 1 402 0066', email: 'info@dublinlettings.com',
+              office: '14 Ranelagh, Dublin 6'
+            },
+            url: 'https://www.daft.ie/for-rent/ceannt-fort-dublin-8-kilmainham-dublin-8/6741389'
+          }
+        ],
+        'd9-drumcondra': [
+          {
+            id: 'd9-1',
+            title: '38 Glentow Road, Whitehall',
+            address: '38 Glentow Road, Whitehall, Dublin 9',
+            rent: 2700, rooms: 3, baths: 1, propertyType: 'Casa', ber: 'D1',
+            furnished: 'Mobiliado', listedDate: '30/11/2026',
+            highlight: '3 quartos duplos, ao lado da DCU, ônibus 44 a 50m',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 975,
+            contact: {
+              agency: 'DNG Lettings', agent: 'Lettings Department', psr: '002232',
+              phone: '+353 1 491 1223', email: 'info@dnglettings.ie',
+              office: '1–9 Upper Rathmines Road, Dublin 6'
+            },
+            url: 'https://www.daft.ie/for-rent/38-glentow-road-dublin-9-whitehall-dublin-9/6734029'
+          },
+          {
+            id: 'd9-2',
+            title: '17 Cedarview, Northwood (Santry)',
+            address: '17 Cedarview, Northwood Avenue, Santry, Dublin 9',
+            rent: 3500, rooms: 4, baths: 3, propertyType: 'Casa', ber: 'A1',
+            furnished: 'Mobiliado', listedDate: '24/11/2026',
+            highlight: 'Construção nova BER A1, 3 duplos (1 suíte) + 1 single, perto aeroporto',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 950,
+            contact: {
+              agency: 'Smith & Butler Estates', agent: 'Lesley Meehan Lettings', psr: '004200',
+              phone: '+353 1 866 5600', email: 'info@smithbutlerestates.com',
+              office: '238 Swords Road, Santry, D9', note: 'Preferência: e-mail / formulário Daft'
+            },
+            url: 'https://www.daft.ie/for-rent/17-cedarview-northwood-avenue-northwood-dublin-9-d09-nxr3-santry-co-dublin/6729887'
+          },
+          {
+            id: 'd9-3',
+            title: 'Griffith Avenue, Drumcondra',
+            address: 'Griffith Avenue, Drumcondra, Dublin 9',
+            rent: 4950, rooms: 5, baths: 2, propertyType: 'Casa', ber: 'B2',
+            furnished: 'Sem mobília · Disp. 14/01/2027', listedDate: '10/12/2026',
+            highlight: '168m², 5 quartos duplos, recém-renovada na Griffith Ave',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1025,
+            contact: {
+              agency: 'Sherry FitzGerald Lettings', agent: 'Harry Coghlan IFSC', psr: '002016',
+              phone: '+353 1 246 1177', email: 'esheehy@sflettings.ie',
+              office: 'IFSC / 176 Pembroke Rd, Ballsbridge'
+            },
+            url: 'https://www.daft.ie/for-rent/griffith-avenue-dublin-9-drumcondra-dublin-9/6741431'
+          }
+        ],
+        'd2-city-south': [
+          {
+            id: 'd12c-1',
+            title: "Apt 73, 16 King's Inns St (D1)",
+            address: "Apartment 73, 16 King's Inns Street, Dublin 1",
+            rent: 3016, rooms: 3, baths: 2, propertyType: 'Apto', ber: 'C2',
+            furnished: 'Mobiliado', listedDate: '14/12/2026',
+            highlight: 'Cobertura 3q duplos, Luas Green Line a 80m, perto TU Dublin',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1125,
+            contact: {
+              agency: 'CKP (Casey Kennedy Estate Agents)', agent: 'Daniel Maher', psr: '003493',
+              phone: '+353 1 288 3688', email: 'enquiries@ckp.ie',
+              office: '149 Upper Leeson St, D4 / Stillorgan'
+            },
+            url: 'https://www.daft.ie/for-rent/apartment-73-16-king-s-inns-street-dublin-1-co-dublin/6743337'
+          },
+          {
+            id: 'd12c-2',
+            title: '173/174 North Strand Rd (D1)',
+            address: '173/174 North Strand Road, Five Lamps, Dublin 1',
+            rent: 3500, rooms: 3, baths: 2, propertyType: 'Apto', ber: 'A1',
+            furnished: 'Mobiliado', listedDate: '24/11/2026',
+            highlight: 'Empreendimento novo BER A1, perto Connolly DART e Red Luas',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1150,
+            contact: {
+              agency: 'Fisher Property Management', agent: 'Lettings Info', psr: '002739',
+              phone: '+353 1 640 2748', email: 'info@fisherproperty.ie',
+              office: '13B Main Street, Ongar, D15'
+            },
+            url: 'https://www.daft.ie/for-rent/173-174-north-strand-road-dublin-1-dublin-1/6729444'
+          },
+          {
+            id: 'd12c-3',
+            title: 'Killashee House, IFSC (D1)',
+            address: 'Killashee House, IFSC, Dublin 1',
+            rent: 3700, rooms: 3, baths: 2, propertyType: 'Apto', ber: 'B3',
+            furnished: 'Mobiliado · Disp. 18/01/2027', listedDate: '15/12/2026',
+            highlight: '3q duplos (93m²), concierge, Spencer Dock Luas a 110m',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1200,
+            contact: {
+              agency: 'Sherry FitzGerald Lettings', agent: 'Harry Coghlan IFSC', psr: '002016',
+              phone: '+353 1 246 1177', email: 'esheehy@sflettings.ie',
+              office: 'IFSC / 176 Pembroke Rd, D4'
+            },
+            url: 'https://www.daft.ie/for-rent/killashee-house-ifsc-dublin-1/6744013'
+          }
+        ],
+        'd4-d6-south': [
+          {
+            id: 'd46-1',
+            title: '31 Grosvenor Park, Rathmines (D6)',
+            address: "31 Grosvenor Park, Harold's Cross, Dublin 6",
+            rent: 3700, rooms: 4, baths: 2, propertyType: 'Casa', ber: 'C2',
+            furnished: 'Mobiliado', listedDate: '15/12/2026',
+            highlight: '4q duplos em 3 andares + espaço office, 2 min de Rathmines Village',
+            canConvertRoom: true, isDirectLandlord: false, suggestedRoomRent: 1100,
+            contact: {
+              agency: 'Ryan Estate Agents', agent: 'Office', psr: '003234',
+              phone: '+353 1 491 3313', email: 'office@ryanestateagents.ie',
+              office: '170 Lower Rathmines Rd, D6', note: 'Preferência: e-mail'
+            },
+            url: 'https://www.daft.ie/for-rent/31-grosvenor-park-dublin-6-harolds-cross-dublin-6/6744243'
+          },
+          {
+            id: 'd46-2',
+            title: 'Percy Lane, Ballsbridge (D4)',
+            address: 'Percy Lane, Ballsbridge, Dublin 4',
+            rent: 5250, rooms: 3, baths: 2, propertyType: 'Casa', ber: 'D',
+            furnished: 'Mobiliado', listedDate: '10/12/2026',
+            highlight: '1ª locação (100m²), terraço privativo, perto Grand Canal Dock',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1250,
+            contact: {
+              agency: 'Sherry FitzGerald Lettings', agent: 'John S Burke', psr: '002016',
+              phone: '+353 1 246 1155', mobile: '+353 87 060 9049', email: 'esheehy@sflettings.ie',
+              office: '176 Pembroke Road, Ballsbridge, D4'
+            },
+            url: 'https://www.daft.ie/for-rent/percy-lane-ballsbridge-dublin-4/6741562'
+          },
+          {
+            id: 'd46-3',
+            title: 'Havelock Square, Sandymount (D4)',
+            address: 'Havelock Square, Sandymount, Dublin 4',
+            rent: 5950, rooms: 3, baths: 2, propertyType: 'Casa', ber: 'A',
+            furnished: 'Mobília opcional', listedDate: '01/12/2026',
+            highlight: '125m² BER A, 3 duplos, Lansdowne Road DART a 220m',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1250,
+            contact: {
+              agency: 'Sherry FitzGerald Lettings', agent: 'John S Burke', psr: '002016',
+              phone: '+353 1 246 1155', mobile: '+353 87 060 9049', email: 'esheehy@sflettings.ie',
+              office: '176 Pembroke Road, Ballsbridge, D4'
+            },
+            url: 'https://www.daft.ie/for-rent/havelock-square-dublin-4-sandymount-dublin-4/6734818'
+          }
+        ],
+        'd18-sandyford': [
+          {
+            id: 'd18-1',
+            title: 'Orby View, The Gallops (D18)',
+            address: 'Orby View, The Gallops, Leopardstown, Dublin 18',
+            rent: 3500, rooms: 4, baths: 3, propertyType: 'Casa', ber: 'Exempt',
+            furnished: 'Sem mobília', listedDate: '08/10/2026',
+            highlight: '4q (1 suíte), Green Luas The Gallops a 440m, perto Sandyford BD',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1000,
+            contact: {
+              agency: 'Howley Souhan Estate Agents', agent: 'Rental Office', psr: '003057',
+              phone: '+353 1 456 4560', email: 'lettings@howleysouhan.ie',
+              office: '178A Whitehall Rd West, D12'
+            },
+            url: 'https://www.daft.ie/for-rent/orby-view-the-gallops-leopardstown-dublin-18/6692433'
+          },
+          {
+            id: 'd18-2',
+            title: '140 Holywell, Kilmacud (D14)',
+            address: '140 Holywell, Kilmacud Road Upper, Dublin 14',
+            rent: 4000, rooms: 4, baths: 2, propertyType: 'Casa', ber: 'C1',
+            furnished: 'Mobiliado · Disp. 01/01/2027', listedDate: '16/11/2026',
+            highlight: '4q duplos, Kilmacud Luas a 310m, 5 min de Dundrum TC',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 1025,
+            contact: {
+              agency: 'DNG Lettings', agent: 'Lettings Department', psr: '002232',
+              phone: '+353 1 491 1223', email: 'info@dnglettings.ie',
+              office: '3–9 Upper Rathmines Road, D6'
+            },
+            url: 'https://www.daft.ie/for-rent/140-holywell-kilmacud-road-upper-kilmacud-dublin-14/6722565'
+          },
+          {
+            id: 'd18-3',
+            title: '108 Stillorgan Wood, Kilmacud',
+            address: '108 Stillorgan Wood, Stillorgan, Kilmacud, Co. Dublin',
+            rent: 4500, rooms: 4, baths: 2, propertyType: 'Casa', ber: 'F',
+            furnished: 'Mobiliado · Disp. 17/12/2026', listedDate: '11/12/2026',
+            highlight: 'Detached 4q + 2 salas de recepção, ao lado da Stillorgan Luas',
+            canConvertRoom: true, isDirectLandlord: false, suggestedRoomRent: 1050,
+            contact: {
+              agency: 'Bespoke Estate Agents', agent: 'Susie Davies',
+              phone: '+353 1 661 9670', email: 'info@bespoke.ie',
+              office: '60 Merrion Square South, Dublin 2'
+            },
+            url: 'https://www.daft.ie/for-rent/108-stillorgan-wood-stillorgan-kilmacud-co-dublin/6741212'
+          }
+        ],
+        'swords': [
+          {
+            id: 'sw-1',
+            title: '3 The Drive, Seatown Park',
+            address: '3 The Drive, Seatown Park, Swords, Co. Dublin',
+            rent: 2300, rooms: 3, baths: 2, propertyType: 'Casa', ber: 'C1',
+            furnished: 'Sem mobília', listedDate: '16/11/2026',
+            highlight: 'Semi-detached + anexo externo c/ cozinha/banho, Swords Express a 260m',
+            canConvertRoom: true, isDirectLandlord: true, suggestedRoomRent: 850,
+            contact: {
+              agency: 'Proprietário Direto (Daft.ie)', agent: 'Private User',
+              directChannel: 'Mensagem direta no anúncio Daft.ie'
+            },
+            url: 'https://www.daft.ie/for-rent/3-the-drive-seatown-park-swords-co-dublin/6722935'
+          },
+          {
+            id: 'sw-2',
+            title: "Park Avenue, Miller's Glen",
+            address: "Park Avenue, Miller's Glen, Swords, Co. Dublin",
+            rent: 3000, rooms: 3, baths: 2, propertyType: 'Casa', ber: 'A3',
+            furnished: 'Mobiliado', listedDate: '27/11/2026',
+            highlight: 'Casa nova BER A3 c/ painéis solares, 2 vagas, perto aeroporto',
+            canConvertRoom: false, isDirectLandlord: false, suggestedRoomRent: 875,
+            contact: {
+              agency: 'Sherry FitzGerald Lettings', agent: 'Rathfarnham Lettings', psr: '001899',
+              phone: '+353 1 495 3001', email: 'Infoswd@sherryfitzlettings.ie',
+              office: 'Suite 8, Grange Rd Office Park, D14'
+            },
+            url: 'https://www.daft.ie/for-rent/park-avenue-millers-glen-swords-co-dublin/6732605'
+          },
+          {
+            id: 'sw-3',
+            title: 'Ardcian Park, Swords',
+            address: 'Ardcian Park, Swords, Co. Dublin',
+            rent: 3700, rooms: 4, baths: 3, propertyType: 'Casa', ber: 'Exempt',
+            furnished: 'Mobiliado · Disp. 16/12/2026', listedDate: '10/12/2026',
+            highlight: '4q + garden room independente nos fundos, Swords Express a 30m',
+            canConvertRoom: true, isDirectLandlord: false, suggestedRoomRent: 875,
+            contact: {
+              agency: 'D.P.M Estates', agent: 'D.P.M Estates', psr: '002357',
+              phone: '+353 1 836 2954', email: 'info@dpmestates.ie',
+              office: '64 Glasnevin Hill, Dublin 9', note: 'Preferência: e-mail'
+            },
+            url: 'https://www.daft.ie/for-rent/-ardcian-park-swords-swords-co-dublin/6741151'
+          }
+        ]
       };
 
       function inferDublinAreaKey(name) {
@@ -2163,6 +2797,9 @@
             if (expandedMapHouseId) {
               window.collapseMapRooms();
             }
+            if (selectedMapAreaKey && (Date.now() - lastZoneClickTs > 150)) {
+              window.closeAreaRentalsMenu();
+            }
           });
         }
         return dublinMap;
@@ -2275,12 +2912,332 @@
         '</div>';
       }
 
+      function estimateListingSubletPreview(listing, zone) {
+        const rooms = Math.max(1, Number(listing && listing.rooms) || 3);
+        const rent = Math.max(0, Number(listing && listing.rent) || 0);
+        const suggestedRoom = Number(listing && listing.suggestedRoomRent) > 0
+          ? Number(listing.suggestedRoomRent)
+          : (zone && Number(zone.avgHouseRent) > 0 ? Math.round((zone.avgHouseRent / rooms) / 25) * 25 : 900);
+        const baseRevenue = rooms * suggestedRoom;
+        const baseProfit = baseRevenue - rent;
+        const extraRooms = listing && listing.canConvertRoom ? (rooms + 1) : null;
+        const extraRevenue = extraRooms !== null ? (extraRooms * suggestedRoom) : null;
+        const extraProfit = extraRevenue !== null ? (extraRevenue - rent) : null;
+        const maxProfit = extraProfit !== null ? Math.max(baseProfit, extraProfit) : baseProfit;
+        return {
+          rooms: rooms,
+          rent: rent,
+          suggestedRoom: suggestedRoom,
+          baseRevenue: baseRevenue,
+          baseProfit: baseProfit,
+          extraRooms: extraRooms,
+          extraRevenue: extraRevenue,
+          extraProfit: extraProfit,
+          maxProfit: maxProfit,
+          viable: maxProfit > 0
+        };
+      }
+
+      function syncZonePinActiveStyles() {
+        Object.keys(zoneMarkersByArea).forEach(function (key) {
+          const item = zoneMarkersByArea[key];
+          if (!item) return;
+          const isActive = selectedMapAreaKey === key;
+          item.active = isActive;
+          if (item.marker) {
+            if (typeof item.marker.getElement === 'function') {
+              const el = item.marker.getElement();
+              if (el && typeof el.querySelector === 'function') {
+                const pin = el.querySelector('.pin-zone');
+                if (pin && pin.classList) {
+                  pin.classList.toggle('pin-zone-active', isActive);
+                }
+              }
+            }
+            if (item.marker.options && item.marker.options.icon && item.marker.options.icon.options && typeof item.marker.options.icon.options.html === 'string') {
+              const rawHtml = item.marker.options.icon.options.html;
+              item.marker.options.icon.options.html = isActive
+                ? rawHtml.replace('class="pin-zone"', 'class="pin-zone pin-zone-active"')
+                : rawHtml.replace('class="pin-zone pin-zone-active"', 'class="pin-zone"');
+            }
+            if (typeof item.marker.setZIndexOffset === 'function') {
+              item.marker.setZIndexOffset(isActive ? 450 : 150);
+            }
+          }
+          if (item.circle && typeof item.circle.setStyle === 'function') {
+            item.circle.setStyle({
+              weight: isActive ? 2.5 : 1.5,
+              opacity: isActive ? 0.9 : 0.55,
+              fillOpacity: isActive ? 0.16 : 0.08
+            });
+          }
+        });
+      }
+
+      function getFilteredAreaListings(areaKey, zone) {
+        const raw = (typeof DUBLIN_AREA_LISTINGS === 'object' && DUBLIN_AREA_LISTINGS && Array.isArray(DUBLIN_AREA_LISTINGS[areaKey]))
+          ? DUBLIN_AREA_LISTINGS[areaKey]
+          : [];
+        const filtered = raw.filter(function (item) {
+          if (areaMenuFilter === '3') return Number(item.rooms) === 3;
+          if (areaMenuFilter === '4plus') return Number(item.rooms) >= 4;
+          if (areaMenuFilter === 'direct') return Boolean(item.isDirectLandlord);
+          return true;
+        });
+        const sorted = filtered.slice().sort(function (a, b) {
+          if (areaMenuSort === 'profit') {
+            const pa = estimateListingSubletPreview(a, zone).maxProfit;
+            const pb = estimateListingSubletPreview(b, zone).maxProfit;
+            if (pb !== pa) return pb - pa;
+            return Number(a.rent) - Number(b.rent);
+          }
+          if (areaMenuSort === 'rooms') {
+            if (Number(b.rooms) !== Number(a.rooms)) return Number(b.rooms) - Number(a.rooms);
+            return Number(a.rent) - Number(b.rent);
+          }
+          return Number(a.rent) - Number(b.rent);
+        });
+        return { raw: raw, items: sorted };
+      }
+
+      function renderAreaRentalsMenu() {
+        const aside = document.getElementById('map-area-menu');
+        const headerEl = document.getElementById('map-area-menu-header');
+        const bodyEl = document.getElementById('map-area-menu-body');
+        const footerEl = document.getElementById('map-area-menu-footer');
+        if (!aside || !headerEl || !bodyEl || !footerEl) return;
+
+        if (!selectedMapAreaKey || !DUBLIN_AREAS[selectedMapAreaKey]) {
+          aside.classList.add('hidden');
+          return;
+        }
+
+        const areaKey = selectedMapAreaKey;
+        const z = DUBLIN_AREAS[areaKey];
+        const tierStyle = getZoneTierStyle(z.tier);
+        const daftSearchUrl = safeExternalUrl((typeof DUBLIN_AREA_DAFT_SEARCH === 'object' && DUBLIN_AREA_DAFT_SEARCH[areaKey]) || 'https://www.daft.ie/property-for-rent/dublin');
+        const portfolioCount = (state.houses || []).filter(function (h) { return h && h.area === areaKey; }).length;
+        const dataset = getFilteredAreaListings(areaKey, z);
+        const raw = dataset.raw;
+        const items = dataset.items;
+
+        const counts = {
+          all: raw.length,
+          r3: raw.filter(function (x) { return Number(x.rooms) === 3; }).length,
+          r4p: raw.filter(function (x) { return Number(x.rooms) >= 4; }).length,
+          direct: raw.filter(function (x) { return Boolean(x.isDirectLandlord); }).length
+        };
+
+        const filterPill = function (key, label, count) {
+          const active = areaMenuFilter === key;
+          const cls = active
+            ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-white shadow-sm'
+            : 'px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)]';
+          return '<button type="button" data-filter="' + key + '" onclick="setAreaMenuFilter(this.getAttribute(\'data-filter\'))" class="' + cls + '">' + esc(label) + ' (' + count + ')</button>';
+        };
+
+        headerEl.innerHTML = '' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(' + tierStyle.colorVar + ');"></span>' +
+                '<h4 class="text-sm font-semibold text-[var(--foreground)] truncate">' + esc(z.label) + '</h4>' +
+              '</div>' +
+              '<div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)]">' +
+                '<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Casa méd. <strong class="text-[var(--foreground)]">' + esc(eur(z.avgHouseRent)) + '</strong></span>' +
+                '<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Apto méd. <strong class="text-[var(--foreground)]">' + esc(eur(z.avgAptRent)) + '</strong></span>' +
+                '<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Quarto ' + esc(z.roomRange || '€850+') + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" onclick="closeAreaRentalsMenu()" aria-label="Fechar menu da área" class="shrink-0 w-7 h-7 rounded-lg inline-flex items-center justify-center text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] border border-transparent hover:border-[var(--border)] transition">✕</button>' +
+          '</div>' +
+          '<div class="mt-2 flex flex-wrap items-center justify-between gap-1.5 text-xs">' +
+            '<div class="flex items-center gap-1.5">' +
+              '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold bg-[var(--content)] text-[var(--primary)] border border-[var(--border)]">' + counts.all + (counts.all === 1 ? ' imóvel no Daft.ie' : ' imóveis no Daft.ie') + '</span>' +
+              (portfolioCount > 0 ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]">' + portfolioCount + ' no portfólio</span>' : '') +
+            '</div>' +
+            '<select id="area-menu-sort" onchange="setAreaMenuSort(this.value)" class="pl-2.5 pr-7 py-1 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]">' +
+              '<option value="rent"' + (areaMenuSort === 'rent' ? ' selected' : '') + '>Menor aluguel</option>' +
+              '<option value="profit"' + (areaMenuSort === 'profit' ? ' selected' : '') + '>Maior lucro est.</option>' +
+              '<option value="rooms"' + (areaMenuSort === 'rooms' ? ' selected' : '') + '>Mais quartos</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="mt-2 flex flex-wrap items-center gap-1.5">' +
+            filterPill('all', 'Todos', counts.all) +
+            filterPill('3', '3q', counts.r3) +
+            filterPill('4plus', '4q+', counts.r4p) +
+            filterPill('direct', 'Direto', counts.direct) +
+          '</div>' +
+          (z.subletNote ? '<p class="mt-2 text-xs text-[var(--muted-foreground)] leading-snug">' + esc(z.subletNote) + '</p>' : '');
+
+        if (items.length === 0) {
+          bodyEl.innerHTML = '' +
+            '<div class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--content)] p-4 text-center space-y-2">' +
+              '<p class="text-xs text-[var(--muted-foreground)]">Nenhum anúncio encontrado para esse filtro nesta área.</p>' +
+              '<button type="button" onclick="setAreaMenuFilter(\'all\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-white hover:opacity-90">Mostrar todos (' + counts.all + ')</button>' +
+            '</div>';
+        } else {
+          bodyEl.innerHTML = items.map(function (item) {
+            const est = estimateListingSubletPreview(item, z);
+            const c = item.contact || {};
+            const profitSign = est.baseProfit >= 0 ? '+' : '-';
+            const profitColor = est.baseProfit >= 0 ? 'var(--success)' : 'var(--error)';
+            const safeListingUrl = safeExternalUrl(item.url);
+            const safeWebsiteUrl = c.website ? safeExternalUrl(c.website) : '';
+            const cleanPhoneHref = c.phone ? ('tel:' + esc(String(c.phone).replace(/[^+\d]/g, ''))) : '';
+            const cleanMobileHref = c.mobile ? ('tel:' + esc(String(c.mobile).replace(/[^+\d]/g, ''))) : '';
+            const mailHref = c.email ? ('mailto:' + esc(c.email)) : '';
+
+            let contactButtonsHtml = '';
+            if (c.phone) {
+              contactButtonsHtml += '' +
+                '<div class="flex items-center justify-between gap-2 text-xs">' +
+                  '<a href="' + cleanPhoneHref + '" class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)] hover:text-[var(--primary)] underline decoration-[var(--border)] underline-offset-2">Tel: ' + esc(c.phone) + '</a>' +
+                  '<button type="button" data-copy-value="' + esc(c.phone) + '" data-copy-label="Telefone" onclick="copyContactInfo(this.getAttribute(\'data-copy-value\'), this.getAttribute(\'data-copy-label\'))" class="shrink-0 px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copiar</button>' +
+                '</div>';
+            }
+            if (c.mobile && c.mobile !== c.phone) {
+              contactButtonsHtml += '' +
+                '<div class="flex items-center justify-between gap-2 text-xs">' +
+                  '<a href="' + cleanMobileHref + '" class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)] hover:text-[var(--primary)] underline decoration-[var(--border)] underline-offset-2">Cel: ' + esc(c.mobile) + '</a>' +
+                  '<button type="button" data-copy-value="' + esc(c.mobile) + '" data-copy-label="Celular" onclick="copyContactInfo(this.getAttribute(\'data-copy-value\'), this.getAttribute(\'data-copy-label\'))" class="shrink-0 px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copiar</button>' +
+                '</div>';
+            }
+            if (c.email) {
+              contactButtonsHtml += '' +
+                '<div class="flex items-center justify-between gap-2 text-xs">' +
+                  '<a href="' + mailHref + '" class="truncate font-medium text-[var(--foreground)] hover:text-[var(--primary)] underline decoration-[var(--border)] underline-offset-2">E-mail: ' + esc(c.email) + '</a>' +
+                  '<button type="button" data-copy-value="' + esc(c.email) + '" data-copy-label="E-mail" onclick="copyContactInfo(this.getAttribute(\'data-copy-value\'), this.getAttribute(\'data-copy-label\'))" class="shrink-0 px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copiar</button>' +
+                '</div>';
+            }
+            if (safeWebsiteUrl) {
+              contactButtonsHtml += '' +
+                '<div class="text-xs">' +
+                  '<a href="' + safeWebsiteUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-medium text-[var(--primary)] hover:underline">Formulário da agência ↗</a>' +
+                '</div>';
+            }
+            if (c.directChannel) {
+              contactButtonsHtml += '' +
+                '<div class="text-xs text-[var(--foreground)]">' +
+                  '<span class="font-medium">Canal:</span> ' + esc(c.directChannel) +
+                '</div>';
+            }
+
+            const extraRoomBadge = (est.extraRooms !== null && est.extraProfit !== null)
+              ? '<div class="mt-1 text-xs text-[var(--muted-foreground)]">Opção ' + est.extraRooms + 'º quarto: <strong style="color:' + (est.extraProfit >= 0 ? 'var(--success)' : 'var(--error)') + '">' + (est.extraProfit >= 0 ? '+' : '-') + esc(eur(Math.abs(est.extraProfit))) + '/mês</strong></div>'
+              : '';
+
+            return '' +
+              '<article class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 space-y-2.5 shadow-sm">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                  '<div class="min-w-0">' +
+                    '<div class="text-sm font-semibold text-[var(--foreground)] leading-snug">' + esc(item.title) + '</div>' +
+                    '<div class="text-xs text-[var(--muted-foreground)] truncate">' + esc(item.address) + '</div>' +
+                  '</div>' +
+                  '<span class="shrink-0 text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]">' + esc(eur(item.rent)) + '/m</span>' +
+                '</div>' +
+
+                '<div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)]">' +
+                  '<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-medium text-[var(--foreground)]">' + esc(item.propertyType) + ' · ' + item.rooms + 'q / ' + item.baths + 'b</span>' +
+                  '<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">BER ' + esc(item.ber || 'N/D') + '</span>' +
+                  '<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">' + esc(item.furnished || 'A confirmar') + '</span>' +
+                  (item.listedDate ? '<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Daft ' + esc(item.listedDate) + '</span>' : '') +
+                '</div>' +
+
+                '<div class="rounded-lg bg-[var(--content)] border border-[var(--border)] px-2.5 py-2 text-xs">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-1">' +
+                    '<span class="text-[var(--muted-foreground)]">' + est.rooms + 'q × ' + esc(eur(est.suggestedRoom)) + ' = <strong class="text-[var(--foreground)]">' + esc(eur(est.baseRevenue)) + '</strong></span>' +
+                    '<span class="font-mono font-semibold" style="color:' + profitColor + '">' + profitSign + esc(eur(Math.abs(est.baseProfit))) + '/mês</span>' +
+                  '</div>' +
+                  extraRoomBadge +
+                '</div>' +
+
+                (item.highlight ? '<p class="text-xs text-[var(--muted-foreground)] leading-snug">' + esc(item.highlight) + '</p>' : '') +
+
+                '<div class="rounded-lg bg-[var(--content)] border border-[var(--border)] p-2.5 space-y-1.5">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+                    '<span class="text-xs font-semibold text-[var(--foreground)]">' + esc(c.agency || 'Anunciante') + '</span>' +
+                    (c.psr
+                      ? '<span class="text-xs px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">PSR ' + esc(c.psr) + '</span>'
+                      : (item.isDirectLandlord ? '<span class="text-xs px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--primary)] text-[var(--primary)] font-medium">Direto</span>' : '')) +
+                  '</div>' +
+                  (c.agent && c.agent !== c.agency ? '<div class="text-xs text-[var(--muted-foreground)]">Contato: <span class="text-[var(--foreground)] font-medium">' + esc(c.agent) + '</span></div>' : '') +
+                  (c.office ? '<div class="text-xs text-[var(--muted-foreground)]">Escritório: ' + esc(c.office) + '</div>' : '') +
+                  contactButtonsHtml +
+                  (c.note ? '<div class="text-xs text-[var(--muted-foreground)] italic">' + esc(c.note) + '</div>' : '') +
+                '</div>' +
+
+                '<div class="flex items-center justify-between gap-2 pt-0.5">' +
+                  '<a href="' + safeListingUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition">Ver no Daft.ie ↗</a>' +
+                  '<button type="button" data-area="' + esc(areaKey) + '" data-listing="' + esc(item.id) + '" onclick="openHouseModalForListing(this.getAttribute(\'data-area\'), this.getAttribute(\'data-listing\'))" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-white hover:opacity-90 transition">+ Simular casa</button>' +
+                '</div>' +
+              '</article>';
+          }).join('');
+        }
+
+        footerEl.innerHTML = '' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<a href="' + daftSearchUrl + '" target="_blank" rel="noopener noreferrer" class="font-medium text-[var(--primary)] hover:underline">Ver todos no Daft.ie ↗</a>' +
+            '<button type="button" data-area="' + esc(areaKey) + '" onclick="openHouseModalForArea(this.getAttribute(\'data-area\'))" class="px-2.5 py-1 rounded-lg font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition">+ Simular outra casa</button>' +
+          '</div>';
+
+        aside.classList.remove('hidden');
+      }
+
+      window.openAreaRentalsMenu = function (areaKey) {
+        if (!areaKey || !DUBLIN_AREAS[areaKey]) return;
+        lastZoneClickTs = Date.now();
+        selectedMapAreaKey = areaKey;
+        areaMenuFilter = 'all';
+        if (expandedMapHouseId) {
+          window.collapseMapRooms();
+        }
+        if (dublinMap && typeof dublinMap.closePopup === 'function') {
+          dublinMap.closePopup();
+        }
+        renderAreaRentalsMenu();
+        syncZonePinActiveStyles();
+        updateMapSelectionUI(lastFilteredHouses);
+      };
+
+      window.closeAreaRentalsMenu = function () {
+        selectedMapAreaKey = null;
+        const aside = document.getElementById('map-area-menu');
+        if (aside && aside.classList) {
+          aside.classList.add('hidden');
+        }
+        syncZonePinActiveStyles();
+        updateMapSelectionUI(lastFilteredHouses);
+      };
+
+      window.setAreaMenuFilter = function (filterKey) {
+        areaMenuFilter = (filterKey === '3' || filterKey === '4plus' || filterKey === 'direct') ? filterKey : 'all';
+        renderAreaRentalsMenu();
+      };
+
+      window.setAreaMenuSort = function (sortKey) {
+        areaMenuSort = (sortKey === 'profit' || sortKey === 'rooms') ? sortKey : 'rent';
+        renderAreaRentalsMenu();
+      };
+
+      window.openHouseModalForListing = function (areaKey, listingId) {
+        const list = (typeof DUBLIN_AREA_LISTINGS === 'object' && DUBLIN_AREA_LISTINGS && Array.isArray(DUBLIN_AREA_LISTINGS[areaKey]))
+          ? DUBLIN_AREA_LISTINGS[areaKey]
+          : [];
+        const listing = list.find(function (x) { return x && x.id === listingId; }) || null;
+        if (dublinMap && typeof dublinMap.closePopup === 'function') {
+          dublinMap.closePopup();
+        }
+        window.openHouseModal(null, areaKey, listing);
+      };
+
       function renderMapZones(filteredHouses) {
         const list = Array.isArray(filteredHouses) ? filteredHouses : [];
         const map = initDublinMap();
         if (mapZonesLayerGroup && typeof mapZonesLayerGroup.clearLayers === 'function') {
           mapZonesLayerGroup.clearLayers();
         }
+        zoneMarkersByArea = {};
         const zoneSel = document.getElementById('map-zone-mode');
         if (zoneSel && zoneSel.value !== mapZoneMode) {
           zoneSel.value = mapZoneMode;
@@ -2289,11 +3246,6 @@
           lastMapCounts.zones = 0;
           return 0;
         }
-
-        const countsByArea = {};
-        (state.houses || []).forEach(function (h) {
-          if (h && h.area) countsByArea[h.area] = (countsByArea[h.area] || 0) + 1;
-        });
 
         let zoneCount = 0;
         const formatZoneShortK = function (val) {
@@ -2307,22 +3259,29 @@
           if (!map || !mapZonesLayerGroup || typeof L === 'undefined') return;
 
           const tierStyle = getZoneTierStyle(z.tier);
-          const popupHtml = buildZonePopupHtml(areaKey, z, countsByArea[areaKey] || 0);
+          const isActive = selectedMapAreaKey === areaKey;
+          const onAreaClick = function (e) {
+            if (e && typeof L !== 'undefined' && L.DomEvent && typeof L.DomEvent.stopPropagation === 'function') {
+              L.DomEvent.stopPropagation(e);
+            }
+            window.openAreaRentalsMenu(areaKey);
+          };
 
+          let circleObj = null;
           if (typeof L.circle === 'function') {
-            const circle = L.circle([z.lat, z.lng], {
+            circleObj = L.circle([z.lat, z.lng], {
               radius: z.radiusM || 2000,
               color: tierStyle.hex,
-              weight: 1.5,
-              opacity: 0.55,
+              weight: isActive ? 2.5 : 1.5,
+              opacity: isActive ? 0.9 : 0.55,
               dashArray: '5 5',
               fillColor: tierStyle.hex,
-              fillOpacity: 0.08
+              fillOpacity: isActive ? 0.16 : 0.08
             });
-            if (typeof circle.bindPopup === 'function') {
-              circle.bindPopup(popupHtml, { maxWidth: 290 });
+            if (typeof circleObj.on === 'function') {
+              circleObj.on('click', onAreaClick);
             }
-            circle.addTo(mapZonesLayerGroup);
+            circleObj.addTo(mapZonesLayerGroup);
           }
 
           const badgeLat = Number.isFinite(z.labelLat) ? z.labelLat : z.lat;
@@ -2338,7 +3297,8 @@
             priceLineHtml = '<span class="font-mono text-[var(--muted-foreground)]">C <strong class="text-[var(--foreground)]">' + esc(housePriceStr) + '</strong> · A <strong class="text-[var(--foreground)]">' + esc(aptPriceStr) + '</strong></span>';
           }
 
-          const zoneHtml = '<div class="pin-zone" style="border-color: color-mix(in srgb, var(' + tierStyle.colorVar + ') 42%, var(--border));">' +
+          const zonePinCls = isActive ? 'pin-zone pin-zone-active' : 'pin-zone';
+          const zoneHtml = '<div class="' + zonePinCls + '" style="border-color: color-mix(in srgb, var(' + tierStyle.colorVar + ') 42%, var(--border));">' +
             '<div class="inline-flex items-center gap-1.5 font-semibold">' +
               '<span class="pin-dot" style="background-color: var(' + tierStyle.colorVar + ');"></span>' +
               '<span>' + esc(z.shortCode || z.label) + '</span>' +
@@ -2352,14 +3312,24 @@
             iconAnchor: [0, 0],
             popupAnchor: [0, -14]
           });
-          const zoneMarker = L.marker([badgeLat, badgeLng], { icon: zoneIcon, zIndexOffset: 150 });
-          if (typeof zoneMarker.bindPopup === 'function') {
-            zoneMarker.bindPopup(popupHtml, { maxWidth: 290 });
+          const zoneMarker = L.marker([badgeLat, badgeLng], { icon: zoneIcon, zIndexOffset: isActive ? 450 : 150 });
+          if (typeof zoneMarker.on === 'function') {
+            zoneMarker.on('click', onAreaClick);
           }
           zoneMarker.addTo(mapZonesLayerGroup);
+          zoneMarkersByArea[areaKey] = {
+            marker: zoneMarker,
+            circle: circleObj,
+            tierStyle: tierStyle,
+            active: isActive
+          };
         });
 
         lastMapCounts.zones = zoneCount;
+        if (selectedMapAreaKey) {
+          syncZonePinActiveStyles();
+          renderAreaRentalsMenu();
+        }
         return zoneCount;
       }
 
@@ -2643,6 +3613,9 @@
               });
               houseMarker.on('click', function () {
                 clearMapHoverHideTimer();
+                if (selectedMapAreaKey) {
+                  window.closeAreaRentalsMenu();
+                }
                 if (expandedMapHouseId !== h.id) {
                   window.selectMapHouse(h.id);
                 }
@@ -2715,6 +3688,9 @@
 
       window.setMapZoneMode = function (mode) {
         mapZoneMode = (mode === 'houses' || mode === 'apartments' || mode === 'off') ? mode : 'both';
+        if (mapZoneMode === 'off' && selectedMapAreaKey) {
+          window.closeAreaRentalsMenu();
+        }
         renderMapZones(lastFilteredHouses);
         updateMapSelectionUI(lastFilteredHouses);
       };
@@ -3156,6 +4132,14 @@
         setMapZoneMode: function (mode) { return window.setMapZoneMode(mode); },
         getMapZoneMode: function () { return mapZoneMode; },
         openHouseModalForArea: function (areaKey) { return window.openHouseModalForArea(areaKey); },
+        openAreaRentalsMenu: function (areaKey) { return window.openAreaRentalsMenu(areaKey); },
+        closeAreaRentalsMenu: function () { return window.closeAreaRentalsMenu(); },
+        getSelectedMapAreaKey: function () { return selectedMapAreaKey; },
+        setAreaMenuFilter: function (filterKey) { return window.setAreaMenuFilter(filterKey); },
+        setAreaMenuSort: function (sortKey) { return window.setAreaMenuSort(sortKey); },
+        getAreaListings: function (areaKey) { return areaKey ? ((DUBLIN_AREA_LISTINGS && DUBLIN_AREA_LISTINGS[areaKey]) || []) : DUBLIN_AREA_LISTINGS; },
+        openHouseModalForListing: function (areaKey, listingId) { return window.openHouseModalForListing(areaKey, listingId); },
+        getZoneMarkers: function () { return zoneMarkersByArea; },
         setRoomStatusFilter: function (status) { return window.setRoomStatusFilter(status); },
         renderDublinMap: renderDublinMap,
         fitDublinMap: window.fitDublinMap,
@@ -3962,7 +4946,8 @@
         }
       };
 
-      function fallbackCopyText(text) {
+      function fallbackCopyText(text, successMsg) {
+        const okMsg = successMsg || 'Cobrança copiada para a área de transferência.';
         try {
           const ta = document.createElement('textarea');
           ta.value = text;
@@ -3972,11 +4957,26 @@
           ta.select();
           document.execCommand('copy');
           document.body.removeChild(ta);
-          showToast('Cobrança copiada para a área de transferência.');
+          showToast(okMsg);
         } catch (e) {
-          showToast('Abra "Prévia" para copiar manualmente.');
+          showToast(successMsg ? 'Não foi possível copiar manualmente.' : 'Abra "Prévia" para copiar manualmente.');
         }
       }
+
+      window.copyContactInfo = function (value, label) {
+        const text = String(value || '').trim();
+        if (!text) return;
+        const okMsg = (label || 'Contato') + ' copiado: ' + text;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(okMsg);
+          }).catch(function () {
+            fallbackCopyText(text, okMsg);
+          });
+        } else {
+          fallbackCopyText(text, okMsg);
+        }
+      };
 
       window.previewWhatsApp = function (houseId, roomId) {
         const h = state.houses.find(function (x) { return x.id === houseId; });
@@ -4012,18 +5012,23 @@
         if (e.target && e.target.id === id) closeModal(id);
       };
 
-      window.openHouseModal = function (houseId, presetAreaKey) {
+      window.openHouseModal = function (houseId, presetAreaKey, presetListing) {
         const isEdit = Boolean(houseId);
         const h = isEdit ? state.houses.find(function (x) { return x.id === houseId; }) : null;
         const presetZone = (!isEdit && presetAreaKey && DUBLIN_AREAS[presetAreaKey]) ? DUBLIN_AREAS[presetAreaKey] : null;
-        document.getElementById('modal-house-title').textContent = isEdit ? ('Editar ' + h.name) : (presetZone ? ('Simular Imóvel — ' + (presetZone.shortCode || presetZone.label)) : 'Novo Imóvel');
+        const listing = (!isEdit && presetListing && typeof presetListing === 'object') ? presetListing : null;
+        const contact = listing && listing.contact ? listing.contact : null;
+
+        document.getElementById('modal-house-title').textContent = isEdit
+          ? ('Editar ' + h.name)
+          : (listing ? ('Simular — ' + listing.title) : (presetZone ? ('Simular Imóvel — ' + (presetZone.shortCode || presetZone.label)) : 'Novo Imóvel'));
         document.getElementById('house-edit-id').value = h ? h.id : '';
-        const defaultName = h ? h.name : ('Casa ' + (state.houses.length + 1) + ' — ' + (presetZone ? presetZone.label : 'Dublin D22'));
+        const defaultName = h ? h.name : (listing ? listing.title : ('Casa ' + (state.houses.length + 1) + ' — ' + (presetZone ? presetZone.label : 'Dublin D22')));
         document.getElementById('house-name').value = defaultName;
         const addrEl = document.getElementById('house-address');
-        if (addrEl) addrEl.value = h ? (h.address || '') : (presetZone ? presetZone.label : '');
+        if (addrEl) addrEl.value = h ? (h.address || '') : (listing ? (listing.address || '') : (presetZone ? presetZone.label : ''));
         const listingUrlEl = document.getElementById('house-listing-url');
-        if (listingUrlEl) listingUrlEl.value = h ? (h.listingUrl || '') : '';
+        if (listingUrlEl) listingUrlEl.value = h ? (h.listingUrl || '') : (listing ? (listing.url || '') : '');
         const areaKey = h ? (h.area || inferDublinAreaKey(h.name) || 'custom') : (presetZone ? presetAreaKey : (inferDublinAreaKey(defaultName) || 'custom'));
         if (typeof window.populateHouseAreaSelect === 'function') {
           window.populateHouseAreaSelect(areaKey);
@@ -4035,15 +5040,37 @@
         const lngEl = document.getElementById('house-lng');
         if (latEl) latEl.value = initLat.toFixed(4);
         if (lngEl) lngEl.value = initLng.toFixed(4);
-        document.getElementById('house-landlord').value = h ? h.landlord : '';
-        document.getElementById('house-landlord-phone').value = h ? (h.landlordPhone || '') : '';
-        const defaultRent = presetZone && presetZone.avgHouseRent ? presetZone.avgHouseRent : 3000;
+
+        const defaultLandlord = contact
+          ? ((contact.agency && contact.agent && contact.agent !== contact.agency) ? (contact.agency + ' (' + contact.agent + ')') : (contact.agency || contact.agent || ''))
+          : '';
+        const defaultContactLine = contact
+          ? ([contact.phone, contact.mobile, contact.email].filter(Boolean).join(' · ') || contact.directChannel || contact.website || '')
+          : '';
+        document.getElementById('house-landlord').value = h ? h.landlord : defaultLandlord;
+        document.getElementById('house-landlord-phone').value = h ? (h.landlordPhone || '') : defaultContactLine;
+
+        const defaultRent = (listing && Number(listing.rent) > 0)
+          ? Number(listing.rent)
+          : (presetZone && presetZone.avgHouseRent ? presetZone.avgHouseRent : 3000);
         document.getElementById('house-rent').value = h ? h.landlordRent : defaultRent;
         document.getElementById('house-deposit').value = h ? h.landlordDeposit : defaultRent;
         document.getElementById('house-due-day').value = h ? (h.dueDay || 1) : 1;
         document.getElementById('house-renewal').value = h ? (h.renewalDate || '') : '2027-12-31';
         document.getElementById('house-has-drywall').checked = h ? Boolean(h.hasDrywall) : false;
         document.getElementById('house-drywall-cost').value = h ? num(h.drywallCost) : 0;
+
+        const initRoomsEl = document.getElementById('house-initial-rooms');
+        if (initRoomsEl && !isEdit) {
+          const targetRooms = (listing && Number(listing.rooms) > 0) ? Number(listing.rooms) : 5;
+          if (initRoomsEl.tagName === 'SELECT' && initRoomsEl.options) {
+            const matchedOpt = Array.from(initRoomsEl.options).find(function (o) { return Number(o.value) === targetRooms; });
+            initRoomsEl.value = matchedOpt ? matchedOpt.value : (initRoomsEl.options[0] ? initRoomsEl.options[0].value : String(targetRooms));
+          } else {
+            initRoomsEl.value = String(targetRooms);
+          }
+        }
+
         document.getElementById('house-initial-rooms-wrap').classList.toggle('hidden', isEdit);
         document.getElementById('btn-delete-house').classList.toggle('hidden', !isEdit);
         document.getElementById('modal-house').classList.remove('hidden');
@@ -4365,8 +5392,16 @@
 
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
-            ['modal-house', 'modal-room', 'modal-ticket', 'modal-whatsapp'].forEach(closeModal);
+            const modalIds = ['modal-house', 'modal-room', 'modal-ticket', 'modal-whatsapp'];
+            const anyModalOpen = modalIds.some(function (id) {
+              const el = document.getElementById(id);
+              return el && !el.classList.contains('hidden');
+            });
+            modalIds.forEach(closeModal);
             closeMoreMenu();
+            if (!anyModalOpen && selectedMapAreaKey) {
+              window.closeAreaRentalsMenu();
+            }
           }
         });
 
