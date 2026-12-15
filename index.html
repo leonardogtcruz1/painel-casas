@@ -70,6 +70,28 @@
       outline: 2px solid var(--primary);
       outline-offset: 1px;
     }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 2.35rem !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.7rem center;
+      background-size: 14px 14px;
+      cursor: pointer;
+    }
+    html.dark select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+    table th:first-child,
+    table td:first-child {
+      padding-left: 0.35rem;
+    }
+    table th:last-child,
+    table td:last-child {
+      padding-right: 1rem !important;
+    }
     .tab-btn {
       color: var(--muted-foreground);
       border-bottom: 2px solid transparent;
@@ -343,6 +365,49 @@
 
       <!-- ACTIONABLE ALERTS STRIP -->
       <div id="overview-alerts" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs"></div>
+
+      <!-- EVOLUTION BAR CHART WITH METRIC SELECTOR -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="overview-chart-title" class="text-base font-semibold tracking-tight">Evolução de Patrimônio &amp; Caixa</h2>
+              <span id="overview-chart-badge" class="px-2 py-0.5 rounded-full text-xs font-medium pill-subtle">Mensal + 2m proj.</span>
+            </div>
+            <p id="overview-chart-subtitle" class="text-xs text-[var(--muted-foreground)]">Acompanhe a evolução mês a mês e a projeção para as próximas aquisições.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="overview-chart-metric" class="text-xs text-[var(--muted-foreground)] hidden sm:inline">Métrica:</label>
+            <select id="overview-chart-metric" onchange="setOverviewChartMetric(this.value)" aria-label="Selecionar métrica do gráfico" class="rounded-lg px-3 py-1.5 text-xs font-medium min-w-[240px]">
+              <option value="patrimonio">Patrimônio / Saldo em Conta (€)</option>
+              <option value="fluxo_caixa">Fluxo de Caixa / Lucro Líquido (€)</option>
+              <option value="receita">Dinheiro Entrando — Receita (€)</option>
+              <option value="pessoas">Pessoas Abrigadas (Inquilinos)</option>
+              <option value="casas">Imóveis no Portfólio (Casas)</option>
+              <option value="depositos">Depósitos em Custódia (€)</option>
+              <option value="caixa_livre">Capital Utilizável Pós-Reserva (€)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="overview-chart-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+        <div id="overview-bar-chart" class="w-full overflow-x-auto pt-1"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5">
+              <span id="overview-chart-legend-real" class="w-3 h-3 rounded-sm inline-block" style="background-color: var(--primary);"></span>
+              <span>Realizado (histórico e mês atual)</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span id="overview-chart-legend-proj" class="w-3 h-3 rounded-sm inline-block border border-dashed" style="border-color: var(--primary); background-color: color-mix(in srgb, var(--primary) 24%, transparent);"></span>
+              <span>Projeção (próximos 2 meses)</span>
+            </span>
+          </div>
+          <span id="overview-chart-hover-info" class="font-medium text-[var(--foreground)]">Passe ou clique em uma barra para detalhar</span>
+        </div>
+      </section>
 
       <!-- MAIN 7/5 GRID -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -990,6 +1055,67 @@
       let mapTileTheme = null;
       let mapLayerGroup = null;
       let activeRoomPinItems = [];
+      let overviewChartMetric = 'patrimonio';
+      let lastOverviewSeries = [];
+
+      const OVERVIEW_CHART_METRICS = {
+        patrimonio: {
+          title: 'Evolução de Patrimônio / Saldo em Conta',
+          subtitle: 'Evolução estimada do caixa total acumulado até o saldo atual e projeção para 2 meses.',
+          kind: 'currency',
+          unitSingular: 'EUR',
+          unitPlural: 'EUR',
+          colorVar: '--primary'
+        },
+        fluxo_caixa: {
+          title: 'Evolução do Fluxo de Caixa / Lucro Líquido',
+          subtitle: 'Lucro líquido operacional mensal após aluguéis aos landlords e manutenções.',
+          kind: 'currency',
+          unitSingular: 'EUR',
+          unitPlural: 'EUR',
+          colorVar: '--success'
+        },
+        receita: {
+          title: 'Dinheiro Entrando — Receita Mensal de Quartos',
+          subtitle: 'Soma mensal prevista de aluguéis dos quartos ativos no portfólio.',
+          kind: 'currency',
+          unitSingular: 'EUR',
+          unitPlural: 'EUR',
+          colorVar: '--primary'
+        },
+        pessoas: {
+          title: 'Pessoas Abrigadas (Inquilinos Ativos)',
+          subtitle: 'Quantidade total de moradores abrigados em quartos ocupados ou em notice.',
+          kind: 'count',
+          unitSingular: 'pessoa',
+          unitPlural: 'pessoas',
+          colorVar: '--success'
+        },
+        casas: {
+          title: 'Imóveis no Portfólio (Casas)',
+          subtitle: 'Crescimento da carteira de casas alugadas em direção à meta de expansão.',
+          kind: 'count',
+          unitSingular: 'casa',
+          unitPlural: 'casas',
+          colorVar: '--primary'
+        },
+        depositos: {
+          title: 'Depósitos em Custódia (€)',
+          subtitle: 'Total de cauções recebidos dos inquilinos em custódia (capital de giro).',
+          kind: 'currency',
+          unitSingular: 'EUR',
+          unitPlural: 'EUR',
+          colorVar: '--primary'
+        },
+        caixa_livre: {
+          title: 'Capital Utilizável Pós-Reserva (€)',
+          subtitle: 'Saldo em conta descontada a reserva de segurança sobre os depósitos retidos.',
+          kind: 'currency',
+          unitSingular: 'EUR',
+          unitPlural: 'EUR',
+          colorVar: '--success'
+        }
+      };
 
       const DUBLIN_AREAS = {
         'd22-clondalkin': { label: 'D22 — Clondalkin', lat: 53.3230, lng: -6.3945 },
@@ -1092,7 +1218,7 @@
               landlordRent: 3000,
               landlordDeposit: 3000,
               dueDay: 1,
-              startDate: '2026-10-01',
+              startDate: '2026-07-01',
               renewalDate: '2027-10-01',
               landlordPaid: true,
               hasDrywall: true,
@@ -1158,7 +1284,7 @@
               landlordRent: 2950,
               landlordDeposit: 2950,
               dueDay: 1,
-              startDate: '2026-10-15',
+              startDate: '2026-08-01',
               renewalDate: '2027-10-15',
               landlordPaid: true,
               hasDrywall: true,
@@ -1191,7 +1317,7 @@
               landlordRent: 3100,
               landlordDeposit: 3100,
               dueDay: 3,
-              startDate: '2026-11-01',
+              startDate: '2026-09-01',
               renewalDate: '2027-11-01',
               landlordPaid: true,
               hasDrywall: true,
@@ -1224,7 +1350,7 @@
               landlordRent: 3200,
               landlordDeposit: 3200,
               dueDay: 1,
-              startDate: '2026-11-10',
+              startDate: '2026-10-01',
               renewalDate: '2027-11-10',
               landlordPaid: true,
               hasDrywall: false,
@@ -1257,7 +1383,7 @@
               landlordRent: 3250,
               landlordDeposit: 3250,
               dueDay: 5,
-              startDate: '2026-11-20',
+              startDate: '2026-11-01',
               renewalDate: '2027-11-20',
               landlordPaid: true,
               hasDrywall: true,
@@ -2048,6 +2174,333 @@
         updateMapThemeTile();
       };
 
+      function shiftYearMonth(ym, delta) {
+        const match = /^(\d{4})-(\d{2})$/.exec(String(ym || ''));
+        const baseYear = match ? parseInt(match[1], 10) : 2026;
+        const baseMonth = match ? (parseInt(match[2], 10) - 1) : 11;
+        const totalMonths = baseYear * 12 + baseMonth + Number(delta || 0);
+        const targetYear = Math.floor(totalMonths / 12);
+        const targetMonth = ((totalMonths % 12) + 12) % 12 + 1;
+        return targetYear + '-' + (targetMonth < 10 ? '0' + targetMonth : String(targetMonth));
+      }
+
+      function formatChartValue(val, metricMeta, compact, customState) {
+        const st = customState || state;
+        const meta = metricMeta || OVERVIEW_CHART_METRICS.patrimonio;
+        const n = num(val);
+        if (meta.kind === 'currency') {
+          if (st && st.settings && st.settings.hideValues) {
+            return compact ? '€•••' : '€ ••••';
+          }
+          if (compact && Math.abs(n) >= 1000) {
+            const sign = n < 0 ? '-' : '';
+            const kVal = Math.abs(n) / 1000;
+            const formattedK = kVal >= 100
+              ? kVal.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+              : kVal.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            return sign + '€' + formattedK.replace(/,0$/, '') + 'k';
+          }
+          return eur(n, 0);
+        }
+        const rounded = Math.round(n);
+        if (compact) return String(rounded);
+        return rounded + ' ' + (Math.abs(rounded) === 1 ? meta.unitSingular : meta.unitPlural);
+      }
+
+      function computeNiceMaxVal(rawMax, isCount) {
+        const padded = rawMax * 1.14;
+        if (!Number.isFinite(padded) || padded <= 0) return isCount ? 10 : 100;
+        const mag = Math.pow(10, Math.floor(Math.log10(padded)));
+        const norm = padded / mag;
+        let niceNorm = 10;
+        if (norm <= 1.2) niceNorm = 1.2;
+        else if (norm <= 1.5) niceNorm = 1.5;
+        else if (norm <= 2) niceNorm = 2;
+        else if (norm <= 2.5) niceNorm = 2.5;
+        else if (norm <= 3) niceNorm = 3;
+        else if (norm <= 4) niceNorm = 4;
+        else if (norm <= 5) niceNorm = 5;
+        else if (norm <= 6) niceNorm = 6;
+        else if (norm <= 8) niceNorm = 8;
+        const result = niceNorm * mag;
+        return isCount ? Math.max(4, Math.ceil(result)) : result;
+      }
+
+      function computeOverviewSeries(st, pm) {
+        const metricsObj = pm || computePortfolioMetrics(st);
+        const baseYm = (st && st.settings && st.settings.currentMonth) || '2026-12';
+        const deltas = [-5, -4, -3, -2, -1, 0, 1, 2];
+
+        const sorted = (metricsObj.houseResults || []).slice().sort(function (a, b) {
+          const da = String((a.house && a.house.startDate) || '9999-99-99');
+          const db = String((b.house && b.house.startDate) || '9999-99-99');
+          return da < db ? -1 : (da > db ? 1 : 0);
+        });
+
+        const distinctStartMonths = {};
+        sorted.forEach(function (hr) {
+          const m = String((hr.house && hr.house.startDate) || '').slice(0, 7);
+          if (/^\d{4}-\d{2}$/.test(m)) distinctStartMonths[m] = true;
+        });
+        const useStartDates = Object.keys(distinctStartMonths).length >= 4;
+
+        const points = [];
+        for (let i = 0; i <= 5; i++) {
+          const ym = shiftYearMonth(baseYm, deltas[i]);
+          if (i === 5) {
+            points.push({
+              ym: ym,
+              label: formatMonthLabel(ym),
+              isCurrent: true,
+              projected: false,
+              casas: metricsObj.houseCount,
+              pessoas: metricsObj.activeRooms,
+              receita: Math.round(metricsObj.projectedRentRevenue),
+              fluxo_caixa: Math.round(metricsObj.netOperatingProfit),
+              depositos: Math.round(metricsObj.tenantDepositsHeld),
+              patrimonio: Math.round(metricsObj.cashInBank),
+              caixa_livre: Math.round(metricsObj.deployableForNextHouse)
+            });
+          } else {
+            let subset = [];
+            if (useStartDates) {
+              subset = sorted.filter(function (hr) {
+                const startYm = String((hr.house && hr.house.startDate) || '9999-99').slice(0, 7);
+                return startYm <= ym;
+              });
+              if (subset.length === 0 && sorted.length > 0) subset = [sorted[0]];
+            } else if (sorted.length > 0) {
+              const count = Math.max(1, Math.round(((i + 1) / 6) * sorted.length));
+              subset = sorted.slice(0, count);
+            }
+            const casas = subset.length;
+            const pessoas = subset.reduce(function (acc, hr) { return acc + hr.metrics.activeCount; }, 0);
+            const receita = Math.round(subset.reduce(function (acc, hr) { return acc + hr.metrics.projectedRentRevenue; }, 0));
+            const fluxoCaixa = Math.round(subset.reduce(function (acc, hr) { return acc + hr.metrics.netOperatingProfit; }, 0));
+            const depositos = Math.round(subset.reduce(function (acc, hr) { return acc + hr.metrics.tenantDepositsHeld; }, 0));
+            points.push({
+              ym: ym,
+              label: formatMonthLabel(ym),
+              isCurrent: false,
+              projected: false,
+              casas: casas,
+              pessoas: pessoas,
+              receita: receita,
+              fluxo_caixa: fluxoCaixa,
+              depositos: depositos,
+              patrimonio: 0,
+              caixa_livre: 0
+            });
+          }
+        }
+
+        const startCap = num(metricsObj.totalContributions);
+        const endCash = num(metricsObj.cashInBank);
+        if (endCash >= startCap) {
+          let runningProfit = 0;
+          const cumWeights = [];
+          for (let i = 0; i <= 5; i++) {
+            runningProfit += Math.max(0, points[i].fluxo_caixa);
+            cumWeights.push(runningProfit);
+          }
+          const totalCum = cumWeights[5];
+          for (let i = 0; i < 5; i++) {
+            const w = totalCum > 0 ? (cumWeights[i] / totalCum) : ((i + 1) / 6);
+            points[i].patrimonio = Math.round(startCap + (endCash - startCap) * w);
+            points[i].caixa_livre = Math.max(0, Math.round(points[i].patrimonio - points[i].depositos * (metricsObj.reservePct / 100)));
+          }
+        } else {
+          for (let i = 0; i < 5; i++) {
+            points[i].patrimonio = Math.round(startCap + (endCash - startCap) * ((i + 1) / 6));
+            points[i].caixa_livre = Math.max(0, Math.round(points[i].patrimonio - points[i].depositos * (metricsObj.reservePct / 100)));
+          }
+        }
+
+        const hCount = metricsObj.houseCount;
+        const avgPeople = hCount > 0 ? (metricsObj.activeRooms / hCount) : 4.5;
+        const avgRev = hCount > 0 ? (metricsObj.projectedRentRevenue / hCount) : 4000;
+        const avgProfit = hCount > 0 ? metricsObj.avgProfitPerHouse : 950;
+        const avgDep = hCount > 0 ? (metricsObj.tenantDepositsHeld / hCount) : 4000;
+        const avgLandlordDep = hCount > 0 ? (metricsObj.landlordDepositsPaid / hCount) : 3000;
+
+        for (let i = 6; i <= 7; i++) {
+          const ym = shiftYearMonth(baseYm, deltas[i]);
+          const prev = points[i - 1];
+          const targetH = Math.max(metricsObj.targetHouses || 8, prev.casas);
+          const casas = Math.min(targetH, prev.casas + 1);
+          const addedHouses = Math.max(0, casas - prev.casas);
+          const pessoas = Math.round(casas * avgPeople);
+          const receita = Math.round(casas * avgRev);
+          const fluxoCaixa = Math.round(casas * avgProfit);
+          const depositos = Math.round(casas * avgDep);
+          const patrimonio = Math.round(prev.patrimonio + fluxoCaixa + addedHouses * Math.max(0, avgDep - avgLandlordDep));
+          const caixaLivre = Math.max(0, Math.round(patrimonio - depositos * (metricsObj.reservePct / 100)));
+          points.push({
+            ym: ym,
+            label: formatMonthLabel(ym),
+            isCurrent: false,
+            projected: true,
+            casas: casas,
+            pessoas: pessoas,
+            receita: receita,
+            fluxo_caixa: fluxoCaixa,
+            depositos: depositos,
+            patrimonio: patrimonio,
+            caixa_livre: caixaLivre
+          });
+        }
+
+        return points;
+      }
+
+      function renderOverviewChart(pm) {
+        if (!OVERVIEW_CHART_METRICS[overviewChartMetric]) overviewChartMetric = 'patrimonio';
+        const meta = OVERVIEW_CHART_METRICS[overviewChartMetric];
+        const series = computeOverviewSeries(state, pm);
+        lastOverviewSeries = series;
+
+        const metricSel = document.getElementById('overview-chart-metric');
+        if (metricSel && metricSel.value !== overviewChartMetric) metricSel.value = overviewChartMetric;
+
+        const titleEl = document.getElementById('overview-chart-title');
+        if (titleEl) titleEl.textContent = meta.title;
+        const subEl = document.getElementById('overview-chart-subtitle');
+        if (subEl) subEl.textContent = meta.subtitle;
+
+        const legReal = document.getElementById('overview-chart-legend-real');
+        if (legReal) legReal.style.backgroundColor = 'var(' + meta.colorVar + ')';
+        const legProj = document.getElementById('overview-chart-legend-proj');
+        if (legProj) {
+          legProj.style.borderColor = 'var(' + meta.colorVar + ')';
+          legProj.style.backgroundColor = 'color-mix(in srgb, var(' + meta.colorVar + ') 24%, transparent)';
+        }
+
+        const firstPt = series[0];
+        const curPt = series[5];
+        const lastPt = series[7];
+        const firstVal = num(firstPt[overviewChartMetric]);
+        const curVal = num(curPt[overviewChartMetric]);
+        const lastVal = num(lastPt[overviewChartMetric]);
+        const deltaVal = curVal - firstVal;
+        const isHidden = Boolean(state.settings && state.settings.hideValues);
+
+        let evoValText = '';
+        if (meta.kind === 'currency' && isHidden) {
+          evoValText = '€ ••••';
+        } else {
+          const sign = deltaVal > 0 ? '+' : '';
+          evoValText = meta.kind === 'currency'
+            ? (sign + eur(deltaVal, 0))
+            : (sign + Math.round(deltaVal) + ' ' + (Math.abs(Math.round(deltaVal)) === 1 ? meta.unitSingular : meta.unitPlural));
+        }
+        const evoPctText = firstVal > 0
+          ? (((deltaVal >= 0 ? '+' : '') + Math.round((deltaVal / firstVal) * 100) + '%') + ' desde ' + firstPt.label)
+          : ('Desde ' + firstPt.label);
+
+        const kpisEl = document.getElementById('overview-chart-kpis');
+        if (kpisEl) {
+          kpisEl.innerHTML =
+            '<div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-4 py-3 space-y-1">' +
+              '<div class="text-xs text-[var(--muted-foreground)]">Atual (' + esc(curPt.label) + ')</div>' +
+              '<div class="text-base sm:text-lg font-semibold tabular-nums">' + esc(formatChartValue(curVal, meta, false)) + '</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">' + curPt.casas + (curPt.casas === 1 ? ' casa' : ' casas') + ' · ' + curPt.pessoas + ' pessoas abrigadas</div>' +
+            '</div>' +
+            '<div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-4 py-3 space-y-1">' +
+              '<div class="text-xs text-[var(--muted-foreground)]">Evolução (6 meses)</div>' +
+              '<div class="text-base sm:text-lg font-semibold tabular-nums ' + (deltaVal >= 0 ? 'text-[var(--success)]' : 'text-[var(--error)]') + '">' + esc(evoValText) + '</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">' + esc(evoPctText) + '</div>' +
+            '</div>' +
+            '<div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-4 py-3 space-y-1">' +
+              '<div class="text-xs text-[var(--muted-foreground)]">Projeção (' + esc(lastPt.label) + ')</div>' +
+              '<div class="text-base sm:text-lg font-semibold tabular-nums text-[var(--primary)]">' + esc(formatChartValue(lastVal, meta, false)) + '</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">Alvo: ' + lastPt.casas + ' / ' + pm.targetHouses + ' casas · ' + lastPt.pessoas + ' pessoas</div>' +
+            '</div>';
+        }
+
+        const chartEl = document.getElementById('overview-bar-chart');
+        if (chartEl) {
+          const vals = series.map(function (pt) { return num(pt[overviewChartMetric]); });
+          const rawMax = Math.max.apply(null, vals);
+          const minVal = Math.min(0, Math.min.apply(null, vals));
+          const maxVal = computeNiceMaxVal(Math.max(0, rawMax), meta.kind === 'count');
+          const span = (maxVal - minVal) || 1;
+
+          const svgW = 800;
+          const svgH = 260;
+          const padL = 68;
+          const padR = 20;
+          const padT = 30;
+          const padB = 54;
+          const plotW = svgW - padL - padR;
+          const plotH = svgH - padT - padB;
+          const baseY = padT + ((maxVal - 0) / span) * plotH;
+
+          let gridSvg = '';
+          [0, 0.3333, 0.6667, 1].forEach(function (frac) {
+            const v = minVal + span * frac;
+            const y = padT + (1 - frac) * plotH;
+            gridSvg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (svgW - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--border)" stroke-width="1" ' + (frac === 0 ? '' : 'stroke-dasharray="4 4"') + ' />' +
+              '<text x="' + (padL - 10) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" fill="var(--muted-foreground)" font-size="12">' + esc(formatChartValue(v, meta, true)) + '</text>';
+          });
+
+          const colW = plotW / series.length;
+          const barW = Math.min(54, Math.max(28, Math.round(colW * 0.56)));
+          let barsSvg = '';
+
+          series.forEach(function (pt, idx) {
+            const v = num(pt[overviewChartMetric]);
+            const colX = padL + idx * colW;
+            const cx = colX + colW / 2;
+            const x = cx - barW / 2;
+            const vY = padT + ((maxVal - v) / span) * plotH;
+            const topY = v >= 0 ? vY : baseY;
+            const barH = Math.max(4, Math.abs(vY - baseY));
+            const barColor = v < 0 ? 'var(--error)' : ('var(' + meta.colorVar + ')');
+
+            let colHighlight = '';
+            if (pt.isCurrent) {
+              const hx = (colX + 4).toFixed(1);
+              const hw = (colW - 8).toFixed(1);
+              const hy = (padT - 14).toFixed(1);
+              const hh = (plotH + 54).toFixed(1);
+              const r = 10;
+              colHighlight = '<path d="M' + (Number(hx) + r) + ',' + hy +
+                ' h' + (Number(hw) - 2 * r) +
+                ' a' + r + ',' + r + ' 0 0 1 ' + r + ',' + r +
+                ' v' + (Number(hh) - 2 * r) +
+                ' a' + r + ',' + r + ' 0 0 1 -' + r + ',' + r +
+                ' h-' + (Number(hw) - 2 * r) +
+                ' a' + r + ',' + r + ' 0 0 1 -' + r + ',-' + r +
+                ' v-' + (Number(hh) - 2 * r) +
+                ' a' + r + ',' + r + ' 0 0 1 ' + r + ',-' + r + ' z" fill="var(--content)" fill-opacity="0.7" />';
+            }
+
+            const rectAttrs = pt.projected
+              ? 'fill="' + barColor + '" fill-opacity="0.24" stroke="' + barColor + '" stroke-width="1.75" stroke-dasharray="4 3"'
+              : 'fill="' + barColor + '"';
+
+            const valLabelY = v >= 0 ? Math.max(15, topY - 7) : (topY + barH + 15);
+            const subTag = pt.isCurrent ? 'Atual' : (pt.projected ? 'Proj.' : '');
+
+            barsSvg += '<g class="cursor-pointer" onmouseenter="showChartBarDetail(' + idx + ')" onclick="showChartBarDetail(' + idx + ')">' +
+              colHighlight +
+              '<rect x="' + x.toFixed(1) + '" y="' + topY.toFixed(1) + '" width="' + barW + '" height="' + barH.toFixed(1) + '" rx="6" ' + rectAttrs + ' data-bar-index="' + idx + '" />' +
+              '<text x="' + cx.toFixed(1) + '" y="' + valLabelY.toFixed(1) + '" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">' + esc(formatChartValue(v, meta, true)) + '</text>' +
+              '<text x="' + cx.toFixed(1) + '" y="' + (svgH - 28) + '" text-anchor="middle" fill="' + (pt.isCurrent ? 'var(--foreground)' : 'var(--muted-foreground)') + '" font-size="12" font-weight="' + (pt.isCurrent ? '600' : '500') + '">' + esc(pt.label) + '</text>' +
+              (subTag ? '<text x="' + cx.toFixed(1) + '" y="' + (svgH - 11) + '" text-anchor="middle" fill="' + (pt.isCurrent ? barColor : 'var(--muted-foreground)') + '" font-size="12" font-weight="600">' + subTag + '</text>' : '') +
+            '</g>';
+          });
+
+          chartEl.innerHTML = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" class="w-full min-w-[540px] h-auto select-none" role="img" aria-label="' + esc(meta.title) + '">' +
+            gridSvg + barsSvg +
+          '</svg>';
+        }
+
+        if (typeof window.showChartBarDetail === 'function') {
+          window.showChartBarDetail(5);
+        }
+      }
+
       window.__DUBLIN_ADMIN__ = {
         computeHouseMetrics: computeHouseMetrics,
         computePartnerShares: computePartnerShares,
@@ -2066,7 +2519,11 @@
         getLastMapCounts: function () { return lastMapCounts; },
         clearHouseFilter: function () { return window.clearHouseFilter(); },
         toggleHouseFocus: function (houseId) { return window.toggleHouseFocus(houseId); },
-        onHouseFilterChange: function () { return window.onHouseFilterChange(); }
+        onHouseFilterChange: function () { return window.onHouseFilterChange(); },
+        OVERVIEW_CHART_METRICS: OVERVIEW_CHART_METRICS,
+        computeOverviewSeries: computeOverviewSeries,
+        setOverviewChartMetric: function (metricKey) { return window.setOverviewChartMetric(metricKey); },
+        showChartBarDetail: function (idx) { return window.showChartBarDetail(idx); }
       };
 
       function showToast(msg) {
@@ -2157,6 +2614,8 @@
             '</button>';
           }).join('');
         }
+
+        renderOverviewChart(pm);
 
         // Portfolio Table
         const portBody = document.getElementById('overview-portfolio-body');
@@ -2676,6 +3135,23 @@
 
       // GLOBAL INTERACTIVE HANDLERS
       window.__goTab = function (tabId) { switchTab(tabId); };
+
+      window.setOverviewChartMetric = function (metricKey) {
+        if (!OVERVIEW_CHART_METRICS[metricKey]) return;
+        overviewChartMetric = metricKey;
+        renderAll();
+      };
+
+      window.showChartBarDetail = function (idx) {
+        const el = document.getElementById('overview-chart-hover-info');
+        if (!el || !Array.isArray(lastOverviewSeries) || !lastOverviewSeries[idx]) return;
+        const pt = lastOverviewSeries[idx];
+        const meta = OVERVIEW_CHART_METRICS[overviewChartMetric] || OVERVIEW_CHART_METRICS.patrimonio;
+        const tag = pt.isCurrent ? 'Atual' : (pt.projected ? 'Projeção' : 'Histórico');
+        const mainVal = formatChartValue(pt[overviewChartMetric], meta, false);
+        const profitText = formatMoney(pt.fluxo_caixa);
+        el.textContent = pt.label + ' (' + tag + '): ' + mainVal + ' · ' + pt.casas + (pt.casas === 1 ? ' casa' : ' casas') + ' · ' + pt.pessoas + ' pessoas · Lucro ' + profitText + '/mês';
+      };
 
       window.clearHouseFilter = function () {
         const filterEl = document.getElementById('filter-houses-id');
