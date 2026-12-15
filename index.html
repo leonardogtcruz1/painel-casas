@@ -172,6 +172,11 @@
       color: var(--muted-foreground) !important;
     }
     .pin-house {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: max-content;
+      pointer-events: auto;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -192,8 +197,16 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent), 0 4px 12px -2px rgba(0, 0, 0, 0.24);
     }
+    @keyframes pinRoomFadeIn {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.88); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
     .pin-room {
-      position: relative;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: max-content;
+      pointer-events: auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -210,6 +223,12 @@
       font-weight: 600;
       white-space: nowrap;
       transform: translate(-50%, -50%);
+      cursor: pointer;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+      animation: pinRoomFadeIn 130ms ease-out;
+    }
+    .pin-room:hover {
+      border-color: var(--primary);
     }
     .pin-dot {
       width: 7px;
@@ -575,7 +594,7 @@
         <div class="p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[var(--border)]">
           <div class="space-y-0.5">
             <h2 class="text-sm sm:text-base font-semibold tracking-tight">Mapa de Dublin — Imóveis &amp; Quartos</h2>
-            <p id="map-summary" class="text-xs text-[var(--muted-foreground)]">Clique em uma casa para ver os quartos</p>
+            <p id="map-summary" class="text-xs text-[var(--muted-foreground)]">Passe o mouse em uma casa para ver os quartos</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-map-show-all" onclick="resetMapSelection()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--content)] transition">
@@ -606,7 +625,7 @@
               <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--muted-foreground);"></span> Manutenção</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ring-2 ring-[var(--warning)]" style="background-color: var(--warning);"></span> Pendente</span>
             </div>
-            <span>Clique em uma casa para expandir os quartos · clique fora para ocultar</span>
+            <span>Passe o mouse em uma casa para ver os quartos · clique para detalhes e edição</span>
           </div>
         </div>
       </div>
@@ -1066,6 +1085,8 @@
       let mapRoomsLayerGroup = null;
       let houseMarkersById = {};
       let activeRoomPinItems = [];
+      let mapHoverHideTimer = null;
+      let openMapPopupsCount = 0;
       let overviewChartMetric = 'patrimonio';
       let lastOverviewSeries = [];
 
@@ -1926,27 +1947,50 @@
         return dublinMap;
       }
 
-      function computeRoomSatelliteLatLng(baseLatLng, angle, radiusPx) {
+      function clearMapHoverHideTimer() {
+        if (mapHoverHideTimer) {
+          clearTimeout(mapHoverHideTimer);
+          mapHoverHideTimer = null;
+        }
+      }
+
+      function hideHoveredHouseRooms() {
+        clearMapHoverHideTimer();
+        if (openMapPopupsCount > 0 || !expandedMapHouseId) return;
+        expandedMapHouseId = null;
+        renderExpandedHouseRooms(lastFilteredHouses);
+      }
+
+      function scheduleMapHoverHide(delayMs) {
+        clearMapHoverHideTimer();
+        if (openMapPopupsCount > 0) return;
+        mapHoverHideTimer = setTimeout(hideHoveredHouseRooms, delayMs || 450);
+      }
+
+      function computeRoomSatelliteLatLng(baseLatLng, angle, radiusX, radiusY) {
+        const rx = num(radiusX) || 112;
+        const ry = num(radiusY) || 58;
         if (dublinMap && typeof dublinMap.latLngToLayerPoint === 'function' && typeof dublinMap.layerPointToLatLng === 'function') {
           const centerPt = dublinMap.latLngToLayerPoint(baseLatLng);
           if (centerPt && typeof centerPt.x === 'number' && typeof centerPt.y === 'number') {
-            const satPt = {
-              x: centerPt.x + Math.cos(angle) * radiusPx,
-              y: centerPt.y + Math.sin(angle) * radiusPx
-            };
+            const satX = centerPt.x + Math.cos(angle) * rx;
+            const satY = centerPt.y + Math.sin(angle) * ry;
+            const satPt = (typeof L !== 'undefined' && typeof L.point === 'function')
+              ? L.point(satX, satY)
+              : { x: satX, y: satY };
             return dublinMap.layerPointToLatLng(satPt);
           }
         }
         return [
-          baseLatLng[0] + Math.sin(angle) * 0.0022,
-          baseLatLng[1] + Math.cos(angle) * 0.0036
+          baseLatLng[0] - Math.sin(angle) * (ry / 48000),
+          baseLatLng[1] + Math.cos(angle) * (rx / 32000)
         ];
       }
 
       function repositionRoomPins() {
         if (!Array.isArray(activeRoomPinItems) || activeRoomPinItems.length === 0) return;
         activeRoomPinItems.forEach(function (item) {
-          const targetLatLng = computeRoomSatelliteLatLng(item.baseLatLng, item.angle, item.radiusPx || 50);
+          const targetLatLng = computeRoomSatelliteLatLng(item.baseLatLng, item.angle, item.radiusX || 112, item.radiusY || 58);
           if (item.marker && typeof item.marker.setLatLng === 'function') {
             item.marker.setLatLng(targetLatLng);
           }
@@ -2023,12 +2067,18 @@
       function syncHousePinActiveStyles() {
         Object.keys(houseMarkersById).forEach(function (id) {
           const marker = houseMarkersById[id];
-          if (!marker || typeof marker.getElement !== 'function') return;
-          const rootEl = marker.getElement();
-          if (!rootEl) return;
-          const pinEl = (typeof rootEl.querySelector === 'function' && rootEl.querySelector('.pin-house')) || rootEl;
-          if (pinEl && pinEl.classList && typeof pinEl.classList.toggle === 'function') {
-            pinEl.classList.toggle('pin-house-active', id === expandedMapHouseId);
+          if (!marker) return;
+          const isActive = id === expandedMapHouseId;
+          if (typeof marker.setZIndexOffset === 'function') {
+            marker.setZIndexOffset(isActive ? 600 : 500);
+          }
+          if (typeof marker.getElement === 'function') {
+            const rootEl = marker.getElement();
+            if (!rootEl) return;
+            const pinEl = (typeof rootEl.querySelector === 'function' && rootEl.querySelector('.pin-house')) || rootEl;
+            if (pinEl && pinEl.classList && typeof pinEl.classList.toggle === 'function') {
+              pinEl.classList.toggle('pin-house-active', isActive);
+            }
           }
         });
       }
@@ -2041,14 +2091,14 @@
 
         const btnMapAll = document.getElementById('btn-map-show-all');
         if (btnMapAll) {
-          btnMapAll.classList.toggle('hidden', !(isSingleFilter || hasExpanded));
-          btnMapAll.textContent = isSingleFilter ? ('Ver todas (' + totalHousesCount + ')') : 'Ocultar quartos';
+          btnMapAll.classList.toggle('hidden', !isSingleFilter);
+          btnMapAll.textContent = 'Ver todas (' + totalHousesCount + ')';
         }
 
         const btnFloatAll = document.getElementById('btn-map-floating-all');
         if (btnFloatAll) {
-          btnFloatAll.classList.toggle('hidden', !(isSingleFilter || hasExpanded));
-          btnFloatAll.textContent = isSingleFilter ? ('← Ver todas (' + totalHousesCount + ' casas)') : '✕ Ocultar quartos';
+          btnFloatAll.classList.toggle('hidden', !isSingleFilter);
+          btnFloatAll.textContent = '← Ver todas (' + totalHousesCount + ' casas)';
         }
 
         const summaryEl = document.getElementById('map-summary');
@@ -2061,12 +2111,12 @@
                 return roomStatusFilter === 'all' || r.status === roomStatusFilter;
               }).length;
               summaryEl.textContent = list.length + (list.length === 1 ? ' casa' : ' casas') +
-                ' · ' + getShortHouseName(eh.name) + ' (' + n + (n === 1 ? ' quarto exibido' : ' quartos exibidos') + ')';
+                ' · ' + getShortHouseName(eh.name) + ' (' + n + (n === 1 ? ' quarto' : ' quartos') + ')';
               return;
             }
           }
           summaryEl.textContent = list.length + (list.length === 1 ? ' casa no mapa' : ' casas no mapa') +
-            ' · clique em uma casa para ver os quartos';
+            ' · passe o mouse em uma casa para ver os quartos';
         }
       }
 
@@ -2104,11 +2154,15 @@
         });
 
         let roomPins = 0;
-        if (matchingRooms.length > 0 && map && mapRoomsLayerGroup && typeof L !== 'undefined') {
+        const count = matchingRooms.length;
+        const extra = Math.max(0, count - 5);
+        const radiusX = 112 + extra * 10;
+        const radiusY = 58 + extra * 6;
+
+        if (count > 0 && map && mapRoomsLayerGroup && typeof L !== 'undefined') {
           matchingRooms.forEach(function (r, rIdx) {
-            const angle = (2 * Math.PI * rIdx) / matchingRooms.length - Math.PI / 2;
-            const radiusPx = 50;
-            const satLatLng = computeRoomSatelliteLatLng(baseLatLng, angle, radiusPx);
+            const angle = (2 * Math.PI * rIdx) / count - Math.PI / 2;
+            const satLatLng = computeRoomSatelliteLatLng(baseLatLng, angle, radiusX, radiusY);
 
             let line = null;
             if (typeof L.polyline === 'function') {
@@ -2126,17 +2180,39 @@
               '<span class="pin-dot" style="background-color: var(' + getStatusColorVar(r.status) + ');"></span>' +
               '<span>' + esc(getShortRoomTag(r)) + '</span>' +
             '</div>';
-            const roomIcon = L.divIcon({ className: '', html: roomHtml, iconSize: null });
-            const roomMarker = L.marker(satLatLng, { icon: roomIcon, zIndexOffset: 200 });
+            const roomIcon = L.divIcon({
+              className: '',
+              html: roomHtml,
+              iconSize: [0, 0],
+              iconAnchor: [0, 0],
+              popupAnchor: [0, -14]
+            });
+            const roomMarker = L.marker(satLatLng, { icon: roomIcon, zIndexOffset: 700 });
             if (typeof roomMarker.bindPopup === 'function') {
               roomMarker.bindPopup(buildRoomPopupHtml(h, r), { maxWidth: 260 });
             }
+            if (typeof roomMarker.on === 'function') {
+              roomMarker.on('mouseover', function () {
+                clearMapHoverHideTimer();
+              });
+              roomMarker.on('mouseout', function () {
+                scheduleMapHoverHide(380);
+              });
+              roomMarker.on('popupopen', function () {
+                openMapPopupsCount += 1;
+                clearMapHoverHideTimer();
+              });
+              roomMarker.on('popupclose', function () {
+                openMapPopupsCount = Math.max(0, openMapPopupsCount - 1);
+                scheduleMapHoverHide(350);
+              });
+            }
             roomMarker.addTo(mapRoomsLayerGroup);
-            activeRoomPinItems.push({ marker: roomMarker, line: line, baseLatLng: baseLatLng, angle: angle, radiusPx: radiusPx });
+            activeRoomPinItems.push({ marker: roomMarker, line: line, baseLatLng: baseLatLng, angle: angle, radiusX: radiusX, radiusY: radiusY });
             roomPins += 1;
           });
         } else {
-          roomPins = matchingRooms.length;
+          roomPins = count;
         }
 
         lastMapCounts.rooms = roomPins;
@@ -2150,6 +2226,8 @@
         lastFilteredHouses = list;
         const map = initDublinMap();
         houseMarkersById = {};
+        openMapPopupsCount = 0;
+        clearMapHoverHideTimer();
         if (mapLayerGroup && typeof mapLayerGroup.clearLayers === 'function') {
           mapLayerGroup.clearLayers();
         }
@@ -2167,24 +2245,47 @@
 
           housePins += 1;
           if (map && mapLayerGroup && typeof L !== 'undefined') {
-            const activeCls = expandedMapHouseId === h.id ? ' pin-house-active' : '';
+            const isActive = expandedMapHouseId === h.id;
+            const activeCls = isActive ? ' pin-house-active' : '';
             const houseHtml = '<div class="pin-house' + activeCls + '">' +
               '<span class="pin-dot" style="background-color: var(' + getHousePinColorVar(m) + ');"></span>' +
               '<span>' + esc(getShortHouseName(h.name)) + '</span>' +
               '<span class="opacity-70 font-mono">' + m.activeCount + '/' + m.totalRooms + '</span>' +
             '</div>';
-            const houseIcon = L.divIcon({ className: '', html: houseHtml, iconSize: null });
-            const houseMarker = L.marker(baseLatLng, { icon: houseIcon, zIndexOffset: 500 });
+            const houseIcon = L.divIcon({
+              className: '',
+              html: houseHtml,
+              iconSize: [0, 0],
+              iconAnchor: [0, 0],
+              popupAnchor: [0, -16]
+            });
+            const houseMarker = L.marker(baseLatLng, { icon: houseIcon, zIndexOffset: isActive ? 600 : 500 });
             if (typeof houseMarker.bindPopup === 'function') {
               houseMarker.bindPopup(buildHousePopupHtml({ house: h, metrics: m }), { maxWidth: 280 });
             }
             if (typeof houseMarker.on === 'function') {
-              houseMarker.on('click', function () {
-                if (expandedMapHouseId === h.id && typeof houseMarker.isPopupOpen === 'function' && !houseMarker.isPopupOpen()) {
-                  window.collapseMapRooms();
-                } else {
+              houseMarker.on('mouseover', function () {
+                clearMapHoverHideTimer();
+                if (expandedMapHouseId !== h.id) {
                   window.selectMapHouse(h.id);
                 }
+              });
+              houseMarker.on('mouseout', function () {
+                scheduleMapHoverHide(450);
+              });
+              houseMarker.on('click', function () {
+                clearMapHoverHideTimer();
+                if (expandedMapHouseId !== h.id) {
+                  window.selectMapHouse(h.id);
+                }
+              });
+              houseMarker.on('popupopen', function () {
+                openMapPopupsCount += 1;
+                clearMapHoverHideTimer();
+              });
+              houseMarker.on('popupclose', function () {
+                openMapPopupsCount = Math.max(0, openMapPopupsCount - 1);
+                scheduleMapHoverHide(350);
               });
             }
             houseMarker.addTo(mapLayerGroup);
@@ -2245,11 +2346,14 @@
       }
 
       window.selectMapHouse = function (houseId) {
+        clearMapHoverHideTimer();
         expandedMapHouseId = houseId || null;
         renderExpandedHouseRooms(lastFilteredHouses);
       };
 
       window.collapseMapRooms = function () {
+        clearMapHoverHideTimer();
+        openMapPopupsCount = 0;
         expandedMapHouseId = null;
         if (dublinMap && typeof dublinMap.closePopup === 'function') {
           dublinMap.closePopup();
@@ -3297,6 +3401,8 @@
       window.clearHouseFilter = function () {
         const filterEl = document.getElementById('filter-houses-id');
         if (filterEl) filterEl.value = 'all';
+        clearMapHoverHideTimer();
+        openMapPopupsCount = 0;
         expandedMapHouseId = null;
         if (dublinMap && typeof dublinMap.closePopup === 'function') {
           dublinMap.closePopup();
@@ -3306,8 +3412,9 @@
       };
 
       window.onHouseFilterChange = function () {
-        const filterEl = document.getElementById('filter-houses-id');
-        expandedMapHouseId = (filterEl && filterEl.value && filterEl.value !== 'all') ? filterEl.value : null;
+        clearMapHoverHideTimer();
+        openMapPopupsCount = 0;
+        expandedMapHouseId = null;
         if (dublinMap && typeof dublinMap.closePopup === 'function') {
           dublinMap.closePopup();
         }
@@ -3327,7 +3434,9 @@
       window.__goHouse = function (houseId) {
         const filterEl = document.getElementById('filter-houses-id');
         if (filterEl) filterEl.value = houseId || 'all';
-        expandedMapHouseId = (houseId && houseId !== 'all') ? houseId : null;
+        clearMapHoverHideTimer();
+        openMapPopupsCount = 0;
+        expandedMapHouseId = null;
         if (dublinMap && typeof dublinMap.closePopup === 'function') {
           dublinMap.closePopup();
         }
