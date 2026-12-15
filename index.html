@@ -244,7 +244,7 @@
       border-radius: 10px;
       background-color: color-mix(in srgb, var(--card) 92%, transparent);
       color: var(--foreground);
-      border: 1px dashed var(--border);
+      border: 1px solid var(--border);
       box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.16);
       font-size: 12px;
       line-height: 1.25;
@@ -253,7 +253,7 @@
       cursor: pointer;
       transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
     }
-    .pin-zone:hover {
+    .pin-zone:hover, .pin-zone-hover {
       border-style: solid;
       border-color: var(--primary);
       background-color: var(--card);
@@ -263,6 +263,13 @@
       border-color: var(--primary);
       background-color: var(--card);
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent), 0 4px 12px -2px rgba(0, 0, 0, 0.24);
+    }
+    .zone-boundary-poly {
+      cursor: pointer;
+      transition: fill-opacity 150ms ease, stroke-opacity 150ms ease, stroke-width 150ms ease;
+    }
+    .leaflet-interactive:focus {
+      outline: none;
     }
     @keyframes areaMenuSlideIn {
       from { opacity: 0; transform: translateX(12px); }
@@ -679,7 +686,7 @@
               <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--warning);"></span> Notice</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--error);"></span> Vago</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--muted-foreground);"></span> Manutenção</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-dashed border-[var(--primary)] bg-[var(--content)]"></span> Áreas (C: Casa · A: Apto)</span>
+              <span class="inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 14 14" aria-hidden="true"><polygon points="2,4 8,1.5 12.5,5 11,11.5 3.5,12.5" fill="var(--content)" stroke="var(--primary)" stroke-width="1.6" stroke-linejoin="round"/></svg> Fronteiras de bairros (C: Casa · A: Apto)</span>
             </div>
             <span>Passe o mouse na casa para ver quartos · clique numa área para ver casas disponíveis e contatos</span>
           </div>
@@ -1142,6 +1149,7 @@
       let mapZonesLayerGroup = null;
       let mapZoneMode = 'both';
       let selectedMapAreaKey = null;
+      let hoveredMapAreaKey = null;
       let areaMenuFilter = 'all';
       let areaMenuSort = 'rent';
       let lastZoneClickTs = 0;
@@ -1218,8 +1226,9 @@
           shortCode: 'D22 Clondalkin',
           mapZone: true,
           lat: 53.3230, lng: -6.3945,
-          labelLat: 53.3402, labelLng: -6.4150,
+          labelLat: 53.3105, labelLng: -6.4470,
           radiusM: 2400, tier: 'value',
+          boundary: [[53.3340,-6.4580],[53.3372,-6.4380],[53.3385,-6.4220],[53.3415,-6.4090],[53.3485,-6.4065],[53.3565,-6.4040],[53.3585,-6.3910],[53.3565,-6.3790],[53.3445,-6.3715],[53.3325,-6.3640],[53.3250,-6.3665],[53.3184,-6.3682],[53.3145,-6.3820],[53.3118,-6.3940],[53.3078,-6.4095],[53.3045,-6.4220],[53.3018,-6.4400],[53.3005,-6.4560],[53.3105,-6.4635],[53.3220,-6.4645]],
           avgHouseRent: 3050, houseRange: '€2.750 – €3.400',
           avgAptRent: 2250, aptRange: '€2.050 – €2.450',
           overallAvgRent: 2223, roomRange: '€800 – €900',
@@ -1230,8 +1239,9 @@
           shortCode: 'D24 Tallaght',
           mapZone: true,
           lat: 53.2889, lng: -6.3734,
-          labelLat: 53.2850, labelLng: -6.3700,
+          labelLat: 53.2750, labelLng: -6.3850,
           radiusM: 2500, tier: 'mid',
+          boundary: [[53.3005,-6.4560],[53.3018,-6.4400],[53.3045,-6.4220],[53.3078,-6.4095],[53.3118,-6.3940],[53.3145,-6.3820],[53.3184,-6.3682],[53.3135,-6.3595],[53.3095,-6.3530],[53.3030,-6.3440],[53.2975,-6.3360],[53.2900,-6.3245],[53.2830,-6.3140],[53.2740,-6.3115],[53.2655,-6.3160],[53.2615,-6.3380],[53.2625,-6.3680],[53.2665,-6.4010],[53.2735,-6.4350],[53.2845,-6.4585]],
           avgHouseRent: 3400, houseRange: '€2.950 – €3.750',
           avgAptRent: 2380, aptRange: '€2.200 – €2.600',
           overallAvgRent: 2333, roomRange: '€850 – €980',
@@ -1242,8 +1252,9 @@
           shortCode: 'K78 Lucan',
           mapZone: true,
           lat: 53.3563, lng: -6.4487,
-          labelLat: 53.3719, labelLng: -6.4783,
+          labelLat: 53.3420, labelLng: -6.4735,
           radiusM: 2300, tier: 'value',
+          boundary: [[53.3642,-6.4890],[53.3648,-6.4710],[53.3620,-6.4520],[53.3598,-6.4340],[53.3612,-6.4160],[53.3610,-6.4085],[53.3565,-6.4040],[53.3485,-6.4065],[53.3415,-6.4090],[53.3385,-6.4220],[53.3372,-6.4380],[53.3340,-6.4580],[53.3348,-6.4790],[53.3440,-6.4915],[53.3545,-6.4935]],
           avgHouseRent: 3350, houseRange: '€3.100 – €3.950',
           avgAptRent: 2350, aptRange: '€2.150 – €2.550',
           overallAvgRent: 2375, roomRange: '€820 – €920',
@@ -1265,8 +1276,9 @@
           shortCode: 'D12 Drimnagh',
           mapZone: true,
           lat: 53.3185, lng: -6.3185,
-          labelLat: 53.3156, labelLng: -6.3172,
+          labelLat: 53.3115, labelLng: -6.3000,
           radiusM: 2200, tier: 'mid',
+          boundary: [[53.3325,-6.3640],[53.3320,-6.3470],[53.3320,-6.3320],[53.3335,-6.3110],[53.3328,-6.2980],[53.3325,-6.2880],[53.3292,-6.2775],[53.3225,-6.2800],[53.3160,-6.2825],[53.3095,-6.2845],[53.3035,-6.2865],[53.2985,-6.2970],[53.2965,-6.3080],[53.2968,-6.3230],[53.2975,-6.3360],[53.3030,-6.3440],[53.3095,-6.3530],[53.3135,-6.3595],[53.3184,-6.3682],[53.3250,-6.3665]],
           avgHouseRent: 3450, houseRange: '€3.100 – €3.800',
           avgAptRent: 2450, aptRange: '€2.250 – €2.650',
           overallAvgRent: 2344, roomRange: '€880 – €1.050',
@@ -1277,8 +1289,9 @@
           shortCode: 'D15 Blanch.',
           mapZone: true,
           lat: 53.3881, lng: -6.3756,
-          labelLat: 53.3900, labelLng: -6.3820,
+          labelLat: 53.4020, labelLng: -6.3950,
           radiusM: 2650, tier: 'value',
+          boundary: [[53.3620,-6.4520],[53.3598,-6.4340],[53.3612,-6.4160],[53.3610,-6.4085],[53.3628,-6.3950],[53.3645,-6.3820],[53.3628,-6.3650],[53.3642,-6.3500],[53.3705,-6.3405],[53.3765,-6.3320],[53.3835,-6.3295],[53.3890,-6.3270],[53.3970,-6.3220],[53.4045,-6.3175],[53.4120,-6.3195],[53.4180,-6.3240],[53.4235,-6.3480],[53.4242,-6.3750],[53.4210,-6.4040],[53.4145,-6.4300],[53.4015,-6.4530],[53.3845,-6.4660],[53.3710,-6.4640]],
           avgHouseRent: 3300, houseRange: '€2.950 – €3.650',
           avgAptRent: 2420, aptRange: '€2.200 – €2.650',
           overallAvgRent: 2562, roomRange: '€850 – €980',
@@ -1289,8 +1302,9 @@
           shortCode: 'D11 Glasnevin',
           mapZone: true,
           lat: 53.3766, lng: -6.2599,
-          labelLat: 53.3912, labelLng: -6.2819,
+          labelLat: 53.4060, labelLng: -6.2920,
           radiusM: 2150, tier: 'mid',
+          boundary: [[53.3765,-6.3320],[53.3835,-6.3295],[53.3890,-6.3270],[53.3970,-6.3220],[53.4045,-6.3175],[53.4120,-6.3195],[53.4180,-6.3240],[53.4218,-6.3060],[53.4222,-6.2860],[53.4210,-6.2650],[53.4150,-6.2635],[53.4095,-6.2620],[53.4035,-6.2580],[53.3975,-6.2545],[53.3905,-6.2538],[53.3835,-6.2535],[53.3740,-6.2555],[53.3685,-6.2630],[53.3635,-6.2715],[53.3685,-6.2840],[53.3728,-6.2980],[53.3750,-6.3140]],
           avgHouseRent: 3450, houseRange: '€3.100 – €3.750',
           avgAptRent: 2400, aptRange: '€2.200 – €2.600',
           overallAvgRent: 2436, roomRange: '€860 – €980',
@@ -1312,8 +1326,9 @@
           shortCode: 'D7/D8 Oeste',
           mapZone: true,
           lat: 53.3520, lng: -6.2920,
-          labelLat: 53.3550, labelLng: -6.2980,
+          labelLat: 53.3545, labelLng: -6.3320,
           radiusM: 1850, tier: 'mid',
+          boundary: [[53.3325,-6.3640],[53.3445,-6.3715],[53.3565,-6.3790],[53.3645,-6.3820],[53.3628,-6.3650],[53.3642,-6.3500],[53.3705,-6.3405],[53.3765,-6.3320],[53.3750,-6.3140],[53.3728,-6.2980],[53.3685,-6.2840],[53.3635,-6.2715],[53.3555,-6.2720],[53.3462,-6.2715],[53.3390,-6.2735],[53.3292,-6.2775],[53.3325,-6.2880],[53.3328,-6.2980],[53.3335,-6.3110],[53.3320,-6.3320],[53.3320,-6.3470]],
           avgHouseRent: 3600, houseRange: '€3.200 – €4.100',
           avgAptRent: 2530, aptRange: '€2.350 – €2.780',
           overallAvgRent: 2260, roomRange: '€920 – €1.100',
@@ -1324,8 +1339,9 @@
           shortCode: 'D9 Drumcondra',
           mapZone: true,
           lat: 53.3860, lng: -6.2380,
-          labelLat: 53.4072, labelLng: -6.2450,
+          labelLat: 53.3940, labelLng: -6.2190,
           radiusM: 2100, tier: 'premium',
+          boundary: [[53.3635,-6.2715],[53.3685,-6.2630],[53.3740,-6.2555],[53.3835,-6.2535],[53.3905,-6.2538],[53.3975,-6.2545],[53.4035,-6.2580],[53.4095,-6.2620],[53.4150,-6.2635],[53.4210,-6.2650],[53.4215,-6.2450],[53.4200,-6.2280],[53.4145,-6.2120],[53.4090,-6.2020],[53.3995,-6.1975],[53.3885,-6.1990],[53.3765,-6.2065],[53.3675,-6.2155],[53.3620,-6.2240],[53.3635,-6.2450],[53.3645,-6.2565]],
           avgHouseRent: 3950, houseRange: '€3.500 – €4.950',
           avgAptRent: 2550, aptRange: '€2.350 – €2.800',
           overallAvgRent: 2702, roomRange: '€900 – €1.100',
@@ -1347,8 +1363,9 @@
           shortCode: 'D1/D2 Centro',
           mapZone: true,
           lat: 53.3440, lng: -6.2560,
-          labelLat: 53.3358, labelLng: -6.2322,
+          labelLat: 53.3490, labelLng: -6.2440,
           radiusM: 1750, tier: 'premium',
+          boundary: [[53.3635,-6.2715],[53.3645,-6.2565],[53.3635,-6.2450],[53.3620,-6.2240],[53.3565,-6.2195],[53.3505,-6.2185],[53.3455,-6.2245],[53.3435,-6.2315],[53.3390,-6.2390],[53.3342,-6.2465],[53.3320,-6.2560],[53.3308,-6.2640],[53.3292,-6.2775],[53.3390,-6.2735],[53.3462,-6.2715],[53.3555,-6.2720]],
           avgHouseRent: 4150, houseRange: '€3.700 – €5.200',
           avgAptRent: 2720, aptRange: '€2.450 – €3.100',
           overallAvgRent: 2706, roomRange: '€1.050 – €1.350',
@@ -1359,8 +1376,9 @@
           shortCode: 'D4/D6 Sul',
           mapZone: true,
           lat: 53.3180, lng: -6.2450,
-          labelLat: 53.3160, labelLng: -6.2368,
+          labelLat: 53.3190, labelLng: -6.2280,
           radiusM: 2100, tier: 'premium',
+          boundary: [[53.3292,-6.2775],[53.3308,-6.2640],[53.3320,-6.2560],[53.3342,-6.2465],[53.3390,-6.2390],[53.3435,-6.2315],[53.3455,-6.2245],[53.3420,-6.2140],[53.3355,-6.2065],[53.3260,-6.2045],[53.3185,-6.2015],[53.3110,-6.1970],[53.3045,-6.1930],[53.3025,-6.2070],[53.3020,-6.2220],[53.3038,-6.2460],[53.3042,-6.2660],[53.3035,-6.2865],[53.3095,-6.2845],[53.3160,-6.2825],[53.3225,-6.2800]],
           avgHouseRent: 4550, houseRange: '€3.900 – €5.500',
           avgAptRent: 2860, aptRange: '€2.600 – €3.300',
           overallAvgRent: 3380, roomRange: '€1.100 – €1.400',
@@ -1393,8 +1411,9 @@
           shortCode: 'D14/D18 Sul',
           mapZone: true,
           lat: 53.2780, lng: -6.2280,
-          labelLat: 53.2780, labelLng: -6.2280,
+          labelLat: 53.2740, labelLng: -6.2260,
           radiusM: 2500, tier: 'premium',
+          boundary: [[53.2965,-6.3080],[53.2985,-6.2970],[53.3035,-6.2865],[53.3042,-6.2660],[53.3038,-6.2460],[53.3020,-6.2220],[53.3025,-6.2070],[53.3045,-6.1930],[53.2965,-6.1815],[53.2860,-6.1715],[53.2735,-6.1655],[53.2595,-6.1670],[53.2495,-6.1820],[53.2485,-6.2080],[53.2525,-6.2380],[53.2595,-6.2690],[53.2665,-6.2960],[53.2740,-6.3115],[53.2830,-6.3140],[53.2900,-6.3245],[53.2975,-6.3360],[53.2968,-6.3230]],
           avgHouseRent: 3920, houseRange: '€3.450 – €4.550',
           avgAptRent: 2690, aptRange: '€2.450 – €3.000',
           overallAvgRent: 3070, roomRange: '€950 – €1.150',
@@ -1405,8 +1424,9 @@
           shortCode: 'Swords / K67',
           mapZone: true,
           lat: 53.4597, lng: -6.2181,
-          labelLat: 53.4597, labelLng: -6.2181,
+          labelLat: 53.4590, labelLng: -6.2230,
           radiusM: 2600, tier: 'value',
+          boundary: [[53.4385,-6.2520],[53.4362,-6.2320],[53.4368,-6.2100],[53.4415,-6.1880],[53.4525,-6.1810],[53.4645,-6.1845],[53.4745,-6.1960],[53.4810,-6.2160],[53.4805,-6.2390],[53.4745,-6.2580],[53.4625,-6.2665],[53.4485,-6.2630]],
           avgHouseRent: 3350, houseRange: '€3.000 – €3.750',
           avgAptRent: 2390, aptRange: '€2.150 – €2.600',
           overallAvgRent: 2439, roomRange: '€840 – €960',
@@ -2859,13 +2879,20 @@
       }
 
       function getZoneTierStyle(tier) {
+        const isDark = Boolean(document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('dark'));
         if (tier === 'value') {
-          return { hex: '#16a34a', colorVar: '--success', badge: 'Sweet Spot Sublocação' };
+          return isDark
+            ? { hex: '#22c55e', fillHex: '#22c55e', colorVar: '--success', badge: 'Sweet Spot Sublocação' }
+            : { hex: '#15803d', fillHex: '#16a34a', colorVar: '--success', badge: 'Sweet Spot Sublocação' };
         }
         if (tier === 'premium') {
-          return { hex: '#d97706', colorVar: '--warning', badge: 'Ticket Alto' };
+          return isDark
+            ? { hex: '#f59e0b', fillHex: '#f59e0b', colorVar: '--warning', badge: 'Ticket Alto' }
+            : { hex: '#b45309', fillHex: '#d97706', colorVar: '--warning', badge: 'Ticket Alto' };
         }
-        return { hex: '#2563eb', colorVar: '--primary', badge: 'Faixa Intermediária' };
+        return isDark
+          ? { hex: '#3b82f6', fillHex: '#3b82f6', colorVar: '--primary', badge: 'Faixa Intermediária' }
+          : { hex: '#1d4ed8', fillHex: '#2563eb', colorVar: '--primary', badge: 'Faixa Intermediária' };
       }
 
       function buildZonePopupHtml(areaKey, zone, portfolioCount) {
@@ -2938,12 +2965,64 @@
         };
       }
 
+      function getZonePolygonStyle(tierStyle, isActive, isHovered, hasOtherSelection) {
+        const stroke = tierStyle ? tierStyle.hex : '#1d4ed8';
+        const fill = (tierStyle && (tierStyle.fillHex || tierStyle.hex)) || stroke;
+        if (isActive) {
+          return {
+            color: stroke,
+            fillColor: fill,
+            weight: 3.6,
+            opacity: 1,
+            fillOpacity: 0.26,
+            dashArray: null
+          };
+        }
+        if (isHovered) {
+          return {
+            color: stroke,
+            fillColor: fill,
+            weight: 3.2,
+            opacity: 0.96,
+            fillOpacity: 0.23,
+            dashArray: null
+          };
+        }
+        if (hasOtherSelection) {
+          return {
+            color: stroke,
+            fillColor: fill,
+            weight: 1.5,
+            opacity: 0.45,
+            fillOpacity: 0.06,
+            dashArray: null
+          };
+        }
+        return {
+          color: stroke,
+          fillColor: fill,
+          weight: 2.25,
+          opacity: 0.88,
+          fillOpacity: 0.14,
+          dashArray: null
+        };
+      }
+
       function syncZonePinActiveStyles() {
+        const hasSelection = Boolean(selectedMapAreaKey);
+        const frontQueueHovered = [];
+        const frontQueueActive = [];
         Object.keys(zoneMarkersByArea).forEach(function (key) {
           const item = zoneMarkersByArea[key];
           if (!item) return;
           const isActive = selectedMapAreaKey === key;
+          const isHovered = !isActive && hoveredMapAreaKey === key;
+          const tierStyle = getZoneTierStyle((DUBLIN_AREAS[key] && DUBLIN_AREAS[key].tier) || 'mid');
+          item.tierStyle = tierStyle;
           item.active = isActive;
+          item.hovered = isHovered;
+
+          const pinCls = 'pin-zone' + (isActive ? ' pin-zone-active' : (isHovered ? ' pin-zone-hover' : ''));
           if (item.marker) {
             if (typeof item.marker.getElement === 'function') {
               const el = item.marker.getElement();
@@ -2951,27 +3030,34 @@
                 const pin = el.querySelector('.pin-zone');
                 if (pin && pin.classList) {
                   pin.classList.toggle('pin-zone-active', isActive);
+                  pin.classList.toggle('pin-zone-hover', isHovered);
                 }
               }
             }
             if (item.marker.options && item.marker.options.icon && item.marker.options.icon.options && typeof item.marker.options.icon.options.html === 'string') {
-              const rawHtml = item.marker.options.icon.options.html;
-              item.marker.options.icon.options.html = isActive
-                ? rawHtml.replace('class="pin-zone"', 'class="pin-zone pin-zone-active"')
-                : rawHtml.replace('class="pin-zone pin-zone-active"', 'class="pin-zone"');
+              item.marker.options.icon.options.html = item.marker.options.icon.options.html.replace(/class="pin-zone[^"]*"/, 'class="' + pinCls + '"');
             }
             if (typeof item.marker.setZIndexOffset === 'function') {
-              item.marker.setZIndexOffset(isActive ? 450 : 150);
+              item.marker.setZIndexOffset(isActive ? 450 : (isHovered ? 350 : 150));
             }
           }
-          if (item.circle && typeof item.circle.setStyle === 'function') {
-            item.circle.setStyle({
-              weight: isActive ? 2.5 : 1.5,
-              opacity: isActive ? 0.9 : 0.55,
-              fillOpacity: isActive ? 0.16 : 0.08
-            });
+
+          const shapeLayer = item.polygon || item.circle;
+          if (shapeLayer) {
+            if (typeof shapeLayer.setStyle === 'function') {
+              shapeLayer.setStyle(getZonePolygonStyle(tierStyle, isActive, isHovered, hasSelection && !isActive));
+            }
+            if (typeof shapeLayer.bringToFront === 'function') {
+              if (isActive) {
+                frontQueueActive.push(shapeLayer);
+              } else if (isHovered) {
+                frontQueueHovered.push(shapeLayer);
+              }
+            }
           }
         });
+        frontQueueHovered.forEach(function (layer) { layer.bringToFront(); });
+        frontQueueActive.forEach(function (layer) { layer.bringToFront(); });
       }
 
       function getFilteredAreaListings(areaKey, zone) {
@@ -3243,6 +3329,7 @@
           zoneSel.value = mapZoneMode;
         }
         if (mapZoneMode === 'off') {
+          hoveredMapAreaKey = null;
           lastMapCounts.zones = 0;
           return 0;
         }
@@ -3252,6 +3339,7 @@
           const k = num(val) / 1000;
           return '€' + k.toFixed(1).replace('.', ',') + 'k';
         };
+        const hasSelection = Boolean(selectedMapAreaKey);
         Object.keys(DUBLIN_AREAS).forEach(function (areaKey) {
           const z = DUBLIN_AREAS[areaKey];
           if (!z || z.mapZone === false || !Number.isFinite(z.lat) || !Number.isFinite(z.lng)) return;
@@ -3260,28 +3348,49 @@
 
           const tierStyle = getZoneTierStyle(z.tier);
           const isActive = selectedMapAreaKey === areaKey;
+          const isHovered = !isActive && hoveredMapAreaKey === areaKey;
           const onAreaClick = function (e) {
             if (e && typeof L !== 'undefined' && L.DomEvent && typeof L.DomEvent.stopPropagation === 'function') {
               L.DomEvent.stopPropagation(e);
             }
             window.openAreaRentalsMenu(areaKey);
           };
-
-          let circleObj = null;
-          if (typeof L.circle === 'function') {
-            circleObj = L.circle([z.lat, z.lng], {
-              radius: z.radiusM || 2000,
-              color: tierStyle.hex,
-              weight: isActive ? 2.5 : 1.5,
-              opacity: isActive ? 0.9 : 0.55,
-              dashArray: '5 5',
-              fillColor: tierStyle.hex,
-              fillOpacity: isActive ? 0.16 : 0.08
-            });
-            if (typeof circleObj.on === 'function') {
-              circleObj.on('click', onAreaClick);
+          const onAreaOver = function () {
+            if (hoveredMapAreaKey !== areaKey) {
+              hoveredMapAreaKey = areaKey;
+              syncZonePinActiveStyles();
             }
-            circleObj.addTo(mapZonesLayerGroup);
+          };
+          const onAreaOut = function () {
+            if (hoveredMapAreaKey === areaKey) {
+              hoveredMapAreaKey = null;
+              syncZonePinActiveStyles();
+            }
+          };
+
+          const polyStyle = getZonePolygonStyle(tierStyle, isActive, isHovered, hasSelection && !isActive);
+          let polyObj = null;
+          if (Array.isArray(z.boundary) && z.boundary.length >= 3 && typeof L.polygon === 'function') {
+            polyObj = L.polygon(z.boundary, Object.assign({
+              lineJoin: 'round',
+              lineCap: 'round',
+              smoothFactor: 1.0,
+              interactive: true,
+              className: 'zone-boundary-poly'
+            }, polyStyle));
+          } else if (typeof L.circle === 'function') {
+            polyObj = L.circle([z.lat, z.lng], Object.assign({
+              radius: z.radiusM || 2000,
+              dashArray: '5 5'
+            }, polyStyle));
+          }
+          if (polyObj) {
+            if (typeof polyObj.on === 'function') {
+              polyObj.on('click', onAreaClick);
+              polyObj.on('mouseover', onAreaOver);
+              polyObj.on('mouseout', onAreaOut);
+            }
+            polyObj.addTo(mapZonesLayerGroup);
           }
 
           const badgeLat = Number.isFinite(z.labelLat) ? z.labelLat : z.lat;
@@ -3297,7 +3406,7 @@
             priceLineHtml = '<span class="font-mono text-[var(--muted-foreground)]">C <strong class="text-[var(--foreground)]">' + esc(housePriceStr) + '</strong> · A <strong class="text-[var(--foreground)]">' + esc(aptPriceStr) + '</strong></span>';
           }
 
-          const zonePinCls = isActive ? 'pin-zone pin-zone-active' : 'pin-zone';
+          const zonePinCls = 'pin-zone' + (isActive ? ' pin-zone-active' : (isHovered ? ' pin-zone-hover' : ''));
           const zoneHtml = '<div class="' + zonePinCls + '" style="border-color: color-mix(in srgb, var(' + tierStyle.colorVar + ') 42%, var(--border));">' +
             '<div class="inline-flex items-center gap-1.5 font-semibold">' +
               '<span class="pin-dot" style="background-color: var(' + tierStyle.colorVar + ');"></span>' +
@@ -3312,16 +3421,19 @@
             iconAnchor: [0, 0],
             popupAnchor: [0, -14]
           });
-          const zoneMarker = L.marker([badgeLat, badgeLng], { icon: zoneIcon, zIndexOffset: isActive ? 450 : 150 });
+          const zoneMarker = L.marker([badgeLat, badgeLng], { icon: zoneIcon, zIndexOffset: isActive ? 450 : (isHovered ? 350 : 150) });
           if (typeof zoneMarker.on === 'function') {
             zoneMarker.on('click', onAreaClick);
+            zoneMarker.on('mouseover', onAreaOver);
+            zoneMarker.on('mouseout', onAreaOut);
           }
           zoneMarker.addTo(mapZonesLayerGroup);
           zoneMarkersByArea[areaKey] = {
             marker: zoneMarker,
-            circle: circleObj,
+            polygon: polyObj,
             tierStyle: tierStyle,
-            active: isActive
+            active: isActive,
+            hovered: isHovered
           };
         });
 
@@ -3329,6 +3441,8 @@
         if (selectedMapAreaKey) {
           syncZonePinActiveStyles();
           renderAreaRentalsMenu();
+        } else if (hoveredMapAreaKey) {
+          syncZonePinActiveStyles();
         }
         return zoneCount;
       }
@@ -3778,6 +3892,9 @@
         } catch (e) {}
         updateThemeLabel();
         updateMapThemeTile();
+        if (dublinMap && mapZoneMode !== 'off') {
+          syncZonePinActiveStyles();
+        }
       };
 
       function shiftYearMonth(ym, delta) {
