@@ -309,6 +309,20 @@
       color: #f8fafc;
       backdrop-filter: blur(4px);
     }
+    @keyframes oppSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .opp-spin {
+      animation: oppSpin 0.9s linear infinite;
+    }
+    @keyframes oppLivePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .opp-live-pulse {
+      animation: oppLivePulse 2s ease-in-out infinite;
+    }
     @media print { .no-print { display: none !important; } }
   </style>
 </head>
@@ -931,6 +945,25 @@
 
     <!-- TAB 6: OPORTUNIDADES -->
     <section id="tab-opportunities" class="hidden space-y-6">
+      <!-- REAL-TIME MARKET TELEMETRY BAR -->
+      <div id="opp-live-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+          <span id="opp-live-dot" class="w-2.5 h-2.5 rounded-full shrink-0 opp-live-pulse" style="background-color: var(--primary);"></span>
+          <span id="opp-live-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold pill-subtle text-[var(--primary)]">Sincronizando...</span>
+          <span id="opp-live-meta" class="text-xs text-[var(--muted-foreground)] truncate">Conectando ao feed MyHome.ie + API oficial CSO/RTB ao vivo...</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="btn-opp-refresh" onclick="refreshLiveOpportunities(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition">
+            <svg id="icon-opp-refresh" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span>Atualizar agora</span>
+          </button>
+          <a href="https://github.com/leonardogtcruz1/painel-casas/actions/workflows/sync-opportunities.yml" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] transition">Forçar sync no GitHub ↗</a>
+        </div>
+      </div>
+
       <!-- TOP KPI STRIP -->
       <div id="opp-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
@@ -939,13 +972,14 @@
         <div class="p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[var(--border)]">
           <div class="space-y-0.5">
             <h2 class="text-sm sm:text-base font-semibold tracking-tight">Mapa de Oportunidades — Fronteiras &amp; Valores por Bairro</h2>
-            <p id="opp-map-summary" class="text-xs text-[var(--muted-foreground)]">12 bairros demarcados · 38 imóveis verificados no Daft.ie · clique em um bairro para simular quartos</p>
+            <p id="opp-map-summary" class="text-xs text-[var(--muted-foreground)]">12 bairros demarcados · carregando estoque em tempo real · clique em um bairro para simular quartos</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <select id="opp-zone-mode" onchange="setMapZoneMode(this.value)" aria-label="Modo de valores por bairro" class="rounded-lg px-2.5 py-1.5 text-xs font-medium">
               <option value="both">Áreas: Casas &amp; Aptos</option>
               <option value="houses">Áreas: Média Casas (3–4q)</option>
               <option value="apartments">Áreas: Média Aptos (2q)</option>
+              <option value="rtb">Áreas: Índice Oficial RTB (CSO)</option>
             </select>
             <button type="button" onclick="fitOppMap()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] transition">
               Centralizar Dublin
@@ -2212,6 +2246,45 @@
         ]
       };
 
+      const BASELINE_DUBLIN_AREAS = JSON.parse(JSON.stringify(DUBLIN_AREAS));
+      const BASELINE_DUBLIN_AREA_LISTINGS = JSON.parse(JSON.stringify(DUBLIN_AREA_LISTINGS));
+
+      const LIVE_FEED_RAW_URL = 'https://raw.githubusercontent.com/leonardogtcruz1/painel-casas/main/data/opportunities.json';
+      const LIVE_FEED_LOCAL_URL = './data/opportunities.json';
+      const CSO_META_URL = 'https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadMetadata/RIQ02/JSON-stat/2.0/en';
+      const CSO_RPC_URL = 'https://ws.cso.ie/public/api.jsonrpc';
+      const LIVE_OPP_CACHE_KEY = 'dublin_sublet_live_opp_v1';
+
+      const CSO_AREA_CODES = {
+        'd22-clondalkin': ['139400'],
+        'd24-tallaght': ['140100', '139700', '139800'],
+        'd22-lucan': ['121900'],
+        'd12-crumlin': ['132900', '133200', '133000', '133100', '131900'],
+        'd15-blanchardstown': ['135200', '135400', '135600', '136000', '135300'],
+        'd11-glasnevin': ['132300', '132200', '131500'],
+        'd7-smithfield': ['129700', '130300', '129300', '129800', '130500'],
+        'd9-drumcondra': ['131600', '131200', '131500', '125300'],
+        'd2-city-south': ['123500', '123700', '124100', '124800'],
+        'd4-d6-south': ['126200', '126300', '128300', '128100', '126800'],
+        'd18-sandyford': ['138600', '136600', '136800', '137900', '138300'],
+        'swords': ['123300', '122100', '122400', '121300']
+      };
+
+      const DUBLIN_AREA_MYHOME_SEARCH = {
+        'd22-clondalkin': 'https://www.myhome.ie/rentals/dublin-22/property-to-rent',
+        'd22-lucan': 'https://www.myhome.ie/rentals/dublin/lucan/property-to-rent',
+        'd24-tallaght': 'https://www.myhome.ie/rentals/dublin-24/property-to-rent',
+        'd15-blanchardstown': 'https://www.myhome.ie/rentals/dublin-15/property-to-rent',
+        'd12-crumlin': 'https://www.myhome.ie/rentals/dublin-12/property-to-rent',
+        'd11-glasnevin': 'https://www.myhome.ie/rentals/dublin-11/property-to-rent',
+        'd7-smithfield': 'https://www.myhome.ie/rentals/dublin-7/property-to-rent',
+        'd9-drumcondra': 'https://www.myhome.ie/rentals/dublin-9/property-to-rent',
+        'd2-city-south': 'https://www.myhome.ie/rentals/dublin-2/property-to-rent',
+        'd4-d6-south': 'https://www.myhome.ie/rentals/dublin-4/property-to-rent',
+        'd18-sandyford': 'https://www.myhome.ie/rentals/dublin-18/property-to-rent',
+        'swords': 'https://www.myhome.ie/rentals/dublin/swords/property-to-rent'
+      };
+
       function inferDublinAreaKey(name) {
         const s = String(name || '').toLowerCase();
         if (s.includes('clondalkin')) return 'd22-clondalkin';
@@ -2566,6 +2639,445 @@
       }
 
       let state = loadState();
+
+      const liveOppStatus = {
+        state: 'idle',
+        inFlight: false,
+        lastFetchedAt: 0,
+        cachedAt: 0,
+        feedUpdatedAt: null,
+        csoQuarter: null,
+        csoUpdated: null,
+        csoDublinOverall: null,
+        feedLiveOk: false,
+        csoLiveOk: false,
+        totalMarketListings: 0,
+        opportunitiesCount: 0,
+        errorMsg: ''
+      };
+      let activeRefreshPromise = null;
+
+      function formatShortTimePt(isoOrMs) {
+        if (!isoOrMs) return '';
+        const d = new Date(isoOrMs);
+        if (isNaN(d.getTime())) return '';
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return dd + '/' + mm + ' ' + hh + ':' + mi;
+      }
+
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        if (typeof fetch !== 'function') {
+          throw new Error('fetch API indisponível');
+        }
+        let timer = null;
+        let opts = options || {};
+        if (typeof AbortController === 'function' && timeoutMs > 0) {
+          const ctrl = new AbortController();
+          timer = setTimeout(function () { ctrl.abort(); }, timeoutMs);
+          opts = Object.assign({}, opts, { signal: ctrl.signal });
+        }
+        try {
+          return await fetch(url, opts);
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      function parseCsoRiq02Response(r, areaCodesMap) {
+        if (!r || !r.dimension || !Array.isArray(r.value)) return null;
+        const codesMap = areaCodesMap || CSO_AREA_CODES;
+        const qDim = r.dimension['TLIST(Q1)'];
+        const bDim = r.dimension['C02970V03592'];
+        const tDim = r.dimension['C02969V03591'];
+        const lDim = r.dimension['C03004V03625'];
+        if (!qDim || !bDim || !tDim || !lDim) return null;
+
+        const qIdx = (qDim.category && qDim.category.index) || [];
+        const qLabels = (qDim.category && qDim.category.label) || {};
+        const quarterKey = qIdx[0];
+        const quarterLabel = (quarterKey && qLabels[quarterKey]) || quarterKey || '';
+
+        const bedsIdx = (bDim.category && bDim.category.index) || [];
+        const typesIdx = (tDim.category && tDim.category.index) || [];
+        const locsIdx = (lDim.category && lDim.category.index) || [];
+        const sT = typesIdx.length;
+        const sL = locsIdx.length;
+
+        const getCell = function (bedCode, typeCode, locCode) {
+          const bi = bedsIdx.indexOf(bedCode);
+          const ti = typesIdx.indexOf(typeCode);
+          const li = locsIdx.indexOf(locCode);
+          if (bi < 0 || ti < 0 || li < 0) return null;
+          const val = r.value[(bi * sT + ti) * sL + li];
+          return (typeof val === 'number' && Number.isFinite(val)) ? val : null;
+        };
+
+        const dublinAll = getCell('-', '-', '120500');
+        const dublinHouse = getCell('03', '-', '120500') || getCell('-', '02', '120500');
+        const dublinApt = getCell('02', '04', '120500');
+        const avgOrNull = function (arr) {
+          return arr.length > 0 ? Math.round(arr.reduce(function (a, b) { return a + b; }, 0) / arr.length) : null;
+        };
+
+        const areas = {};
+        Object.keys(codesMap).forEach(function (areaKey) {
+          const codes = codesMap[areaKey] || [];
+          const allVals = codes.map(function (c) { return getCell('-', '-', c); }).filter(function (v) { return v !== null; });
+          const houseVals = codes.map(function (c) {
+            const v3 = getCell('03', '-', c);
+            if (v3 !== null) return v3;
+            const vSemi = getCell('-', '02', c);
+            if (vSemi !== null) return vSemi;
+            return getCell('-', '03', c);
+          }).filter(function (v) { return v !== null; });
+          const aptVals = codes.map(function (c) { return getCell('02', '04', c); }).filter(function (v) { return v !== null; });
+
+          areas[areaKey] = {
+            rtbAvgRent: avgOrNull(allVals) || (dublinAll ? Math.round(dublinAll) : null),
+            rtbHouseAvg: avgOrNull(houseVals) || (dublinHouse ? Math.round(dublinHouse) : null),
+            rtbAptAvg: avgOrNull(aptVals) || (dublinApt ? Math.round(dublinApt) : null),
+            rtbQuarter: quarterLabel
+          };
+        });
+
+        return {
+          quarter: quarterLabel,
+          updated: r.updated || null,
+          dublinOverall: dublinAll ? Math.round(dublinAll) : null,
+          areas: areas
+        };
+      }
+
+      async function fetchLiveCsoRtb() {
+        const metaRes = await fetchWithTimeout(CSO_META_URL, { cache: 'no-store' }, 9000);
+        if (!metaRes || !metaRes.ok) {
+          throw new Error('CSO metadata HTTP ' + (metaRes ? metaRes.status : 'error'));
+        }
+        const meta = await metaRes.json();
+        const qIdx = (meta && meta.dimension && meta.dimension['TLIST(Q1)'] && meta.dimension['TLIST(Q1)'].category && meta.dimension['TLIST(Q1)'].category.index) || [];
+        const latestQ = qIdx[qIdx.length - 1];
+        if (!latestQ) throw new Error('CSO quarter not found');
+
+        const locCodes = Array.from(new Set([].concat.apply(['120500'], Object.keys(CSO_AREA_CODES).map(function (k) { return CSO_AREA_CODES[k]; }))));
+        const rpcRes = await fetchWithTimeout(CSO_RPC_URL, {
+          method: 'POST',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            method: 'PxStat.Data.Cube_API.ReadDataset',
+            params: {
+              class: 'query',
+              id: ['TLIST(Q1)', 'C03004V03625'],
+              dimension: {
+                'TLIST(Q1)': { category: { index: [latestQ] } },
+                'C03004V03625': { category: { index: locCodes } }
+              },
+              extension: {
+                pivot: null,
+                codes: false,
+                language: { code: 'en' },
+                format: { type: 'JSON-stat', version: '2.0' },
+                matrix: 'RIQ02'
+              },
+              version: '2.0'
+            },
+            id: 1
+          })
+        }, 12000);
+
+        if (!rpcRes || !rpcRes.ok) {
+          throw new Error('CSO dataset HTTP ' + (rpcRes ? rpcRes.status : 'error'));
+        }
+        const rpcJson = await rpcRes.json();
+        if (!rpcJson || rpcJson.error || !rpcJson.result) {
+          throw new Error('CSO RPC payload inválido');
+        }
+        return parseCsoRiq02Response(rpcJson.result, CSO_AREA_CODES);
+      }
+
+      async function fetchLiveMarketFeed() {
+        const bust = '?t=' + Date.now();
+        try {
+          const resRaw = await fetchWithTimeout(LIVE_FEED_RAW_URL + bust, { cache: 'no-store' }, 9000);
+          if (resRaw && resRaw.ok) {
+            const jsonRaw = await resRaw.json();
+            if (jsonRaw && jsonRaw.areas && jsonRaw.listingsByArea) return jsonRaw;
+          }
+        } catch (e) {}
+        const resLocal = await fetchWithTimeout(LIVE_FEED_LOCAL_URL + bust, { cache: 'no-store' }, 7000);
+        if (!resLocal || !resLocal.ok) {
+          throw new Error('Market feed HTTP ' + (resLocal ? resLocal.status : 'error'));
+        }
+        const jsonLocal = await resLocal.json();
+        if (!jsonLocal || !jsonLocal.areas || !jsonLocal.listingsByArea) {
+          throw new Error('Market feed JSON inválido');
+        }
+        return jsonLocal;
+      }
+
+      function recomputeZoneAveragesFromListings(areaKey) {
+        const z = DUBLIN_AREAS[areaKey];
+        const items = DUBLIN_AREA_LISTINGS[areaKey] || [];
+        if (!z || items.length === 0) return;
+        const isHouseItem = function (x) {
+          return !/apartamento|apartment|studio|flat/i.test(String(x.propertyType || ''));
+        };
+        const houseRents = items.filter(isHouseItem).map(function (x) { return num(x.rent); }).filter(function (v) { return v > 0; });
+        const aptRents = items.filter(function (x) { return !isHouseItem(x); }).map(function (x) { return num(x.rent); }).filter(function (v) { return v > 0; });
+        if ((!z.avgHouseRent || z.avgHouseRent <= 0) && houseRents.length > 0) {
+          z.avgHouseRent = Math.round((houseRents.reduce(function (a, b) { return a + b; }, 0) / houseRents.length) / 5) * 5;
+        }
+        if ((!z.avgAptRent || z.avgAptRent <= 0) && aptRents.length > 0) {
+          z.avgAptRent = Math.round((aptRents.reduce(function (a, b) { return a + b; }, 0) / aptRents.length) / 5) * 5;
+        }
+      }
+
+      function readCachedLiveOpp() {
+        try {
+          if (typeof localStorage !== 'undefined') {
+            const raw = localStorage.getItem(LIVE_OPP_CACHE_KEY);
+            if (raw) return JSON.parse(raw);
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function writeCachedLiveOpp(feedData, csoData) {
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(LIVE_OPP_CACHE_KEY, JSON.stringify({
+              feedData: feedData || null,
+              csoData: csoData || null,
+              cachedAt: Date.now()
+            }));
+          }
+        } catch (e) {}
+      }
+
+      function applyLiveMarketPayload(feedData, csoData, opts) {
+        const options = opts || {};
+        const zoneKeys = Object.keys(BASELINE_DUBLIN_AREAS);
+
+        zoneKeys.forEach(function (areaKey) {
+          const base = JSON.parse(JSON.stringify(BASELINE_DUBLIN_AREAS[areaKey]));
+          const feedArea = (feedData && feedData.areas && feedData.areas[areaKey]) || null;
+          const csoArea = (csoData && csoData.areas && csoData.areas[areaKey]) || null;
+
+          if (feedArea) {
+            if (num(feedArea.avgHouseRent) > 0) base.avgHouseRent = num(feedArea.avgHouseRent);
+            if (feedArea.houseRange) base.houseRange = feedArea.houseRange;
+            if (num(feedArea.avgAptRent) > 0) base.avgAptRent = num(feedArea.avgAptRent);
+            if (feedArea.aptRange) base.aptRange = feedArea.aptRange;
+            if (num(feedArea.overallAvgRent) > 0) base.overallAvgRent = num(feedArea.overallAvgRent);
+            if (feedArea.liveHouseCount != null) base.liveHouseCount = num(feedArea.liveHouseCount);
+            if (feedArea.liveAptCount != null) base.liveAptCount = num(feedArea.liveAptCount);
+            if (feedArea.liveTotalCount != null) base.liveTotalCount = num(feedArea.liveTotalCount);
+            if (feedArea.rtbAvgRent != null) base.rtbAvgRent = num(feedArea.rtbAvgRent);
+            if (feedArea.rtbHouseAvg != null) base.rtbHouseAvg = num(feedArea.rtbHouseAvg);
+            if (feedArea.rtbAptAvg != null) base.rtbAptAvg = num(feedArea.rtbAptAvg);
+            if (feedArea.rtbQuarter) base.rtbQuarter = feedArea.rtbQuarter;
+            if (num(feedArea.liveHouseCount) >= 3 && num(feedArea.avgHouseRent) > 0) {
+              const hAvg = num(feedArea.avgHouseRent);
+              base.tier = hAvg <= 3450 ? 'value' : (hAvg <= 3900 ? 'mid' : 'premium');
+            }
+          }
+
+          if (csoArea) {
+            if (csoArea.rtbAvgRent != null) base.rtbAvgRent = num(csoArea.rtbAvgRent);
+            if (csoArea.rtbHouseAvg != null) base.rtbHouseAvg = num(csoArea.rtbHouseAvg);
+            if (csoArea.rtbAptAvg != null) base.rtbAptAvg = num(csoArea.rtbAptAvg);
+            if (csoArea.rtbQuarter) base.rtbQuarter = csoArea.rtbQuarter;
+          }
+
+          DUBLIN_AREAS[areaKey] = base;
+
+          const liveList = (feedData && feedData.listingsByArea && Array.isArray(feedData.listingsByArea[areaKey]))
+            ? feedData.listingsByArea[areaKey]
+            : null;
+          if (liveList && liveList.length > 0) {
+            DUBLIN_AREA_LISTINGS[areaKey] = JSON.parse(JSON.stringify(liveList));
+          } else if (BASELINE_DUBLIN_AREA_LISTINGS[areaKey]) {
+            DUBLIN_AREA_LISTINGS[areaKey] = JSON.parse(JSON.stringify(BASELINE_DUBLIN_AREA_LISTINGS[areaKey]));
+          }
+
+          recomputeZoneAveragesFromListings(areaKey);
+        });
+
+        const totalOpps = zoneKeys.reduce(function (sum, k) {
+          const z = DUBLIN_AREAS[k];
+          if (!z || z.mapZone === false) return sum;
+          return sum + ((DUBLIN_AREA_LISTINGS[k] && DUBLIN_AREA_LISTINGS[k].length) || 0);
+        }, 0);
+
+        liveOppStatus.opportunitiesCount = totalOpps;
+        liveOppStatus.totalMarketListings = (feedData && feedData.sources && feedData.sources.listings && num(feedData.sources.listings.totalDublinListings)) || totalOpps;
+        liveOppStatus.feedUpdatedAt = (feedData && feedData.updatedAt) || null;
+        liveOppStatus.csoQuarter = (csoData && csoData.quarter) || (feedData && feedData.sources && feedData.sources.officialIndex && feedData.sources.officialIndex.quarter) || null;
+        liveOppStatus.csoUpdated = (csoData && csoData.updated) || (feedData && feedData.sources && feedData.sources.officialIndex && feedData.sources.officialIndex.updated) || null;
+        liveOppStatus.csoDublinOverall = (csoData && csoData.dublinOverall) || (feedData && feedData.sources && feedData.sources.officialIndex && feedData.sources.officialIndex.dublinOverall) || null;
+        if (!options.skipPersist) {
+          writeCachedLiveOpp(feedData, csoData);
+        }
+
+        if (!options.silentRender) {
+          const activeEl = (typeof document !== 'undefined' && document.activeElement) ? document.activeElement : null;
+          const gridEl = document.getElementById('opp-listings-grid');
+          const isEditingGrid = Boolean(activeEl && gridEl && typeof gridEl.contains === 'function' && gridEl.contains(activeEl) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT'));
+          if (isEditingGrid && !options.forceRerenderCards) {
+            const pm = computePortfolioMetrics(state);
+            const dataset = getOpportunitiesDataset(pm);
+            renderOppKpis(dataset, pm);
+            renderOppAreaHeader(dataset);
+            renderOppComparisonTable(dataset, pm);
+            renderOppMapZones();
+            renderOppLiveBar();
+          } else {
+            renderOpportunitiesTab();
+          }
+        }
+      }
+
+      function renderOppLiveBar() {
+        const dotEl = document.getElementById('opp-live-dot');
+        const badgeEl = document.getElementById('opp-live-badge');
+        const metaEl = document.getElementById('opp-live-meta');
+        const iconEl = document.getElementById('icon-opp-refresh');
+        const mapSumEl = document.getElementById('opp-map-summary');
+
+        const zoneKeys = typeof getAllOpportunityZoneKeys === 'function' ? getAllOpportunityZoneKeys() : Object.keys(DUBLIN_AREAS).filter(function (k) { return DUBLIN_AREAS[k] && DUBLIN_AREAS[k].mapZone !== false; });
+        const totalOpps = zoneKeys.reduce(function (s, k) {
+          return s + ((DUBLIN_AREA_LISTINGS[k] && DUBLIN_AREA_LISTINGS[k].length) || 0);
+        }, 0);
+        const totalMkt = liveOppStatus.totalMarketListings || totalOpps;
+
+        if (mapSumEl) {
+          const srcSummary = (liveOppStatus.state === 'live' || liveOppStatus.feedUpdatedAt)
+            ? (totalOpps + ' oportunidades selecionadas (' + totalMkt + ' imóveis ativos em Dublin)')
+            : (totalOpps + ' imóveis de referência carregados');
+          mapSumEl.textContent = zoneKeys.length + ' bairros demarcados · ' + srcSummary + ' · clique em um bairro para simular quartos';
+        }
+
+        if (!badgeEl || !metaEl) return;
+
+        if (iconEl && iconEl.classList) {
+          iconEl.classList.toggle('opp-spin', liveOppStatus.state === 'loading');
+        }
+        if (dotEl && dotEl.classList) {
+          dotEl.classList.toggle('opp-live-pulse', liveOppStatus.state === 'loading' || liveOppStatus.state === 'live');
+        }
+
+        if (liveOppStatus.state === 'loading') {
+          if (dotEl) dotEl.style.backgroundColor = 'var(--primary)';
+          badgeEl.textContent = 'Sincronizando...';
+          badgeEl.style.color = 'var(--primary)';
+          metaEl.textContent = 'Buscando valores e médias atualizados (MyHome.ie + API oficial CSO/RTB)...';
+          return;
+        }
+
+        const feedTimeStr = formatShortTimePt(liveOppStatus.feedUpdatedAt);
+        const fetchTimeStr = formatShortTimePt(liveOppStatus.lastFetchedAt || liveOppStatus.cachedAt);
+        const csoTxt = liveOppStatus.csoQuarter
+          ? ('Índice RTB ' + liveOppStatus.csoQuarter + (liveOppStatus.csoDublinOverall ? (' (Dublin méd. ' + eur(liveOppStatus.csoDublinOverall) + ')') : ''))
+          : '';
+
+        if (liveOppStatus.state === 'live') {
+          if (dotEl) dotEl.style.backgroundColor = 'var(--success)';
+          badgeEl.textContent = 'Ao vivo · Tempo real';
+          badgeEl.style.color = 'var(--success)';
+          metaEl.textContent = [
+            'Checado às ' + (fetchTimeStr || 'agora'),
+            totalMkt + ' imóveis em Dublin (feed ' + (feedTimeStr || 'recente') + ')',
+            csoTxt
+          ].filter(Boolean).join(' · ');
+        } else if (liveOppStatus.state === 'cached') {
+          if (dotEl) dotEl.style.backgroundColor = 'var(--warning)';
+          badgeEl.textContent = 'Cache local';
+          badgeEl.style.color = 'var(--warning)';
+          metaEl.textContent = [
+            'Dados salvos em ' + (fetchTimeStr || 'sessão anterior'),
+            totalMkt + ' imóveis em Dublin',
+            csoTxt
+          ].filter(Boolean).join(' · ');
+        } else {
+          if (dotEl) dotEl.style.backgroundColor = 'var(--muted-foreground)';
+          badgeEl.textContent = 'Base de referência';
+          badgeEl.style.color = 'var(--muted-foreground)';
+          metaEl.textContent = totalOpps + ' imóveis de referência Daft.ie carregados · clique em "Atualizar agora" para sincronizar ao vivo.';
+        }
+      }
+
+      window.refreshLiveOpportunities = function (force) {
+        if (activeRefreshPromise) return activeRefreshPromise;
+        if (!force && liveOppStatus.lastFetchedAt && (Date.now() - liveOppStatus.lastFetchedAt) < 15000) {
+          return Promise.resolve(liveOppStatus);
+        }
+
+        liveOppStatus.state = 'loading';
+        liveOppStatus.inFlight = true;
+        liveOppStatus.errorMsg = '';
+        renderOppLiveBar();
+
+        activeRefreshPromise = Promise.allSettled([
+          fetchLiveMarketFeed(),
+          fetchLiveCsoRtb()
+        ]).then(function (results) {
+          const feedRes = results[0];
+          const csoRes = results[1];
+          const feedData = (feedRes && feedRes.status === 'fulfilled') ? feedRes.value : null;
+          const csoData = (csoRes && csoRes.status === 'fulfilled') ? csoRes.value : null;
+
+          if (feedData || csoData) {
+            const prevCache = readCachedLiveOpp();
+            const effectiveFeed = feedData || (prevCache && prevCache.feedData) || null;
+            const effectiveCso = csoData || (prevCache && prevCache.csoData) || null;
+            liveOppStatus.feedLiveOk = Boolean(feedData);
+            liveOppStatus.csoLiveOk = Boolean(csoData);
+            liveOppStatus.lastFetchedAt = Date.now();
+            liveOppStatus.state = 'live';
+            applyLiveMarketPayload(effectiveFeed, effectiveCso, { forceRerenderCards: true });
+            if (force) {
+              showToast('Oportunidades e médias atualizadas em tempo real.');
+            }
+          } else {
+            const prevCache = readCachedLiveOpp();
+            liveOppStatus.feedLiveOk = false;
+            liveOppStatus.csoLiveOk = false;
+            liveOppStatus.state = prevCache ? 'cached' : 'fallback';
+            liveOppStatus.errorMsg = 'APIs externas indisponíveis no momento';
+            renderOppLiveBar();
+            if (force) {
+              showToast('Não foi possível conectar ao feed ao vivo; mantendo dados locais.');
+            }
+          }
+          return liveOppStatus;
+        }).catch(function (err) {
+          const prevCache = readCachedLiveOpp();
+          liveOppStatus.state = prevCache ? 'cached' : 'fallback';
+          liveOppStatus.errorMsg = String(err && err.message ? err.message : err);
+          renderOppLiveBar();
+          return liveOppStatus;
+        }).finally(function () {
+          liveOppStatus.inFlight = false;
+          activeRefreshPromise = null;
+        });
+
+        return activeRefreshPromise;
+      };
+
+      function hydrateCachedLiveOpp() {
+        const cached = readCachedLiveOpp();
+        if (cached && (cached.feedData || cached.csoData)) {
+          liveOppStatus.cachedAt = num(cached.cachedAt);
+          liveOppStatus.state = 'cached';
+          applyLiveMarketPayload(cached.feedData || null, cached.csoData || null, { skipPersist: true, silentRender: true });
+        }
+      }
+
+      hydrateCachedLiveOpp();
 
       function esc(str) {
         return String(str == null ? '' : str)
@@ -3598,6 +4110,9 @@
             priceLineHtml = '<span class="font-mono text-[var(--muted-foreground)]">Casa <strong class="text-[var(--foreground)]">' + esc(eur(z.avgHouseRent)) + '</strong></span>';
           } else if (mapZoneMode === 'apartments') {
             priceLineHtml = '<span class="font-mono text-[var(--muted-foreground)]">Apto <strong class="text-[var(--foreground)]">' + esc(eur(z.avgAptRent)) + '</strong></span>';
+          } else if (mapZoneMode === 'rtb') {
+            const rtbVal = num(z.rtbAvgRent) > 0 ? num(z.rtbAvgRent) : num(z.overallAvgRent);
+            priceLineHtml = '<span class="font-mono text-[var(--muted-foreground)]">RTB <strong class="text-[var(--foreground)]">' + esc(eur(rtbVal)) + '</strong></span>';
           } else {
             priceLineHtml = '<span class="font-mono text-[var(--muted-foreground)]">C <strong class="text-[var(--foreground)]">' + esc(housePriceStr) + '</strong> · A <strong class="text-[var(--foreground)]">' + esc(aptPriceStr) + '</strong></span>';
           }
@@ -3682,10 +4197,11 @@
             '</div>';
         }
         if (c.directChannel) {
+          const badgeTxt = (item && item.source === 'myhome') ? 'MyHome Form' : 'Daft Chat';
           channelsHtml += '' +
             '<div class="flex items-center justify-between gap-2 text-xs text-[var(--foreground)]">' +
               '<span><strong class="font-medium">Canal direto:</strong> ' + esc(c.directChannel) + '</span>' +
-              '<span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--primary)] shrink-0">Daft Chat</span>' +
+              '<span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--primary)] shrink-0">' + badgeTxt + '</span>' +
             '</div>';
         }
 
@@ -3790,7 +4306,10 @@
       function buildOpportunityCardHtml(areaKey, zone, item, sim, m, pm) {
         const safeListingUrl = safeExternalUrl(item.url);
         const safePhotoUrl = safeExternalUrl(item.photoUrl);
-        const photoBadgeText = item.photoIsReal ? 'Foto do anúncio' : 'Foto ilustrativa · ver reais no Daft';
+        const portalName = item.sourceLabel || (item.source === 'myhome' ? 'MyHome.ie' : 'Daft.ie');
+        const photoBadgeText = item.photoIsReal
+          ? ('Foto real · ' + portalName)
+          : ('Foto ilustrativa · ver reais no ' + portalName);
         const areaShort = (zone && (zone.shortCode || zone.label)) || areaKey;
 
         const roomInputsHtml = sim.roomRents.map(function (rVal, idx) {
@@ -3809,7 +4328,7 @@
               '<span class="opp-badge-overlay absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-mono font-semibold">' + esc(formatMoney(item.rent)) + '/mês · BER ' + esc(item.ber || 'N/D') + '</span>' +
               '<div class="opp-badge-overlay absolute inset-x-0 bottom-0 px-3.5 py-2 flex items-center justify-between gap-2 text-xs">' +
                 '<span class="truncate font-medium">' + esc(item.propertyType) + ' · ' + item.rooms + 'q / ' + item.baths + 'b · ' + esc(areaShort) + '</span>' +
-                '<a href="' + safeListingUrl + '" target="_blank" rel="noopener noreferrer" class="shrink-0 font-semibold text-white hover:underline">Fotos Daft.ie ↗</a>' +
+                '<a href="' + safeListingUrl + '" target="_blank" rel="noopener noreferrer" class="shrink-0 font-semibold text-white hover:underline">Fotos ' + esc(portalName) + ' ↗</a>' +
               '</div>' +
             '</div>' +
 
@@ -3823,8 +4342,9 @@
                   (item.canConvertRoom ? '<span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-medium pill-subtle text-[var(--primary)]">Potencial Drywall</span>' : '') +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)]">' +
+                  (item.source === 'myhome' ? '<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--success)] font-medium">Ao vivo</span>' : '') +
                   '<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">' + esc(item.furnished || 'A confirmar') + '</span>' +
-                  (item.listedDate ? '<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">Daft ' + esc(item.listedDate) + '</span>' : '') +
+                  (item.listedDate ? '<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">' + esc(portalName) + ' ' + esc(item.listedDate) + '</span>' : '') +
                 '</div>' +
                 (item.highlight ? '<p class="text-xs text-[var(--muted-foreground)] leading-snug">' + esc(item.highlight) + '</p>' : '') +
               '</div>' +
@@ -3871,7 +4391,7 @@
               '<div class="mt-auto space-y-3 pt-1">' +
                 buildOppContactBlockHtml(item) +
                 '<div class="flex flex-wrap items-center justify-between gap-2 pt-1">' +
-                  '<a href="' + safeListingUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition">Ver anúncio no Daft.ie ↗</a>' +
+                  '<a href="' + safeListingUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition">Ver anúncio no ' + esc(portalName) + ' ↗</a>' +
                   '<button type="button" data-area="' + esc(areaKey) + '" data-listing="' + esc(item.id) + '" onclick="openHouseModalForListing(this.getAttribute(\'data-area\'), this.getAttribute(\'data-listing\'))" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">+ Adicionar ao Portfólio</button>' +
                 '</div>' +
               '</div>' +
@@ -3988,6 +4508,7 @@
         const items = dataset.items || [];
 
         const daftSearchUrl = safeExternalUrl((!isAll && DUBLIN_AREA_DAFT_SEARCH && DUBLIN_AREA_DAFT_SEARCH[areaKey]) || 'https://www.daft.ie/property-for-rent/dublin');
+        const myHomeSearchUrl = safeExternalUrl((!isAll && DUBLIN_AREA_MYHOME_SEARCH && DUBLIN_AREA_MYHOME_SEARCH[areaKey]) || 'https://www.myhome.ie/rentals/dublin/property-to-rent');
         const counts = {
           all: raw.length,
           profitable: raw.filter(function (r) { return r.metrics.monthlyNetProfit > 0; }).length,
@@ -4008,8 +4529,16 @@
           return '<button type="button" onclick="setAreaMenuFilter(\'' + key + '\')" class="' + cls + '">' + esc(label) + ' (' + count + ')</button>';
         };
 
-        const avgHouseMarket = z ? z.avgHouseRent : Math.round(getAllOpportunityZoneKeys().reduce(function (s, k) { return s + num(DUBLIN_AREAS[k].avgHouseRent); }, 0) / Math.max(1, getAllOpportunityZoneKeys().length));
-        const avgAptMarket = z ? z.avgAptRent : Math.round(getAllOpportunityZoneKeys().reduce(function (s, k) { return s + num(DUBLIN_AREAS[k].avgAptRent); }, 0) / Math.max(1, getAllOpportunityZoneKeys().length));
+        const allZoneKeys = getAllOpportunityZoneKeys();
+        const avgHouseMarket = z ? z.avgHouseRent : Math.round(allZoneKeys.reduce(function (s, k) { return s + num(DUBLIN_AREAS[k].avgHouseRent); }, 0) / Math.max(1, allZoneKeys.length));
+        const avgAptMarket = z ? z.avgAptRent : Math.round(allZoneKeys.reduce(function (s, k) { return s + num(DUBLIN_AREAS[k].avgAptRent); }, 0) / Math.max(1, allZoneKeys.length));
+        const liveHouseCnt = z ? num(z.liveHouseCount) : allZoneKeys.reduce(function (s, k) { return s + num(DUBLIN_AREAS[k].liveHouseCount); }, 0);
+        const liveAptCnt = z ? num(z.liveAptCount) : allZoneKeys.reduce(function (s, k) { return s + num(DUBLIN_AREAS[k].liveAptCount); }, 0);
+        const rtbZones = allZoneKeys.filter(function (k) { return num(DUBLIN_AREAS[k].rtbAvgRent) > 0; });
+        const rtbAvg = z
+          ? num(z.rtbAvgRent)
+          : (rtbZones.length > 0 ? Math.round(rtbZones.reduce(function (s, k) { return s + num(DUBLIN_AREAS[k].rtbAvgRent); }, 0) / rtbZones.length) : 0);
+        const rtbQuarter = (z && z.rtbQuarter) || liveOppStatus.csoQuarter || (rtbZones[0] && DUBLIN_AREAS[rtbZones[0]].rtbQuarter) || '';
         const tierStyle = z ? getZoneTierStyle(z.tier) : { colorVar: '--primary', badge: 'Visão Geral Dublin' };
 
         headerEl.innerHTML = '' +
@@ -4021,14 +4550,16 @@
                 '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium pill-subtle">' + esc(tierStyle.badge) + '</span>' +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">' +
-                '<span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)]">Casa méd. <strong class="font-mono text-[var(--foreground)]">' + formatMoney(avgHouseMarket) + '</strong></span>' +
-                '<span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)]">Apto méd. <strong class="font-mono text-[var(--foreground)]">' + formatMoney(avgAptMarket) + '</strong></span>' +
+                '<span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)]">Casa méd. <strong class="font-mono text-[var(--foreground)]">' + formatMoney(avgHouseMarket) + '</strong>' + (liveHouseCnt > 0 ? (' <span class="text-[var(--muted-foreground)]">(' + liveHouseCnt + ' ao vivo)</span>') : '') + '</span>' +
+                '<span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)]">Apto méd. <strong class="font-mono text-[var(--foreground)]">' + formatMoney(avgAptMarket) + '</strong>' + (liveAptCnt > 0 ? (' <span class="text-[var(--muted-foreground)]">(' + liveAptCnt + ' ao vivo)</span>') : '') + '</span>' +
+                (rtbAvg > 0 ? ('<span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)]">RTB Oficial' + (rtbQuarter ? (' ' + esc(rtbQuarter)) : '') + ': <strong class="font-mono text-[var(--primary)]">' + formatMoney(rtbAvg) + '</strong></span>') : '') +
                 '<span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)]">Quarto (/share/) <strong class="text-[var(--foreground)]">' + esc((z && z.roomRange) || '€850 – €1.200') + '</strong></span>' +
               '</div>' +
               (z && z.subletNote ? '<p class="text-xs text-[var(--muted-foreground)]">' + esc(z.subletNote) + '</p>' : '') +
             '</div>' +
             '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
-              '<a href="' + daftSearchUrl + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition">Buscar ao vivo no Daft.ie ↗</a>' +
+              '<a href="' + myHomeSearchUrl + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition">MyHome.ie ao vivo ↗</a>' +
+              '<a href="' + daftSearchUrl + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition">Daft.ie ↗</a>' +
               '<button type="button" onclick="openHouseModalForArea(\'' + esc(z ? areaKey : 'd22-clondalkin') + '\')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">+ Simular outra casa</button>' +
             '</div>' +
           '</div>' +
@@ -4117,6 +4648,7 @@
 
         renderOppComparisonTable(dataset, portfolio);
         renderOppMapZones();
+        renderOppLiveBar();
       }
 
       function refreshOppMetricsInPlace(listingId) {
@@ -4642,7 +5174,7 @@
       }
 
       window.setMapZoneMode = function (mode) {
-        mapZoneMode = (mode === 'houses' || mode === 'apartments' || mode === 'off') ? mode : 'both';
+        mapZoneMode = (mode === 'houses' || mode === 'apartments' || mode === 'rtb' || mode === 'off') ? mode : 'both';
         const modeEl = document.getElementById('opp-zone-mode');
         if (modeEl && modeEl.value !== mapZoneMode) {
           modeEl.value = mapZoneMode;
@@ -5130,7 +5662,14 @@
         resetListingSim: function (listingId) { return window.resetListingSim(listingId); },
         applyAreaUniformRoomRent: function (val) { return window.applyAreaUniformRoomRent(val); },
         resetAreaSims: function () { return window.resetAreaSims(); },
-        getLastOppMapCounts: function () { return lastOppMapCounts; }
+        getLastOppMapCounts: function () { return lastOppMapCounts; },
+        refreshLiveOpportunities: function (force) { return window.refreshLiveOpportunities(force); },
+        applyLiveMarketPayload: applyLiveMarketPayload,
+        parseCsoRiq02Response: parseCsoRiq02Response,
+        getLiveOppStatus: function () { return liveOppStatus; },
+        CSO_AREA_CODES: CSO_AREA_CODES,
+        BASELINE_DUBLIN_AREAS: BASELINE_DUBLIN_AREAS,
+        BASELINE_DUBLIN_AREA_LISTINGS: BASELINE_DUBLIN_AREA_LISTINGS
       };
 
       function showToast(msg) {
@@ -5155,6 +5694,9 @@
           ensureMapVisibleAndFit();
         } else if (tabId === 'opportunities') {
           ensureOppMapVisibleAndFit();
+          if (typeof window.refreshLiveOpportunities === 'function') {
+            window.refreshLiveOpportunities(false);
+          }
         }
       }
 
@@ -6440,6 +6982,15 @@
             state.settings.paymentInfo[item.key] = e.target.value;
             saveState(state);
           });
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && currentTab === 'opportunities') {
+            const stale = !liveOppStatus.lastFetchedAt || (Date.now() - liveOppStatus.lastFetchedAt > 60000);
+            if (stale && typeof window.refreshLiveOpportunities === 'function') {
+              window.refreshLiveOpportunities(false);
+            }
+          }
         });
       }
 
