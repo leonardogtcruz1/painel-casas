@@ -477,7 +477,10 @@
     <section id="tab-houses" class="hidden space-y-6">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
-          <select id="filter-houses-id" onchange="renderAll()" aria-label="Filtrar por imóvel" class="rounded-lg px-3 py-1.5 text-xs font-medium"></select>
+          <select id="filter-houses-id" onchange="onHouseFilterChange()" aria-label="Filtrar por imóvel" class="rounded-lg px-3 py-1.5 text-xs font-medium"></select>
+          <button type="button" id="btn-clear-house-filter" onclick="clearHouseFilter()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--content)] transition">
+            Ver todas ✕
+          </button>
 
           <div id="filter-room-pills" class="inline-flex flex-wrap rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 text-xs">
             <button type="button" onclick="setRoomStatusFilter('all')" data-status="all" class="room-filter-btn px-2.5 py-1 rounded-md font-medium transition">Todos</button>
@@ -506,6 +509,9 @@
               <button type="button" id="btn-map-houses" onclick="setMapPinMode('houses')" class="px-2.5 py-1 rounded-md font-medium transition">Só Casas</button>
               <button type="button" id="btn-map-rooms" onclick="setMapPinMode('rooms')" class="px-2.5 py-1 rounded-md font-medium transition">Só Quartos</button>
             </div>
+            <button type="button" id="btn-map-show-all" onclick="clearHouseFilter()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--content)] transition">
+              Ver todas
+            </button>
             <button type="button" onclick="fitDublinMap()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] transition">
               Centralizar
             </button>
@@ -516,7 +522,12 @@
         </div>
 
         <div id="map-body-wrap">
-          <div id="dublin-map" class="w-full h-[340px] sm:h-[420px]"></div>
+          <div class="relative">
+            <div id="dublin-map" class="w-full h-[340px] sm:h-[420px]"></div>
+            <button type="button" id="btn-map-floating-all" onclick="clearHouseFilter()" class="hidden absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--card)] text-[var(--foreground)] border border-[var(--primary)] shadow-lg hover:bg-[var(--content)] transition">
+              ← Ver todas as casas
+            </button>
+          </div>
           <div class="px-4 sm:px-6 py-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span class="inline-flex items-center gap-1.5"><span class="font-semibold text-[var(--foreground)]">⌂</span> Imóvel</span>
@@ -1784,6 +1795,11 @@
         const m = hr.metrics;
         const areaLabel = getAreaDisplayLabel(h.area);
         const safeId = esc(h.id);
+        const filterEl = document.getElementById('filter-houses-id');
+        const isFocused = Boolean(filterEl && filterEl.value === h.id);
+        const focusBtnHtml = isFocused
+          ? '<button type="button" onclick="clearHouseFilter()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--primary)] text-[var(--primary)] bg-[var(--content)] hover:opacity-90">Ver todas</button>'
+          : '<button type="button" onclick="toggleHouseFocus(\'' + safeId + '\')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] hover:opacity-90">Focar</button>';
         return '<div class="min-w-[215px] space-y-2 text-xs">' +
           '<div>' +
             '<div class="font-semibold text-sm leading-tight">' + esc(h.name) + '</div>' +
@@ -1798,7 +1814,7 @@
           '</div>' +
           '<div class="flex items-center gap-1.5 pt-1">' +
             '<button type="button" onclick="openHouseModal(\'' + safeId + '\')" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-white hover:opacity-90">Editar casa</button>' +
-            '<button type="button" onclick="__goHouse(\'' + safeId + '\')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] hover:opacity-90">Focar</button>' +
+            focusBtnHtml +
           '</div>' +
         '</div>';
       }
@@ -2047,7 +2063,10 @@
         setRoomStatusFilter: function (status) { return window.setRoomStatusFilter(status); },
         renderDublinMap: renderDublinMap,
         fitDublinMap: window.fitDublinMap,
-        getLastMapCounts: function () { return lastMapCounts; }
+        getLastMapCounts: function () { return lastMapCounts; },
+        clearHouseFilter: function () { return window.clearHouseFilter(); },
+        toggleHouseFocus: function (houseId) { return window.toggleHouseFocus(houseId); },
+        onHouseFilterChange: function () { return window.onHouseFilterChange(); }
       };
 
       function showToast(msg) {
@@ -2261,6 +2280,20 @@
           return '<option value="' + esc(h.id) + '">' + esc(h.name) + '</option>';
         }).join('');
         houseFilterEl.value = state.houses.some(function (h) { return h.id === prevHouseFilter; }) ? prevHouseFilter : 'all';
+
+        const isSingleHouse = houseFilterEl.value !== 'all';
+        const btnClearBar = document.getElementById('btn-clear-house-filter');
+        const btnMapAll = document.getElementById('btn-map-show-all');
+        const btnFloatAll = document.getElementById('btn-map-floating-all');
+        if (btnClearBar) btnClearBar.classList.toggle('hidden', !isSingleHouse);
+        if (btnMapAll) {
+          btnMapAll.classList.toggle('hidden', !isSingleHouse);
+          btnMapAll.textContent = 'Ver todas (' + state.houses.length + ')';
+        }
+        if (btnFloatAll) {
+          btnFloatAll.classList.toggle('hidden', !isSingleHouse);
+          btnFloatAll.textContent = '← Ver todas (' + state.houses.length + ' casas)';
+        }
 
         document.querySelectorAll('.room-filter-btn').forEach(function (btn) {
           const active = btn.dataset.status === roomStatusFilter;
@@ -2644,11 +2677,46 @@
       // GLOBAL INTERACTIVE HANDLERS
       window.__goTab = function (tabId) { switchTab(tabId); };
 
+      window.clearHouseFilter = function () {
+        const filterEl = document.getElementById('filter-houses-id');
+        if (filterEl) filterEl.value = 'all';
+        if (dublinMap && typeof dublinMap.closePopup === 'function') {
+          dublinMap.closePopup();
+        }
+        renderAll();
+        window.fitDublinMap();
+      };
+
+      window.onHouseFilterChange = function () {
+        if (dublinMap && typeof dublinMap.closePopup === 'function') {
+          dublinMap.closePopup();
+        }
+        renderAll();
+        window.fitDublinMap();
+      };
+
+      window.toggleHouseFocus = function (houseId) {
+        const filterEl = document.getElementById('filter-houses-id');
+        if (filterEl && filterEl.value === houseId) {
+          window.clearHouseFilter();
+          return;
+        }
+        window.__goHouse(houseId);
+      };
+
       window.__goHouse = function (houseId) {
         const filterEl = document.getElementById('filter-houses-id');
-        if (filterEl) filterEl.value = houseId;
-        switchTab('houses');
+        if (filterEl) filterEl.value = houseId || 'all';
+        if (dublinMap && typeof dublinMap.closePopup === 'function') {
+          dublinMap.closePopup();
+        }
+        const wasHousesTab = currentTab === 'houses';
         renderAll();
+        if (!wasHousesTab) {
+          switchTab('houses');
+        } else {
+          window.fitDublinMap();
+        }
       };
 
       window.togglePrivacy = function () {
