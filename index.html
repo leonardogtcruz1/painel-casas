@@ -54,12 +54,19 @@
       --chart-2: #22c55e;
       --chart-3: #94a3b8;
     }
+    html, body {
+      overflow-x: clip;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
       background-color: var(--background);
       color: var(--foreground);
       font-size: 14px;
     }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .table-scroll { -webkit-overflow-scrolling: touch; }
     input[type="range"] { accent-color: var(--primary); }
     input, select, textarea {
       background-color: var(--background);
@@ -338,6 +345,51 @@
     .opp-live-pulse {
       animation: oppLivePulse 2s ease-in-out infinite;
     }
+    @media (max-width: 639px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      table th {
+        white-space: nowrap;
+      }
+      table td.font-mono,
+      table td .font-mono {
+        white-space: nowrap;
+      }
+      #notifications-popover:not(.hidden) {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        top: 64px;
+        width: auto;
+        max-width: none;
+        margin-top: 0;
+        max-height: calc(100dvh - 80px);
+        display: flex;
+        flex-direction: column;
+      }
+      #notifications-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+      }
+      #more-menu-popover {
+        position: fixed;
+        right: 12px;
+        top: 64px;
+        margin-top: 0;
+        max-width: calc(100vw - 24px);
+      }
+      .leaflet-popup-content {
+        margin: 10px 12px;
+        min-width: 195px;
+        max-width: calc(100vw - 118px);
+      }
+      .pin-house { padding: 4px 8px; gap: 5px; }
+      .pin-zone { padding: 2px 5px; }
+    }
     @media print { .no-print { display: none !important; } }
   </style>
 </head>
@@ -345,10 +397,10 @@
 
   <!-- SLIM BROKERAGE TOP BAR & UNDERLINE NAVIGATION -->
   <header class="bg-[var(--card)] border-b border-[var(--border)] no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="py-3 sm:py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-2.5 sm:gap-3">
         <!-- Brand -->
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="order-1 flex items-center gap-2.5 min-w-0">
           <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="shrink-0 text-[var(--primary)]">
             <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="1.75" />
             <path d="M8.5 19.5V11L14 7.5L19.5 11V19.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
@@ -361,11 +413,18 @@
           </div>
         </div>
 
-        <!-- Slim Actions -->
-        <div class="flex items-center gap-2 shrink-0 relative">
-          <input id="input-current-month" type="month" aria-label="Mês de referência" class="rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+        <!-- Primary Month & CTA -->
+        <div class="order-3 w-full sm:order-2 sm:w-auto sm:ml-auto flex items-center gap-2">
+          <input id="input-current-month" type="month" aria-label="Mês de referência" class="flex-1 sm:flex-none min-w-0 rounded-lg px-2.5 py-1.5 min-h-[38px] sm:min-h-0 text-xs font-mono" />
 
-          <button type="button" id="btn-toggle-theme" onclick="toggleTheme()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Alternar tema claro/escuro">
+          <button type="button" onclick="openHouseModal(null)" class="shrink-0 px-3.5 py-1.5 min-h-[38px] sm:min-h-0 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition whitespace-nowrap">
+            + Nova Casa
+          </button>
+        </div>
+
+        <!-- Compact Utility Icons -->
+        <div class="order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
+          <button type="button" id="btn-toggle-theme" onclick="toggleTheme()" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[36px] min-w-[36px] sm:min-w-0 sm:min-h-0 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Alternar tema claro/escuro">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="4" />
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
@@ -373,7 +432,7 @@
             <span id="lbl-theme" class="hidden md:inline">Tema escuro</span>
           </button>
 
-          <button type="button" id="btn-toggle-privacy" onclick="togglePrivacy()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Ocultar ou mostrar valores">
+          <button type="button" id="btn-toggle-privacy" onclick="togglePrivacy()" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[36px] min-w-[36px] sm:min-w-0 sm:min-h-0 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition" title="Ocultar ou mostrar valores">
             <svg id="icon-eye" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
               <circle cx="12" cy="12" r="3" />
@@ -381,13 +440,9 @@
             <span id="lbl-privacy" class="hidden sm:inline">Ocultar valores</span>
           </button>
 
-          <button type="button" onclick="openHouseModal(null)" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
-            + Nova Casa
-          </button>
-
           <!-- Notifications Bell Menu -->
           <div class="relative">
-            <button type="button" id="btn-notifications" onclick="toggleNotificationsMenu(event)" aria-label="Notificações e alertas" aria-expanded="false" title="Notificações, lembretes e oportunidades" class="relative w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--content)] transition">
+            <button type="button" id="btn-notifications" onclick="toggleNotificationsMenu(event)" aria-label="Notificações e alertas" aria-expanded="false" title="Notificações, lembretes e oportunidades" class="relative w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--content)] transition">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
@@ -396,7 +451,7 @@
             </button>
 
             <div id="notifications-popover" class="hidden absolute right-0 mt-2 w-[340px] sm:w-[410px] max-w-[92vw] rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl z-50 overflow-hidden text-xs">
-              <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+              <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="text-sm font-semibold tracking-tight">Notificações</span>
                   <span id="notifications-unread-summary" class="text-xs text-[var(--muted-foreground)]"></span>
@@ -406,18 +461,18 @@
                   <button type="button" id="btn-notifications-reset-read" onclick="resetReadNotifications()" class="hidden text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Restaurar</button>
                 </div>
               </div>
-              <div id="notifications-filter-bar" class="px-3.5 py-2 border-b border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center gap-1.5"></div>
+              <div id="notifications-filter-bar" class="px-3.5 py-2 border-b border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center gap-1.5 shrink-0"></div>
               <div id="notifications-list" class="max-h-[420px] overflow-y-auto divide-y divide-[var(--border)]"></div>
-              <div class="px-4 py-2 border-t border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+              <div class="px-4 py-2 border-t border-[var(--border)] bg-[var(--content)] flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] shrink-0">
                 <span>Alertas, lembretes e oportunidades de margem alta</span>
-                <button type="button" onclick="closeNotificationsMenu()" class="font-medium hover:text-[var(--foreground)]">Fechar</button>
+                <button type="button" onclick="closeNotificationsMenu()" class="font-medium hover:text-[var(--foreground)] shrink-0">Fechar</button>
               </div>
             </div>
           </div>
 
           <!-- Compact Overflow Menu -->
           <div class="relative">
-            <button type="button" id="btn-more-menu" onclick="toggleMoreMenu(event)" aria-label="Mais opções e backup" class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-sm font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--content)] transition">
+            <button type="button" id="btn-more-menu" onclick="toggleMoreMenu(event)" aria-label="Mais opções e backup" class="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg text-sm font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--content)] transition">
               ⋯
             </button>
             <div id="more-menu-popover" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-1.5 z-40 space-y-1 text-xs">
@@ -443,26 +498,26 @@
       </div>
 
       <!-- UNDERLINE TABS -->
-      <nav class="flex gap-6 overflow-x-auto whitespace-nowrap -mb-px" role="tablist">
-        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="true" data-tab="overview">
+      <nav class="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar whitespace-nowrap -mb-px -mx-3 px-3 sm:mx-0 sm:px-0" role="tablist">
+        <button type="button" class="tab-btn py-3 min-h-[44px] text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="true" data-tab="overview">
           Visão Geral
         </button>
-        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="houses">
+        <button type="button" class="tab-btn py-3 min-h-[44px] text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="houses">
           Imóveis &amp; Quartos
         </button>
-        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="tenants">
+        <button type="button" class="tab-btn py-3 min-h-[44px] text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="tenants">
           Inquilinos
         </button>
-        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="billing">
+        <button type="button" class="tab-btn py-3 min-h-[44px] text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="billing">
           Cobranças &amp; Bills
         </button>
-        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="ops">
+        <button type="button" class="tab-btn py-3 min-h-[44px] text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="ops">
           Contratos &amp; Operação
         </button>
-        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="partners">
+        <button type="button" class="tab-btn py-3 min-h-[44px] text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="partners">
           Sócios
         </button>
-        <button type="button" class="tab-btn py-3 text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="opportunities">
+        <button type="button" class="tab-btn py-3 min-h-[44px] text-xs sm:text-sm transition shrink-0" role="tab" aria-selected="false" data-tab="opportunities">
           Oportunidades
         </button>
       </nav>
@@ -470,22 +525,22 @@
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 min-w-0">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6 min-w-0">
 
     <!-- TAB 1: VISÃO GERAL -->
-    <section id="tab-overview" class="space-y-6">
+    <section id="tab-overview" class="space-y-5 sm:space-y-6">
 
       <!-- HERO PATRIMÔNIO & CONTA -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
-        <div class="p-5 sm:p-7 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div class="space-y-2">
+        <div class="p-4 sm:p-7 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="space-y-2 min-w-0">
             <div class="text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wider">Saldo total em conta</div>
-            <div id="hero-cash-balance" class="text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">€0</div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+            <div id="hero-cash-balance" class="text-2xl sm:text-4xl font-semibold tracking-tight tabular-nums">€0</div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
               <span id="hero-month-profit" class="font-medium text-[var(--success)] tabular-nums">Lucro líquido no mês: €0</span>
-              <span class="text-[var(--border)]">•</span>
+              <span class="hidden sm:inline text-[var(--border)]">•</span>
               <span id="hero-occupancy-line" class="text-[var(--muted-foreground)]">Ocupação: 0% (0/0 quartos)</span>
-              <span class="text-[var(--border)]">•</span>
+              <span class="hidden sm:inline text-[var(--border)]">•</span>
               <span id="hero-margin-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)] tabular-nums">Margem média: 0%</span>
             </div>
           </div>
@@ -496,26 +551,26 @@
         </div>
 
         <!-- 4 HAIRLINE METRICS STRIP -->
-        <div class="border-t border-[var(--border)] grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[var(--border)]">
-          <div class="p-4 sm:px-6 space-y-1">
+        <div class="border-t border-[var(--border)] bg-[var(--border)] grid grid-cols-2 lg:grid-cols-4 gap-px">
+          <div class="bg-[var(--card)] p-3.5 sm:px-6 sm:py-4 space-y-1">
             <div class="text-xs text-[var(--muted-foreground)]">Caixa livre próprio</div>
             <div id="hero-free-cash" class="text-base sm:text-lg font-semibold tabular-nums">€0</div>
             <div class="text-xs text-[var(--muted-foreground)]">Após 100% depósitos</div>
           </div>
 
-          <div class="p-4 sm:px-6 space-y-1">
+          <div class="bg-[var(--card)] p-3.5 sm:px-6 sm:py-4 space-y-1">
             <div class="text-xs text-[var(--muted-foreground)]">Depósitos em custódia</div>
             <div id="hero-tenant-deposits" class="text-base sm:text-lg font-semibold tabular-nums">€0</div>
             <div class="text-xs text-[var(--muted-foreground)]">Passivo dos inquilinos</div>
           </div>
 
-          <div class="p-4 sm:px-6 space-y-1">
+          <div class="bg-[var(--card)] p-3.5 sm:px-6 sm:py-4 space-y-1">
             <div class="text-xs text-[var(--muted-foreground)]">Receita mensal</div>
             <div id="hero-monthly-rev" class="text-base sm:text-lg font-semibold tabular-nums">€0</div>
             <div id="hero-monthly-rev-sub" class="text-xs text-[var(--muted-foreground)]">Recebido vs. previsto</div>
           </div>
 
-          <div class="p-4 sm:px-6 space-y-1.5">
+          <div class="bg-[var(--card)] p-3.5 sm:px-6 sm:py-4 space-y-1.5">
             <div class="flex items-center justify-between text-xs">
               <span class="text-[var(--muted-foreground)]">Meta de expansão</span>
               <span id="hero-goal-houses" class="font-semibold tabular-nums">0 / 8</span>
@@ -533,7 +588,7 @@
       <div id="overview-tenant-alert" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"></div>
 
       <!-- EVOLUTION BAR CHART WITH METRIC SELECTOR -->
-      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
           <div class="space-y-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
@@ -543,9 +598,9 @@
             <p id="overview-chart-subtitle" class="text-xs text-[var(--muted-foreground)]">Acompanhe a evolução mês a mês e a projeção para as próximas aquisições.</p>
             <div id="overview-chart-kpis" class="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-1.5"></div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-2 w-full md:w-auto shrink-0">
             <label for="overview-chart-metric" class="text-xs text-[var(--muted-foreground)] hidden sm:inline">Métrica:</label>
-            <select id="overview-chart-metric" onchange="setOverviewChartMetric(this.value)" aria-label="Selecionar métrica do gráfico" class="rounded-lg px-3 py-1.5 text-xs font-medium min-w-[220px]">
+            <select id="overview-chart-metric" onchange="setOverviewChartMetric(this.value)" aria-label="Selecionar métrica do gráfico" class="rounded-lg px-3 py-1.5 text-xs font-medium w-full md:w-auto md:min-w-[220px]">
               <option value="patrimonio">Patrimônio / Saldo em Conta (€)</option>
               <option value="fluxo_caixa">Fluxo de Caixa / Lucro Líquido (€)</option>
               <option value="receita">Dinheiro Entrando — Receita (€)</option>
@@ -557,7 +612,7 @@
           </div>
         </div>
 
-        <div id="overview-bar-chart" class="w-full overflow-x-auto"></div>
+        <div id="overview-bar-chart" class="w-full overflow-x-auto table-scroll -mx-1 px-1"></div>
 
         <div class="pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
           <div class="flex flex-wrap items-center gap-4">
@@ -579,12 +634,12 @@
       </section>
 
       <!-- MAIN 7/5 GRID -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
         <!-- LEFT COLUMN (7): PORTFOLIO TABLE & CASH RECONCILIATION -->
-        <div class="lg:col-span-7 space-y-6">
+        <div class="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
           <!-- Portfolio Table -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-semibold tracking-tight">Desempenho por Imóvel</h2>
@@ -592,7 +647,7 @@
               </div>
               <div id="overview-portfolio-margin-summary" class="flex flex-wrap items-center gap-2 text-xs"></div>
             </div>
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto table-scroll -mx-4 px-4 sm:mx-0 sm:px-0">
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
@@ -610,7 +665,7 @@
           </div>
 
           <!-- Cash Statement -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-semibold tracking-tight">Demonstrativo de Caixa</h2>
@@ -627,9 +682,9 @@
         </div>
 
         <!-- RIGHT COLUMN (5): NEXT ACQUISITION RING & LEDGER -->
-        <div class="lg:col-span-5 space-y-6">
+        <div class="lg:col-span-5 space-y-5 sm:space-y-6 min-w-0">
           <!-- Next House Thermometer with Minimalist SVG Ring -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-semibold tracking-tight">Próxima Aquisição</h2>
@@ -645,19 +700,19 @@
           </div>
 
           <!-- Extra Ledger (Statement Style with Collapsible Inline Form) -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-semibold tracking-tight">Extrato de Movimentações Extras</h2>
                 <p class="text-xs text-[var(--muted-foreground)]">Mobília, anúncios e lucros acumulados.</p>
               </div>
-              <button type="button" id="btn-toggle-ledger-form" onclick="toggleLedgerForm()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] transition no-print">
+              <button type="button" id="btn-toggle-ledger-form" onclick="toggleLedgerForm()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] transition no-print shrink-0">
                 + Lançar
               </button>
             </div>
 
             <form id="form-ledger-add" onsubmit="addLedgerEntry(event)" class="hidden space-y-2.5 p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] no-print text-xs">
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-[var(--muted-foreground)] mb-1" for="ledger-date">Data</label>
                   <input id="ledger-date" type="date" required class="w-full rounded-lg px-2.5 py-1.5 text-xs" />
@@ -670,7 +725,7 @@
                   </select>
                 </div>
               </div>
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-[var(--muted-foreground)] mb-1" for="ledger-house">Imóvel</label>
                   <select id="ledger-house" class="w-full rounded-lg px-2.5 py-1.5 text-xs"></select>
@@ -690,7 +745,7 @@
               </div>
             </form>
 
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto table-scroll -mx-4 px-4 sm:mx-0 sm:px-0">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
@@ -709,24 +764,24 @@
     </section>
 
     <!-- TAB 2: IMÓVEIS & QUARTOS -->
-    <section id="tab-houses" class="hidden space-y-6">
+    <section id="tab-houses" class="hidden space-y-5 sm:space-y-6">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
-          <select id="filter-houses-id" onchange="onHouseFilterChange()" aria-label="Filtrar por imóvel" class="rounded-lg px-3 py-1.5 text-xs font-medium"></select>
-          <button type="button" id="btn-clear-house-filter" onclick="clearHouseFilter()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--content)] transition">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 w-full md:w-auto min-w-0">
+          <select id="filter-houses-id" onchange="onHouseFilterChange()" aria-label="Filtrar por imóvel" class="w-full sm:w-auto max-w-full rounded-lg px-3 py-1.5 text-xs font-medium"></select>
+          <button type="button" id="btn-clear-house-filter" onclick="clearHouseFilter()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--content)] transition self-start sm:self-auto">
             Ver todas ✕
           </button>
 
-          <div id="filter-room-pills" class="inline-flex flex-wrap rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 text-xs">
-            <button type="button" onclick="setRoomStatusFilter('all')" data-status="all" class="room-filter-btn px-2.5 py-1 rounded-md font-medium transition">Todos</button>
-            <button type="button" onclick="setRoomStatusFilter('ocupado')" data-status="ocupado" class="room-filter-btn px-2.5 py-1 rounded-md font-medium transition">Ocupado</button>
-            <button type="button" onclick="setRoomStatusFilter('notice')" data-status="notice" class="room-filter-btn px-2.5 py-1 rounded-md font-medium transition">Notice</button>
-            <button type="button" onclick="setRoomStatusFilter('vago')" data-status="vago" class="room-filter-btn px-2.5 py-1 rounded-md font-medium transition">Vago</button>
-            <button type="button" onclick="setRoomStatusFilter('manutencao')" data-status="manutencao" class="room-filter-btn px-2.5 py-1 rounded-md font-medium transition">Manutenção</button>
+          <div id="filter-room-pills" class="flex flex-wrap items-center gap-0.5 max-w-full rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 text-xs">
+            <button type="button" onclick="setRoomStatusFilter('all')" data-status="all" class="room-filter-btn shrink-0 px-2.5 py-1 rounded-md font-medium transition">Todos</button>
+            <button type="button" onclick="setRoomStatusFilter('ocupado')" data-status="ocupado" class="room-filter-btn shrink-0 px-2.5 py-1 rounded-md font-medium transition">Ocupado</button>
+            <button type="button" onclick="setRoomStatusFilter('notice')" data-status="notice" class="room-filter-btn shrink-0 px-2.5 py-1 rounded-md font-medium transition">Notice</button>
+            <button type="button" onclick="setRoomStatusFilter('vago')" data-status="vago" class="room-filter-btn shrink-0 px-2.5 py-1 rounded-md font-medium transition">Vago</button>
+            <button type="button" onclick="setRoomStatusFilter('manutencao')" data-status="manutencao" class="room-filter-btn shrink-0 px-2.5 py-1 rounded-md font-medium transition">Manutenção</button>
           </div>
         </div>
 
-        <button type="button" onclick="openHouseModal(null)" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition shrink-0">
+        <button type="button" onclick="openHouseModal(null)" class="w-full md:w-auto text-center px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition shrink-0">
           + Novo Imóvel
         </button>
       </div>
@@ -736,7 +791,7 @@
         <div class="p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[var(--border)]">
           <div class="space-y-0.5">
             <h2 class="text-sm sm:text-base font-semibold tracking-tight">Mapa de Dublin — Imóveis &amp; Quartos</h2>
-            <p id="map-summary" class="text-xs text-[var(--muted-foreground)]">Passe o mouse em uma casa para ver os quartos</p>
+            <p id="map-summary" class="text-xs text-[var(--muted-foreground)]">Toque ou passe o mouse em uma casa para ver os quartos</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="window.__goTab('opportunities')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--primary)] hover:bg-[var(--content)] transition">
@@ -757,7 +812,7 @@
         <div id="map-body-wrap">
           <div class="relative isolate">
             <div id="dublin-map" class="w-full h-[380px] sm:h-[470px]"></div>
-            <button type="button" id="btn-map-floating-all" onclick="resetMapSelection()" class="hidden absolute top-3 left-14 z-[1050] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--card)] text-[var(--foreground)] border border-[var(--primary)] shadow-lg hover:bg-[var(--content)] transition">
+            <button type="button" id="btn-map-floating-all" onclick="resetMapSelection()" class="hidden absolute top-2.5 left-12 sm:top-3 sm:left-14 max-w-[calc(100%-3.75rem)] truncate z-[1050] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--card)] text-[var(--foreground)] border border-[var(--primary)] shadow-lg hover:bg-[var(--content)] transition">
               ← Ver todas as casas
             </button>
           </div>
@@ -769,42 +824,42 @@
               <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--error);"></span> Vago</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background-color: var(--muted-foreground);"></span> Manutenção</span>
             </div>
-            <span>Passe o mouse na casa para ver quartos · clique no pin para detalhes e ações</span>
+            <span>Toque ou passe o mouse na casa para ver quartos · clique no pin para detalhes e ações</span>
           </div>
         </div>
       </div>
 
-      <div id="houses-container" class="space-y-6"></div>
+      <div id="houses-container" class="space-y-5 sm:space-y-6"></div>
     </section>
 
     <!-- TAB: INQUILINOS -->
-    <section id="tab-tenants" class="hidden space-y-6">
-      <div id="section-tenant-health" class="space-y-6">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+    <section id="tab-tenants" class="hidden space-y-5 sm:space-y-6">
+      <div id="section-tenant-health" class="space-y-5 sm:space-y-6">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-base sm:text-lg font-semibold tracking-tight">Central de Inquilinos</h2>
               <p class="text-xs text-[var(--muted-foreground)]">Diretório completo dos moradores, status mensal de aluguel e bills, score de confiabilidade, notices, depósitos e Blacklist.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openNewTenantModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">+ Alocar / Novo Inquilino</button>
-              <button type="button" onclick="openBlacklistModal()" class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] text-[var(--error)] hover:bg-[var(--content)] transition">+ Registrar na Blacklist</button>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <button type="button" onclick="openNewTenantModal()" class="flex-1 sm:flex-none text-center px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">+ Alocar / Novo Inquilino</button>
+              <button type="button" onclick="openBlacklistModal()" class="flex-1 sm:flex-none text-center px-3.5 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] text-[var(--error)] hover:bg-[var(--content)] transition">+ Registrar na Blacklist</button>
             </div>
           </div>
 
-          <div id="tenant-health-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+          <div id="tenant-health-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5"></div>
 
           <div id="tenant-blacklist-warnings" class="hidden rounded-xl border border-[var(--border)] p-4 space-y-3 text-xs"></div>
 
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-[var(--border)]">
-            <div id="tenant-health-filters" class="flex flex-wrap items-center gap-2"></div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="tenant-search" type="search" placeholder="Buscar morador, WhatsApp, casa..." oninput="renderTenantsTable()" class="rounded-lg px-3 py-1.5 text-xs w-56" />
-              <select id="filter-tenants-house" onchange="renderTenantsTable()" aria-label="Filtrar inquilinos por imóvel" class="rounded-lg pl-3 pr-7 py-1.5 text-xs font-medium"></select>
+            <div id="tenant-health-filters" class="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar items-center gap-1.5 sm:gap-2 -mx-4 px-4 sm:mx-0 sm:px-0"></div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+              <input id="tenant-search" type="search" placeholder="Buscar morador, WhatsApp, casa..." oninput="renderTenantsTable()" class="rounded-lg px-3 py-1.5 text-xs w-full sm:w-56" />
+              <select id="filter-tenants-house" onchange="renderTenantsTable()" aria-label="Filtrar inquilinos por imóvel" class="rounded-lg pl-3 pr-7 py-1.5 text-xs font-medium w-full sm:w-auto max-w-full"></select>
             </div>
           </div>
 
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto table-scroll -mx-4 px-4 sm:mx-0 sm:px-0">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
@@ -823,8 +878,8 @@
           </div>
         </div>
 
-        <div id="tenant-notices-deposits-card" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div id="tenant-notices-deposits-card" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+          <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
             <div>
               <h3 class="text-base font-semibold tracking-tight">Avisos Prévios (Notice) &amp; Rotatividade</h3>
               <p class="text-xs text-[var(--muted-foreground)]">Inquilinos com previsão de saída, depósitos a devolver e quartos vagos prontos para ocupação.</p>
@@ -832,7 +887,7 @@
             <div id="tenant-notices-list" class="space-y-2.5"></div>
           </div>
 
-          <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
             <div>
               <h3 class="text-base font-semibold tracking-tight">Depósitos de Inquilinos em Custódia</h3>
               <p class="text-xs text-[var(--muted-foreground)]">Valores recebidos dos moradores e mantidos em caixa por imóvel.</p>
@@ -841,15 +896,15 @@
           </div>
         </div>
 
-        <div id="tenant-blacklist-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div id="tenant-blacklist-card" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-semibold tracking-tight">Lista Restrita / Blacklist de Inquilinos</h3>
               <p class="text-xs text-[var(--muted-foreground)]">Bloqueia por nome ou telefone/WhatsApp e exibe aviso imediato ao cadastrar novos moradores.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="blacklist-search" type="search" placeholder="Buscar nome, telefone ou motivo..." oninput="renderBlacklistList()" class="rounded-lg px-3 py-1.5 text-xs w-56" />
-              <button type="button" onclick="openBlacklistModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">+ Adicionar à Blacklist</button>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+              <input id="blacklist-search" type="search" placeholder="Buscar nome, telefone ou motivo..." oninput="renderBlacklistList()" class="rounded-lg px-3 py-1.5 text-xs w-full sm:w-56" />
+              <button type="button" onclick="openBlacklistModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition whitespace-nowrap">+ Adicionar à Blacklist</button>
             </div>
           </div>
           <div id="tenant-blacklist-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -858,10 +913,10 @@
     </section>
 
     <!-- TAB: COBRANÇAS & BILLS -->
-    <section id="tab-billing" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <section id="tab-billing" class="hidden space-y-5 sm:space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         <!-- Bills Input Table -->
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
           <div>
             <h2 class="text-base font-semibold tracking-tight">Rateio de Bills por Imóvel</h2>
             <p class="text-xs text-[var(--muted-foreground)]">Lançamento mensal de consumo dividido automaticamente entre quartos ativos (Ocupado + Notice).</p>
@@ -870,7 +925,7 @@
         </div>
 
         <!-- Payment Account Info & Language -->
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-semibold tracking-tight">Dados de Recebimento</h2>
@@ -904,19 +959,19 @@
       </div>
 
       <!-- Tenants Billing Table -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-semibold tracking-tight">Faturas dos Inquilinos</h2>
             <p id="billing-summary-sub" class="text-xs text-[var(--muted-foreground)]">Resumo de recebidos e pendentes no mês.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="filter-billing-house" onchange="renderAll()" aria-label="Filtrar faturas por imóvel" class="rounded-lg px-3 py-1.5 text-xs font-medium"></select>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <select id="filter-billing-house" onchange="renderAll()" aria-label="Filtrar faturas por imóvel" class="rounded-lg px-3 py-1.5 text-xs font-medium w-full sm:w-auto max-w-full"></select>
             <button type="button" onclick="openTenantHealthSection('all')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--content)] text-[var(--primary)] hover:border-[var(--primary)] transition">Gerenciar Inquilinos &amp; Blacklist →</button>
           </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto table-scroll -mx-4 px-4 sm:mx-0 sm:px-0">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
@@ -937,14 +992,14 @@
     </section>
 
     <!-- TAB 4: CONTRATOS & OPERAÇÃO -->
-    <section id="tab-ops" class="hidden space-y-6">
+    <section id="tab-ops" class="hidden space-y-5 sm:space-y-6">
       <!-- Landlords Institutional Table -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
         <div>
           <h2 class="text-base font-semibold tracking-tight">Contratos com Landlords</h2>
           <p class="text-xs text-[var(--muted-foreground)]">Repasse mensal aos proprietários, depósitos retidos e prazos de renovação.</p>
         </div>
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto table-scroll -mx-4 px-4 sm:mx-0 sm:px-0">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
@@ -963,9 +1018,9 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         <!-- Checklists -->
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
           <div>
             <h2 class="text-base font-semibold tracking-tight">Vistorias &amp; Proteção de Depósito</h2>
             <p class="text-xs text-[var(--muted-foreground)]">Checklists operacionais para resguardar devolução ao término do contrato.</p>
@@ -974,20 +1029,20 @@
         </div>
 
         <!-- Maintenance Tickets -->
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-semibold tracking-tight">Chamados de Manutenção &amp; Compras</h2>
               <p class="text-xs text-[var(--muted-foreground)]">Chamados marcados como "Concluído" entram no custo operacional do mês.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <select id="filter-ticket-status" onchange="renderAll()" aria-label="Filtrar chamados" class="rounded-lg px-2.5 py-1.5 text-xs">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <select id="filter-ticket-status" onchange="renderAll()" aria-label="Filtrar chamados" class="flex-1 sm:flex-none rounded-lg px-2.5 py-1.5 text-xs">
                 <option value="all">Todos</option>
                 <option value="aberto">Aberto</option>
                 <option value="andamento">Em andamento</option>
                 <option value="concluido">Concluído</option>
               </select>
-              <button type="button" onclick="openTicketModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+              <button type="button" onclick="openTicketModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition shrink-0">
                 + Novo Chamado
               </button>
             </div>
@@ -998,11 +1053,11 @@
     </section>
 
     <!-- TAB 5: SÓCIOS -->
-    <section id="tab-partners" class="hidden space-y-6">
+    <section id="tab-partners" class="hidden space-y-5 sm:space-y-6">
       <div id="partners-rule-banner" class="rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
 
       <!-- Portfolio Allocation Bar -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-semibold tracking-tight">Composição Societária Atual</h2>
@@ -1014,18 +1069,18 @@
       </div>
 
       <!-- Partner Cards -->
-      <div id="partners-cards" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+      <div id="partners-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5"></div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         <!-- Comparison Table -->
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
           <div>
             <h2 class="text-base font-semibold tracking-tight">Projeção na Meta (<span id="partners-target-title">8</span> Casas): Todos em Dublin vs. Gabriel no Brasil</h2>
             <p class="text-xs text-[var(--muted-foreground)]">
               Calculado sobre lucro médio atual (<span id="partners-avg-house" class="font-mono font-semibold text-[var(--foreground)]">€0</span>/casa) × meta de imóveis.
             </p>
           </div>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto table-scroll -mx-4 px-4 sm:mx-0 sm:px-0">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
@@ -1042,7 +1097,7 @@
         </div>
 
         <!-- Split Rule Configuration -->
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
           <div>
             <h2 class="text-base font-semibold tracking-tight">Parâmetros de Distribuição</h2>
             <p class="text-xs text-[var(--muted-foreground)]">Defina a meta de imóveis e o peso entre capital inicial e operação local.</p>
@@ -1080,15 +1135,15 @@
     </section>
 
     <!-- TAB 6: OPORTUNIDADES -->
-    <section id="tab-opportunities" class="hidden space-y-6">
+    <section id="tab-opportunities" class="hidden space-y-5 sm:space-y-6">
       <!-- REAL-TIME MARKET TELEMETRY BAR -->
       <div id="opp-live-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
           <span id="opp-live-dot" class="w-2.5 h-2.5 rounded-full shrink-0 opp-live-pulse" style="background-color: var(--primary);"></span>
-          <span id="opp-live-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold pill-subtle text-[var(--primary)]">Sincronizando...</span>
-          <span id="opp-live-meta" class="text-xs text-[var(--muted-foreground)] truncate">Conectando ao feed MyHome.ie + API oficial CSO/RTB ao vivo...</span>
+          <span id="opp-live-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold pill-subtle text-[var(--primary)] shrink-0">Sincronizando...</span>
+          <span id="opp-live-meta" class="text-xs text-[var(--muted-foreground)] break-words leading-snug sm:truncate">Conectando ao feed MyHome.ie + API oficial CSO/RTB ao vivo...</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="w-full sm:w-auto flex flex-wrap items-center gap-2 shrink-0">
           <button type="button" id="btn-opp-refresh" onclick="refreshLiveOpportunities(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition">
             <svg id="icon-opp-refresh" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 1 1-2.64-6.36" />
@@ -1101,7 +1156,7 @@
       </div>
 
       <!-- TOP KPI STRIP -->
-      <div id="opp-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <div id="opp-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
       <!-- INTERACTIVE DUBLIN NEIGHBORHOOD BOUNDARIES MAP -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
@@ -1110,8 +1165,8 @@
             <h2 class="text-sm sm:text-base font-semibold tracking-tight">Mapa de Oportunidades — Fronteiras &amp; Valores por Bairro</h2>
             <p id="opp-map-summary" class="text-xs text-[var(--muted-foreground)]">12 bairros demarcados · carregando estoque em tempo real · clique em um bairro para simular quartos</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <select id="opp-zone-mode" onchange="setMapZoneMode(this.value)" aria-label="Modo de valores por bairro" class="rounded-lg px-2.5 py-1.5 text-xs font-medium">
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
+            <select id="opp-zone-mode" onchange="setMapZoneMode(this.value)" aria-label="Modo de valores por bairro" class="w-full sm:w-auto max-w-full rounded-lg px-2.5 py-1.5 text-xs font-medium">
               <option value="both">Áreas: Casas &amp; Aptos</option>
               <option value="houses">Áreas: Média Casas (3–4q)</option>
               <option value="apartments">Áreas: Média Aptos (2q)</option>
@@ -1124,7 +1179,7 @@
         </div>
 
         <div class="relative isolate">
-          <div id="opp-dublin-map" class="w-full h-[380px] sm:h-[460px]"></div>
+          <div id="opp-dublin-map" class="w-full h-[360px] sm:h-[460px]"></div>
         </div>
 
         <div class="px-4 sm:px-6 py-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
@@ -1137,23 +1192,23 @@
           <span>Clique em qualquer bairro no mapa para filtrar imóveis e editar valores dos quartos</span>
         </div>
 
-        <div id="opp-area-pills" class="px-4 sm:px-6 py-3 border-t border-[var(--border)] bg-[var(--content)] flex flex-wrap items-center gap-2"></div>
+        <div id="opp-area-pills" class="px-3 sm:px-6 py-2.5 sm:py-3 border-t border-[var(--border)] bg-[var(--content)] flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar items-center gap-2"></div>
       </div>
 
       <!-- SELECTED AREA OPPORTUNITIES WORKSPACE -->
-      <div id="opp-workspace" class="space-y-6">
-        <div id="opp-area-header" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4"></div>
+      <div id="opp-workspace" class="space-y-5 sm:space-y-6">
+        <div id="opp-area-header" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4"></div>
 
-        <div id="opp-listings-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+        <div id="opp-listings-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6"></div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm sm:text-base font-semibold tracking-tight">Comparativo Financeiro (Com Seus Valores de Quarto)</h3>
               <p class="text-xs text-[var(--muted-foreground)]">Retorno mensal, desembolso líquido descontando depósitos dos inquilinos, payback e ROI anual em tempo real.</p>
             </div>
           </div>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto table-scroll -mx-4 px-4 sm:mx-0 sm:px-0">
             <table class="w-full text-xs">
               <thead>
                 <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
@@ -1181,8 +1236,8 @@
   </main>
 
   <!-- MODAL: HOUSE -->
-  <div id="modal-house" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4" onclick="onBackdropClick(event, 'modal-house')">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+  <div id="modal-house" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-2.5 sm:p-4" onclick="onBackdropClick(event, 'modal-house')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
         <h3 id="modal-house-title" class="text-base font-semibold">Novo Imóvel</h3>
         <button type="button" onclick="closeModal('modal-house')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">Fechar</button>
@@ -1263,8 +1318,8 @@
   </div>
 
   <!-- MODAL: ROOM -->
-  <div id="modal-room" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4" onclick="onBackdropClick(event, 'modal-room')">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+  <div id="modal-room" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-2.5 sm:p-4" onclick="onBackdropClick(event, 'modal-room')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
         <h3 id="modal-room-title" class="text-base font-semibold">Editar Quarto</h3>
         <button type="button" onclick="closeModal('modal-room')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">Fechar</button>
@@ -1366,8 +1421,8 @@
   </div>
 
   <!-- MODAL: BLACKLIST -->
-  <div id="modal-blacklist" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4" onclick="onBackdropClick(event, 'modal-blacklist')">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+  <div id="modal-blacklist" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-2.5 sm:p-4" onclick="onBackdropClick(event, 'modal-blacklist')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
         <h3 id="modal-blacklist-title" class="text-base font-semibold">Adicionar Inquilino à Blacklist</h3>
         <button type="button" onclick="closeModal('modal-blacklist')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">Fechar</button>
@@ -1412,8 +1467,8 @@
   </div>
 
   <!-- MODAL: TICKET -->
-  <div id="modal-ticket" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4" onclick="onBackdropClick(event, 'modal-ticket')">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+  <div id="modal-ticket" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-2.5 sm:p-4" onclick="onBackdropClick(event, 'modal-ticket')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
         <h3 class="text-base font-semibold">Novo Chamado de Manutenção / Compra</h3>
         <button type="button" onclick="closeModal('modal-ticket')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">Fechar</button>
@@ -1454,8 +1509,8 @@
   </div>
 
   <!-- MODAL: WHATSAPP PREVIEW -->
-  <div id="modal-whatsapp" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4" onclick="onBackdropClick(event, 'modal-whatsapp')">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+  <div id="modal-whatsapp" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-2.5 sm:p-4" onclick="onBackdropClick(event, 'modal-whatsapp')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
         <h3 id="modal-wa-title" class="text-base font-semibold">Mensagem de Cobrança WhatsApp</h3>
         <button type="button" onclick="closeModal('modal-whatsapp')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">Fechar</button>
@@ -1471,7 +1526,7 @@
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl text-xs font-medium"></div>
+  <div id="toast" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-50 hidden px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl text-xs font-medium text-center sm:text-left"></div>
 
   <script>
     (function () {
@@ -4358,9 +4413,16 @@
         renderExpandedHouseRooms(lastFilteredHouses);
       }
 
+      function isTouchViewport() {
+        if (typeof window === 'undefined') return false;
+        const noHover = typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches;
+        const narrow = typeof window.innerWidth === 'number' && window.innerWidth < 768;
+        return Boolean(noHover || narrow);
+      }
+
       function scheduleMapHoverHide(delayMs) {
         clearMapHoverHideTimer();
-        if (openMapPopupsCount > 0) return;
+        if (openMapPopupsCount > 0 || isTouchViewport()) return;
         mapHoverHideTimer = setTimeout(hideHoveredHouseRooms, delayMs || 450);
       }
 
@@ -5052,21 +5114,21 @@
         if (c.phone) {
           channelsHtml += '' +
             '<div class="flex items-center justify-between gap-2 text-xs">' +
-              '<a href="' + cleanPhoneHref + '" class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)] hover:text-[var(--primary)] underline decoration-[var(--border)] underline-offset-2">Tel: ' + esc(c.phone) + '</a>' +
+              '<a href="' + cleanPhoneHref + '" class="min-w-0 truncate font-medium text-[var(--foreground)] hover:text-[var(--primary)] underline decoration-[var(--border)] underline-offset-2">Tel: ' + esc(c.phone) + '</a>' +
               '<button type="button" data-copy-value="' + esc(c.phone) + '" data-copy-label="Telefone" onclick="copyContactInfo(this.getAttribute(\'data-copy-value\'), this.getAttribute(\'data-copy-label\'))" class="shrink-0 px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copiar</button>' +
             '</div>';
         }
         if (c.mobile && c.mobile !== c.phone) {
           channelsHtml += '' +
             '<div class="flex items-center justify-between gap-2 text-xs">' +
-              '<a href="' + cleanMobileHref + '" class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)] hover:text-[var(--primary)] underline decoration-[var(--border)] underline-offset-2">Cel: ' + esc(c.mobile) + '</a>' +
+              '<a href="' + cleanMobileHref + '" class="min-w-0 truncate font-medium text-[var(--foreground)] hover:text-[var(--primary)] underline decoration-[var(--border)] underline-offset-2">Cel: ' + esc(c.mobile) + '</a>' +
               '<button type="button" data-copy-value="' + esc(c.mobile) + '" data-copy-label="Celular" onclick="copyContactInfo(this.getAttribute(\'data-copy-value\'), this.getAttribute(\'data-copy-label\'))" class="shrink-0 px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copiar</button>' +
             '</div>';
         }
         if (c.email) {
           channelsHtml += '' +
             '<div class="flex items-center justify-between gap-2 text-xs">' +
-              '<a href="' + mailHref + '" class="truncate font-medium text-[var(--foreground)] hover:text-[var(--primary)] underline decoration-[var(--border)] underline-offset-2">E-mail: ' + esc(c.email) + '</a>' +
+              '<a href="' + mailHref + '" class="min-w-0 truncate font-medium text-[var(--foreground)] hover:text-[var(--primary)] underline decoration-[var(--border)] underline-offset-2">E-mail: ' + esc(c.email) + '</a>' +
               '<button type="button" data-copy-value="' + esc(c.email) + '" data-copy-label="E-mail" onclick="copyContactInfo(this.getAttribute(\'data-copy-value\'), this.getAttribute(\'data-copy-label\'))" class="shrink-0 px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copiar</button>' +
             '</div>';
         }
@@ -5080,7 +5142,7 @@
           const badgeTxt = (item && item.source === 'myhome') ? 'MyHome Form' : 'Daft Chat';
           channelsHtml += '' +
             '<div class="flex items-center justify-between gap-2 text-xs text-[var(--foreground)]">' +
-              '<span><strong class="font-medium">Canal direto:</strong> ' + esc(c.directChannel) + '</span>' +
+              '<span class="min-w-0 break-words"><strong class="font-medium">Canal direto:</strong> ' + esc(c.directChannel) + '</span>' +
               '<span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--primary)] shrink-0">' + badgeTxt + '</span>' +
             '</div>';
         }
@@ -5190,7 +5252,7 @@
               '<span class="font-medium text-[var(--muted-foreground)]">Projeção Sócios (Pós-Imposto) + Portfólio</span>' +
               '<span class="font-mono font-semibold text-[var(--primary)]">Portfólio → ' + formatMoney(m.newPortfolioProfit) + '/mês</span>' +
             '</div>' +
-            '<div class="grid grid-cols-3 gap-2 pt-1 border-t border-[var(--border)]">' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-2 pt-1 border-t border-[var(--border)]">' +
               partnersRowHtml +
             '</div>' +
           '</div>';
@@ -5218,8 +5280,10 @@
           '<article id="opp-card-' + esc(item.id) + '" class="opp-card bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden flex flex-col shadow-sm" style="border-top: 3px solid var(' + lvl.colorVar + ');">' +
             '<div class="opp-photo-wrap">' +
               '<img src="' + esc(safePhotoUrl || OPP_FALLBACK_PHOTO_SVG) + '" alt="' + esc(item.title) + '" class="opp-photo-img" loading="lazy" referrerpolicy="no-referrer" onerror="handleListingPhotoError(this)" />' +
-              '<span class="opp-badge-overlay absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-medium">' + esc(photoBadgeText) + '</span>' +
-              '<span class="opp-badge-overlay absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-mono font-semibold">' + esc(formatMoney(item.rent)) + '/mês · BER ' + esc(item.ber || 'N/D') + '</span>' +
+              '<div class="absolute inset-x-2.5 top-2.5 flex flex-wrap items-start justify-between gap-1.5 pointer-events-none">' +
+                '<span class="opp-badge-overlay max-w-full truncate px-2.5 py-1 rounded-full text-xs font-medium">' + esc(photoBadgeText) + '</span>' +
+                '<span class="opp-badge-overlay shrink-0 px-2.5 py-1 rounded-full text-xs font-mono font-semibold">' + esc(formatMoney(item.rent)) + '/mês · BER ' + esc(item.ber || 'N/D') + '</span>' +
+              '</div>' +
               '<div class="opp-badge-overlay absolute inset-x-0 bottom-0 px-3.5 py-2 flex items-center justify-between gap-2 text-xs">' +
                 '<span class="truncate font-medium">' + esc(item.propertyType) + ' · ' + item.rooms + 'q / ' + item.baths + 'b · ' + esc(areaShort) + '</span>' +
                 '<a href="' + safeListingUrl + '" target="_blank" rel="noopener noreferrer" class="shrink-0 font-semibold text-white hover:underline">Fotos ' + esc(portalName) + ' ↗</a>' +
@@ -5253,7 +5317,7 @@
                   '</div>' +
                 '</div>' +
 
-                '<div class="grid grid-cols-3 sm:grid-cols-5 gap-2">' +
+                '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">' +
                   roomInputsHtml +
                 '</div>' +
 
@@ -5327,9 +5391,9 @@
 
               '<div class="mt-auto space-y-3 pt-1">' +
                 buildOppContactBlockHtml(item) +
-                '<div class="flex flex-wrap items-center justify-between gap-2 pt-1">' +
-                  '<a href="' + safeListingUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition">Ver anúncio no ' + esc(portalName) + ' ↗</a>' +
-                  '<button type="button" data-area="' + esc(areaKey) + '" data-listing="' + esc(item.id) + '" onclick="openHouseModalForListing(this.getAttribute(\'data-area\'), this.getAttribute(\'data-listing\'))" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">+ Adicionar ao Portfólio</button>' +
+                '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">' +
+                  '<a href="' + safeListingUrl + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition">Ver anúncio no ' + esc(portalName) + ' ↗</a>' +
+                  '<button type="button" data-area="' + esc(areaKey) + '" data-listing="' + esc(item.id) + '" onclick="openHouseModalForListing(this.getAttribute(\'data-area\'), this.getAttribute(\'data-listing\'))" class="inline-flex items-center justify-center gap-1 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">+ Adicionar ao Portfólio</button>' +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -5423,8 +5487,8 @@
         const makePill = function (key, label, count, colorVar) {
           const active = selectedMapAreaKey === key;
           const cls = active
-            ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-white shadow-sm transition'
-            : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition';
+            ? 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-white shadow-sm transition'
+            : 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition';
           const dotHtml = colorVar
             ? '<span class="w-2 h-2 rounded-full shrink-0" style="background-color:' + (active ? '#ffffff' : ('var(' + colorVar + ')')) + ';"></span>'
             : '';
@@ -5531,14 +5595,14 @@
               '<span id="opp-bulk-summary" class="text-xs text-[var(--muted-foreground)] ml-1"></span>' +
             '</div>' +
 
-            '<div class="flex flex-wrap items-center gap-2">' +
-              '<div class="flex flex-wrap items-center gap-1.5 rounded-xl bg-[var(--content)] border border-[var(--border)] p-1.5">' +
+            '<div class="flex flex-wrap items-center gap-2 w-full xl:w-auto">' +
+              '<div class="flex flex-wrap items-center gap-1.5 rounded-xl bg-[var(--content)] border border-[var(--border)] p-1.5 w-full sm:w-auto max-w-full">' +
                 '<label class="text-xs text-[var(--muted-foreground)] pl-1" for="opp-bulk-room-rent">Quarto padrão (€):</label>' +
                 '<input id="opp-bulk-room-rent" type="number" min="300" max="5000" step="25" value="' + esc(defaultBulkRent) + '" class="w-20 rounded-lg px-2 py-1 text-xs font-mono tabular-nums" />' +
                 '<button type="button" onclick="applyAreaUniformRoomRent()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Aplicar</button>' +
               '</div>' +
-              '<div class="flex flex-wrap items-center gap-1.5 rounded-xl bg-[var(--content)] border border-[var(--border)] p-1.5">' +
-                '<select id="opp-area-tax-regime" aria-label="Regime fiscal da área" class="rounded-lg pl-2 pr-7 py-1 text-xs font-medium">' +
+              '<div class="flex flex-wrap items-center gap-1.5 rounded-xl bg-[var(--content)] border border-[var(--border)] p-1.5 w-full sm:w-auto max-w-full">' +
+                '<select id="opp-area-tax-regime" aria-label="Regime fiscal da área" class="max-w-full flex-1 sm:flex-none rounded-lg pl-2 pr-7 py-1 text-xs font-medium">' +
                   '<option value="ltd"' + (activeAreaTaxRegime === 'ltd' ? ' selected' : '') + '>Ltd 12,5%</option>' +
                   '<option value="ltd_surcharge"' + (activeAreaTaxRegime === 'ltd_surcharge' ? ' selected' : '') + '>Ltd 20%</option>' +
                   '<option value="sole_20"' + (activeAreaTaxRegime === 'sole_20' ? ' selected' : '') + '>IRPF 28%</option>' +
@@ -5548,7 +5612,7 @@
                 '<button type="button" onclick="applyAreaTaxRegime()" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition">Aplicar Imposto</button>' +
                 '<button type="button" onclick="resetAreaSims()" class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)] transition">Resetar área</button>' +
               '</div>' +
-              '<select id="opp-sort" onchange="setAreaMenuSort(this.value)" aria-label="Ordenar oportunidades" class="rounded-lg pl-3 pr-7 py-1.5 text-xs font-medium">' +
+              '<select id="opp-sort" onchange="setAreaMenuSort(this.value)" aria-label="Ordenar oportunidades" class="w-full sm:w-auto max-w-full rounded-lg pl-3 pr-7 py-1.5 text-xs font-medium">' +
                 '<option value="profit"' + (areaMenuSort === 'profit' ? ' selected' : '') + '>Maior lucro/mês</option>' +
                 '<option value="roi"' + (areaMenuSort === 'roi' ? ' selected' : '') + '>Maior ROI anual</option>' +
                 '<option value="rent"' + (areaMenuSort === 'rent' ? ' selected' : '') + '>Menor aluguel</option>' +
@@ -5982,7 +6046,7 @@
             }
           }
           summaryEl.textContent = list.length + (list.length === 1 ? ' casa' : ' casas') +
-            ' · passe o mouse na casa para ver quartos';
+            ' · toque ou passe o mouse na casa para ver quartos';
         }
       }
 
@@ -6055,7 +6119,11 @@
             });
             const roomMarker = L.marker(satLatLng, { icon: roomIcon, zIndexOffset: 700 });
             if (typeof roomMarker.bindPopup === 'function') {
-              roomMarker.bindPopup(buildRoomPopupHtml(h, r), { maxWidth: 280 });
+              roomMarker.bindPopup(buildRoomPopupHtml(h, r), {
+                maxWidth: isTouchViewport() ? 255 : 280,
+                autoPanPaddingTopLeft: [54, 14],
+                autoPanPaddingBottomRight: [14, 14]
+              });
             }
             if (typeof roomMarker.on === 'function') {
               roomMarker.on('mouseover', function () {
@@ -6129,7 +6197,11 @@
             });
             const houseMarker = L.marker(baseLatLng, { icon: houseIcon, zIndexOffset: isActive ? 600 : 500 });
             if (typeof houseMarker.bindPopup === 'function') {
-              houseMarker.bindPopup(buildHousePopupHtml({ house: h, metrics: m }), { maxWidth: 300 });
+              houseMarker.bindPopup(buildHousePopupHtml({ house: h, metrics: m }), {
+                maxWidth: isTouchViewport() ? 265 : 300,
+                autoPanPaddingTopLeft: [54, 16],
+                autoPanPaddingBottomRight: [14, 14]
+              });
             }
             if (typeof houseMarker.on === 'function') {
               houseMarker.on('mouseover', function () {
@@ -6617,9 +6689,9 @@
           }).join('');
 
           chartEl.innerHTML =
-            '<div class="min-w-[500px] select-none">' +
+            '<div class="min-w-[440px] sm:min-w-[500px] select-none">' +
               '<div class="flex items-stretch" style="height: ' + plotHeight + 'px;">' +
-                '<div class="w-14 shrink-0 relative pr-2.5 text-xs font-mono tabular-nums text-[var(--muted-foreground)] text-right">' +
+                '<div class="w-12 sm:w-14 shrink-0 relative pr-2.5 text-xs font-mono tabular-nums text-[var(--muted-foreground)] text-right">' +
                   '<span class="absolute right-2.5 leading-none" style="top: 20px;">' + esc(formatChartValue(maxVal, meta, true)) + '</span>' +
                   '<span class="absolute right-2.5 leading-none" style="top: 82px;">' + esc(formatChartValue(maxVal / 2, meta, true)) + '</span>' +
                   '<span class="absolute right-2.5 leading-none" style="bottom: -6px;">' + esc(formatChartValue(0, meta, true)) + '</span>' +
@@ -6634,7 +6706,7 @@
                 '</div>' +
               '</div>' +
               '<div class="flex items-start pt-2">' +
-                '<div class="w-14 shrink-0"></div>' +
+                '<div class="w-12 sm:w-14 shrink-0"></div>' +
                 '<div class="flex-1 grid grid-cols-8 gap-2 text-center">' +
                   xLabelsHtml +
                 '</div>' +
@@ -6760,7 +6832,11 @@
       function switchTab(tabId) {
         currentTab = tabId;
         document.querySelectorAll('.tab-btn').forEach(function (btn) {
-          btn.setAttribute('aria-selected', btn.dataset.tab === tabId ? 'true' : 'false');
+          const isActive = btn.dataset.tab === tabId;
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          if (isActive && typeof btn.scrollIntoView === 'function') {
+            try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+          }
         });
         ['overview', 'houses', 'tenants', 'billing', 'ops', 'partners', 'opportunities'].forEach(function (id) {
           const panel = document.getElementById('tab-' + id);
@@ -7001,8 +7077,8 @@
         const ringColor = readyNext ? 'var(--success)' : 'var(--primary)';
 
         document.getElementById('overview-next-house').innerHTML =
-          '<div class="flex items-center gap-5">' +
-            '<svg width="112" height="112" viewBox="0 0 112 112" class="shrink-0">' +
+          '<div class="flex items-center gap-3.5 sm:gap-5">' +
+            '<svg width="112" height="112" viewBox="0 0 112 112" class="shrink-0 w-24 h-24 sm:w-28 sm:h-28">' +
               '<circle cx="56" cy="56" r="' + radius + '" fill="none" stroke="var(--content)" stroke-width="8" />' +
               '<circle cx="56" cy="56" r="' + radius + '" fill="none" stroke="' + ringColor + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + circumference.toFixed(2) + '" stroke-dashoffset="' + dashOffset.toFixed(2) + '" transform="rotate(-90 56 56)" />' +
               '<text x="56" y="53" text-anchor="middle" fill="var(--foreground)" font-size="20" font-weight="600">' + pct + '%</text>' +
@@ -7012,7 +7088,7 @@
               '<div class="text-xs font-medium ' + (readyNext ? 'text-[var(--success)]' : 'text-[var(--primary)]') + '">' +
                 (readyNext ? ('Disponível para Casa ' + (pm.houseCount + 1)) : ('Falta para Casa ' + (pm.houseCount + 1))) +
               '</div>' +
-              '<div class="text-2xl font-semibold tabular-nums">' +
+              '<div class="text-xl sm:text-2xl font-semibold tabular-nums">' +
                 (readyNext ? formatMoney(pm.deployableForNextHouse) : formatMoney(pm.nextHouseMissing)) +
               '</div>' +
               '<div class="text-xs text-[var(--muted-foreground)]">Alvo: ' + formatMoney(pm.nextHouseTarget) + ' (' + (isGiro ? 'giro depósitos' : 'entrada bruta') + ')</div>' +
@@ -7068,7 +7144,7 @@
 
         document.querySelectorAll('.room-filter-btn').forEach(function (btn) {
           const active = btn.dataset.status === roomStatusFilter;
-          btn.className = 'room-filter-btn px-2.5 py-1 rounded-md font-medium transition ' + (active ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]');
+          btn.className = 'room-filter-btn shrink-0 px-2.5 py-1 rounded-md font-medium transition ' + (active ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]');
         });
 
         const container = document.getElementById('houses-container');
@@ -7145,8 +7221,8 @@
             '<span class="font-mono font-semibold">' + mPctStr + '%</span> · ' + esc(lvl.shortLabel) +
           '</span>';
           return '<article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden" style="border-left: 4px solid var(' + lvl.colorVar + ');">' +
-            '<div class="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--border)]">' +
-              '<div class="space-y-1">' +
+            '<div class="p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--border)]">' +
+              '<div class="space-y-1 min-w-0">' +
                 '<div class="flex flex-wrap items-center gap-2.5">' +
                   '<h3 class="text-base font-semibold tracking-tight">' + esc(h.name) + '</h3>' +
                   marginBadgeHtml +
@@ -7162,12 +7238,12 @@
                   '<span>Bills/quarto: <strong class="text-[var(--foreground)] font-mono">' + formatMoney(m.billSharePerRoom, 2) + '</strong></span>' +
                 '</div>' +
               '</div>' +
-              '<div class="flex items-center gap-2 shrink-0">' +
-                '<button type="button" onclick="openHouseModal(\'' + esc(h.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)]">Editar Imóvel</button>' +
-                '<button type="button" onclick="openRoomModal(\'' + esc(h.id) + '\', null)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">+ Quarto</button>' +
+              '<div class="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">' +
+                '<button type="button" onclick="openHouseModal(\'' + esc(h.id) + '\')" class="flex-1 sm:flex-none text-center px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)]">Editar Imóvel</button>' +
+                '<button type="button" onclick="openRoomModal(\'' + esc(h.id) + '\', null)" class="flex-1 sm:flex-none text-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">+ Quarto</button>' +
               '</div>' +
             '</div>' +
-            '<div class="px-5 sm:px-6 overflow-x-auto">' +
+            '<div class="px-4 sm:px-6 overflow-x-auto table-scroll">' +
               '<table class="w-full text-left border-collapse text-xs sm:text-sm">' +
                 '<thead>' +
                   '<tr class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">' +
@@ -7401,8 +7477,8 @@
           filtersEl.innerHTML = filterDefs.map(function (fd) {
             const active = tenantHealthFilter === fd.key;
             const cls = active
-              ? 'px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-white shadow-sm transition'
-              : 'px-3 py-1 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] transition';
+              ? 'shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-white shadow-sm transition'
+              : 'shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] transition';
             return '<button type="button" onclick="setTenantHealthFilter(\'' + fd.key + '\')" class="' + cls + '">' + esc(fd.label) + ' (' + fd.count + ')</button>';
           }).join('');
         }
@@ -7684,7 +7760,7 @@
                 '<div class="text-xs sm:text-sm font-medium">' + esc(t.desc) + '</div>' +
                 '<div class="text-xs text-[var(--muted-foreground)]">Resp.: <strong class="text-[var(--foreground)]">' + esc(t.assignee) + '</strong> • Custo: <span class="font-mono font-medium text-[var(--foreground)]">' + formatMoney(t.cost) + '</span> • ' + esc(t.createdAt) + '</div>' +
               '</div>' +
-              '<div class="flex items-center gap-2 shrink-0">' +
+              '<div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">' +
                 '<select onchange="updateTicketStatus(\'' + esc(t.id) + '\', this.value)" class="rounded-lg px-2.5 py-1 text-xs">' +
                   '<option value="aberto"' + (t.status === 'aberto' ? ' selected' : '') + '>Aberto</option>' +
                   '<option value="andamento"' + (t.status === 'andamento' ? ' selected' : '') + '>Em andamento</option>' +
