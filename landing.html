@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LEG Property Management — Gestão & Co-Living em Dublin</title>
-  <meta name="description" content="Aluguel garantido no dia 1 para proprietários e casas selecionadas com contas transparentes para inquilinos em Dublin. Simule sua proposta com a LEG Property Management." />
+  <title>LEG Property Management — Quartos Mobiliados &amp; Casas Compartilhadas em Dublin</title>
+  <meta name="description" content="Agência residencial em Dublin especializada em quartos mobiliados e casas compartilhadas organizadas na Irlanda. Contas transparentes, visitas presenciais ou por vídeo e aluguel garantido para proprietários." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='14' rx='1.5' fill='%23FF571A'/%3E%3Crect x='9' y='1' width='6' height='6' rx='1.5' fill='%23F5F3EF'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1.5' fill='%237A7772'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="./assets/room-double.jpg" />
+  <link rel="preload" as="image" href="./assets/room-ensuite.jpg" />
+  <link rel="preload" as="image" href="./assets/room-single.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -15,7 +18,6 @@
       --surface-1: #141414;
       --surface-2: #1a1a1a;
       --surface-3: #222222;
-      --surface-glass: rgba(16, 16, 16, 0.9);
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.15);
       --text: #f5f3ef;
@@ -93,7 +95,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Typography helpers */
+    /* Typography */
     .kicker {
       display: inline-block;
       font-family: var(--font-mono);
@@ -113,9 +115,9 @@
     }
 
     h1 {
-      font-size: clamp(2.15rem, 4.4vw, 3.65rem);
+      font-size: clamp(2.15rem, 4.4vw, 3.6rem);
       line-height: 1.07;
-      max-width: 820px;
+      max-width: 840px;
       margin-left: auto;
       margin-right: auto;
     }
@@ -126,7 +128,7 @@
     }
 
     h3 {
-      font-size: 1.125rem;
+      font-size: 1.08rem;
       line-height: 1.3;
       letter-spacing: -0.02em;
     }
@@ -278,13 +280,14 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 22px;
       font-size: 13.5px;
       color: var(--text-muted);
     }
 
     .nav-links a {
       transition: color 0.15s ease;
+      white-space: nowrap;
     }
 
     .nav-links a:hover {
@@ -373,7 +376,7 @@
       gap: 10px;
     }
 
-    /* Framed Art Backdrop Container (Template signature look) */
+    /* Framed Art Backdrop Container */
     .art-frame {
       position: relative;
       border-radius: var(--radius-xl);
@@ -381,7 +384,7 @@
       border: 1px solid var(--border-strong);
       background-color: #171514;
       background-image:
-        linear-gradient(180deg, rgba(14, 14, 14, 0.22) 0%, rgba(14, 14, 14, 0.42) 100%),
+        linear-gradient(180deg, rgba(14, 14, 14, 0.2) 0%, rgba(14, 14, 14, 0.42) 100%),
         var(--backdrop-url);
       background-size: cover;
       background-position: center;
@@ -394,7 +397,7 @@
     }
 
     .glass-panel {
-      background-color: rgba(14, 14, 14, 0.91);
+      background-color: rgba(14, 14, 14, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.11);
@@ -402,20 +405,20 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
-    /* Hero Section */
+    /* Hero + Room Showcase */
     .hero {
       padding: 76px 0 88px;
     }
 
     .hero-copy {
       text-align: center;
-      max-width: 840px;
+      max-width: 850px;
       margin: 0 auto 48px;
     }
 
     .hero-sub {
       margin: 20px auto 0;
-      max-width: 620px;
+      max-width: 640px;
       font-size: 16.5px;
       line-height: 1.65;
       color: var(--text-muted);
@@ -435,7 +438,7 @@
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 18px;
+      gap: 14px;
       margin-top: 22px;
       font-size: 12.5px;
       color: var(--text-subtle);
@@ -447,7 +450,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 12px 18px;
+      padding: 13px 18px;
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
     }
@@ -469,16 +472,17 @@
       background-color: var(--accent);
     }
 
-    .hero-tabs {
+    .room-tabs {
       display: inline-flex;
       background-color: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 3px;
       gap: 4px;
+      flex-wrap: wrap;
     }
 
-    .hero-tab-btn {
+    .room-tab-btn {
       background: transparent;
       border: none;
       color: var(--text-muted);
@@ -490,7 +494,7 @@
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .hero-tab-btn.active {
+    .room-tab-btn.active {
       background-color: var(--surface-3);
       color: var(--text);
     }
@@ -499,79 +503,108 @@
       padding: 22px;
     }
 
-    .kpi-grid {
+    .rooms-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
     }
 
-    .kpi-card {
+    .room-card {
       background-color: var(--surface-1);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 15px 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: border-color 0.16s ease, transform 0.16s ease;
     }
 
-    .kpi-label {
-      font-size: 12px;
-      color: var(--text-subtle);
-      margin-bottom: 6px;
+    .room-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
     }
 
-    .kpi-value {
+    .room-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background-color: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .room-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .room-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .postcode-pill {
       font-family: var(--font-mono);
-      font-size: 22px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .room-features {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .room-foot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .room-price {
+      font-family: var(--font-mono);
+      font-size: 18px;
       font-weight: 600;
       color: var(--text);
-      letter-spacing: -0.02em;
+      line-height: 1.15;
     }
 
-    .kpi-note {
+    .room-bills {
       font-size: 12px;
-      color: var(--success);
-      margin-top: 4px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background-color: var(--surface-1);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      text-align: left;
-    }
-
-    th {
-      padding: 11px 16px;
-      font-size: 12px;
-      font-weight: 500;
       color: var(--text-subtle);
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
+      margin-top: 2px;
     }
 
-    td {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text-muted);
-      white-space: nowrap;
+    .rooms-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
     }
 
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .td-strong {
-      color: var(--text);
-      font-weight: 500;
-    }
-
+    /* Badges & Panel Boxes */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -597,12 +630,6 @@
     .badge-orange {
       background-color: var(--accent-soft);
       color: var(--accent-hover);
-    }
-
-    .subview-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      gap: 16px;
     }
 
     .panel-box {
@@ -640,10 +667,10 @@
       padding-bottom: 0;
     }
 
-    /* Split Section (#landlords) */
+    /* Split Section (#how-it-works) */
     .split-grid {
       display: grid;
-      grid-template-columns: 1fr 1.12fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
       gap: 44px;
       align-items: center;
     }
@@ -699,7 +726,7 @@
 
     .split-metric-big {
       font-family: var(--font-mono);
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 600;
       color: var(--text);
       margin: 12px 0 6px;
@@ -726,7 +753,7 @@
       padding: 20px;
       background-color: #171514;
       background-image:
-        linear-gradient(180deg, rgba(14, 14, 14, 0.25) 0%, rgba(14, 14, 14, 0.52) 100%),
+        linear-gradient(180deg, rgba(14, 14, 14, 0.24) 0%, rgba(14, 14, 14, 0.5) 100%),
         var(--backdrop-url);
       background-size: cover;
       background-position: center;
@@ -807,7 +834,8 @@
     .dual-grid > *,
     .pillars-grid > *,
     .quotes-grid > *,
-    .matrix-row > * {
+    .matrix-row > *,
+    .rooms-grid > * {
       min-width: 0;
     }
 
@@ -876,6 +904,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 11px 13px;
+      min-width: 0;
     }
 
     .sim-stat span {
@@ -893,7 +922,7 @@
       font-weight: 600;
     }
 
-    /* Area Strip below simulator */
+    /* Area Strip */
     .area-strip {
       display: flex;
       flex-wrap: wrap;
@@ -921,11 +950,15 @@
       background-color: var(--accent-soft);
     }
 
-    /* Dual Showcase (#tenants) */
+    /* Dual Showcase (#landlords) */
     .dual-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 24px;
+    }
+
+    .dual-card-inner {
+      padding: 22px;
     }
 
     .guarantee-grid {
@@ -1006,7 +1039,7 @@
       color: var(--text-muted);
     }
 
-    /* Feature Matrix (#operations) */
+    /* Feature Matrix (#about) */
     .matrix-list {
       border-top: 1px solid var(--border);
     }
@@ -1161,7 +1194,7 @@
 
     .cta-section p {
       margin: 14px auto 0;
-      max-width: 520px;
+      max-width: 540px;
       font-size: 15.5px;
     }
 
@@ -1305,20 +1338,18 @@
 
     /* Responsive Breakpoints */
     @media (max-width: 1024px) {
-      .kpi-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .split-grid,
-      .sim-grid,
-      .dual-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      .rooms-grid,
       .pillars-grid,
       .quotes-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      .split-grid,
+      .sim-grid,
+      .dual-grid,
       .matrix-row {
         grid-template-columns: minmax(0, 1fr);
+      }
+      .matrix-row {
         gap: 16px;
       }
       .footer-grid {
@@ -1344,9 +1375,9 @@
         padding: 14px;
         border-radius: var(--radius-lg);
       }
+      .rooms-grid,
       .pillars-grid,
       .quotes-grid,
-      .subview-grid,
       .footer-grid {
         grid-template-columns: minmax(0, 1fr);
       }
@@ -1363,10 +1394,10 @@
       .sim-shell,
       .sim-output-card,
       .split-detail-card,
-      .hero-panel-body {
+      .hero-panel-body,
+      .dual-card-inner {
         padding: 16px;
       }
-      .kpi-grid,
       .sim-breakdown,
       .guarantee-grid {
         grid-template-columns: minmax(0, 1fr);
@@ -1394,22 +1425,23 @@
       .hero-actions .btn {
         width: 100%;
       }
-      .hero-tabs {
+      .room-tabs {
         width: 100%;
         justify-content: space-between;
       }
-      .hero-tab-btn {
+      .room-tab-btn {
         flex: 1;
         padding: 6px 8px;
         font-size: 12px;
+        text-align: center;
       }
     }
   </style>
 </head>
 <body>
   <div class="announce-bar">
-    <span data-i18n="announce_text">Gestão residencial de alta ocupação em Dublin — D22, Lucan, D15, D12, D11 e D24.</span>
-    <a href="#simulator" data-i18n="announce_link">Simular retorno ou quarto</a>
+    <span data-i18n="announce_text">Quartos mobiliados disponíveis em Dublin — D22 Clondalkin, Lucan, D15, D12, D11 e D24.</span>
+    <a href="#rooms" data-i18n="announce_link">Ver quartos disponíveis</a>
   </div>
 
   <header class="site-header">
@@ -1427,10 +1459,10 @@
         </a>
 
         <nav class="nav-links" aria-label="Navegação principal">
-          <a href="#landlords" data-i18n="nav_landlords">Proprietários</a>
-          <a href="#tenants" data-i18n="nav_tenants">Inquilinos</a>
+          <a href="#rooms" data-i18n="nav_rooms">Quartos</a>
+          <a href="#how-it-works" data-i18n="nav_how">Como funciona</a>
           <a href="#simulator" data-i18n="nav_simulator">Simulador</a>
-          <a href="#operations" data-i18n="nav_operations">Operação</a>
+          <a href="#landlords" data-i18n="nav_landlords">Proprietários</a>
           <a href="#faq" data-i18n="nav_faq">FAQ</a>
         </nav>
 
@@ -1439,8 +1471,8 @@
             <button type="button" class="lang-btn active" data-lang="pt">PT</button>
             <button type="button" class="lang-btn" data-lang="en">EN</button>
           </div>
-          <a href="./index.html" class="btn btn-ghost btn-sm" data-i18n="nav_panel">Painel LEG</a>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-open-modal-nav" data-role="Proprietário" data-i18n="nav_cta">Avaliar imóvel</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-nav-landlord" data-role="Proprietário" data-i18n="nav_owner">Sou Proprietário</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-nav-visit" data-role="Inquilino" data-i18n="nav_visit">Agendar visita</button>
         </div>
 
         <button type="button" class="hamburger-btn" id="btn-mobile-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-drawer">
@@ -1455,47 +1487,49 @@
 
     <div class="mobile-drawer" id="mobile-drawer">
       <nav class="mobile-nav-list" aria-label="Menu móvel">
-        <a href="#landlords" class="mobile-nav-link" data-i18n="nav_landlords">Proprietários</a>
-        <a href="#tenants" class="mobile-nav-link" data-i18n="nav_tenants">Inquilinos</a>
+        <a href="#rooms" class="mobile-nav-link" data-i18n="nav_rooms">Quartos</a>
+        <a href="#how-it-works" class="mobile-nav-link" data-i18n="nav_how">Como funciona</a>
         <a href="#simulator" class="mobile-nav-link" data-i18n="nav_simulator">Simulador</a>
-        <a href="#operations" class="mobile-nav-link" data-i18n="nav_operations">Operação</a>
+        <a href="#landlords" class="mobile-nav-link" data-i18n="nav_landlords">Proprietários</a>
         <a href="#faq" class="mobile-nav-link" data-i18n="nav_faq">FAQ</a>
-        <a href="./index.html" class="mobile-nav-link" data-i18n="nav_panel">Painel LEG</a>
       </nav>
       <div class="mobile-drawer-actions">
         <div class="lang-toggle" style="align-self: flex-start;" role="group" aria-label="Selecionar idioma">
           <button type="button" class="lang-btn active" data-lang="pt">PT-BR</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
-        <button type="button" class="btn btn-primary" id="btn-open-modal-mobile" data-role="Proprietário" data-i18n="nav_cta">Avaliar imóvel</button>
+        <button type="button" class="btn btn-secondary" id="btn-mobile-landlord" data-role="Proprietário" data-i18n="nav_owner">Sou Proprietário</button>
+        <button type="button" class="btn btn-primary" id="btn-mobile-visit" data-role="Inquilino" data-i18n="nav_visit">Agendar visita</button>
       </div>
     </div>
   </header>
 
   <main id="top">
-    <!-- Hero -->
+    <!-- Hero + Framed Dublin Room Showcase -->
     <section class="hero">
       <div class="container">
         <div class="hero-copy">
-          <span class="kicker" data-i18n="hero_kicker">DUBLIN • GESTÃO CORPORATIVA & CO-LIVING</span>
-          <h1 data-i18n="hero_title">Aluguel garantido para proprietários. Casas selecionadas para inquilinos em Dublin.</h1>
+          <span class="kicker" data-i18n="hero_kicker">DUBLIN • IRLANDA • AGÊNCIA DE QUARTOS &amp; CO-LIVING</span>
+          <h1 data-i18n="hero_title">Encontre seu quarto em Dublin sem burocracia. Casas prontas para morar na Irlanda.</h1>
           <p class="hero-sub" data-i18n="hero_sub">
-            Alugamos casas inteiras com contrato corporativo direto, assumimos a gestão completa de quartos, vistorias e manutenção, e entregamos rentabilidade previsível sem vacância.
+            Somos uma agência residencial em Dublin: alugamos casas completas e oferecemos quartos mobiliados com contas transparentes, contrato claro e atendimento local.
           </p>
           <div class="hero-actions">
-            <button type="button" class="btn btn-primary" id="btn-hero-landlord" data-role="Proprietário" data-i18n="hero_cta_landlord">Quero alugar minha casa</button>
-            <button type="button" class="btn btn-secondary" id="btn-hero-tenant" data-i18n="hero_cta_tenant">Busco um quarto em Dublin</button>
+            <a href="#rooms" class="btn btn-primary" id="btn-hero-rooms" data-i18n="hero_cta_rooms">Ver quartos disponíveis</a>
+            <a href="#landlords" class="btn btn-secondary" id="btn-hero-landlord" data-i18n="hero_cta_landlord">Tenho uma casa para alugar</a>
           </div>
           <div class="hero-meta">
-            <span data-i18n="hero_meta_1">Repasse todo dia 01</span>
+            <span data-i18n="hero_meta_1">Quartos a partir de €790/mês</span>
             <span>•</span>
-            <span data-i18n="hero_meta_2">96% de ocupação média</span>
+            <span data-i18n="hero_meta_2">Contas claras (bills separados)</span>
             <span>•</span>
-            <span data-i18n="hero_meta_3">Operação ativa em D11, D12, D15, D22 & D24</span>
+            <span data-i18n="hero_meta_3">Visita presencial ou por vídeo</span>
+            <span>•</span>
+            <span data-i18n="hero_meta_4">Suporte em PT &amp; EN</span>
           </div>
         </div>
 
-        <div class="art-frame">
+        <div class="art-frame" id="rooms">
           <div class="glass-panel">
             <div class="hero-window-bar">
               <div style="display:flex;align-items:center;gap:12px;">
@@ -1504,31 +1538,38 @@
                   <span class="window-dot"></span>
                   <span class="window-dot"></span>
                 </div>
-                <span class="mono" style="font-size:12px;color:var(--text-muted);">portal.legproperty.ie</span>
+                <span class="mono" style="font-size:12px;color:var(--text-muted);">legproperty.ie/rooms</span>
               </div>
 
-              <div class="hero-tabs" role="tablist" aria-label="Visualizações do portal">
-                <button type="button" class="hero-tab-btn active" role="tab" aria-selected="true" data-hero-tab="overview" data-i18n="tab_overview">Visão Geral</button>
-                <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="landlord" data-i18n="tab_landlord">Proprietários</button>
-                <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="tenant" data-i18n="tab_tenant">Inquilinos</button>
+              <div class="room-tabs" role="tablist" aria-label="Filtrar quartos por tipo">
+                <button type="button" class="room-tab-btn active" role="tab" aria-selected="true" data-room-filter="all" data-i18n="filter_all">Todos</button>
+                <button type="button" class="room-tab-btn" role="tab" aria-selected="false" data-room-filter="double" data-i18n="filter_double">Double</button>
+                <button type="button" class="room-tab-btn" role="tab" aria-selected="false" data-room-filter="ensuite" data-i18n="filter_ensuite">En-suite</button>
+                <button type="button" class="room-tab-btn" role="tab" aria-selected="false" data-room-filter="single" data-i18n="filter_single">Single</button>
               </div>
             </div>
 
-            <div class="hero-panel-body" id="hero-tab-content"></div>
+            <div class="hero-panel-body">
+              <div class="rooms-grid" id="rooms-grid"></div>
+              <div class="rooms-footer-bar" id="rooms-footer-bar">
+                <span style="font-size:12.5px;color:var(--text-subtle);" data-i18n="rooms_note">Depósito de 1 mês reembolsável • Casas mobiliadas e verificadas pela LEG em Dublin.</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-rooms"></button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Split Feature Showcase (#landlords) -->
-    <section class="section" id="landlords">
+    <!-- Split Interactive Showcase (#how-it-works) -->
+    <section class="section" id="how-it-works">
       <div class="container">
         <div class="split-grid">
           <div>
-            <span class="kicker" data-i18n="split_kicker">PARA PROPRIETÁRIOS</span>
-            <h2 data-i18n="split_title">Seu imóvel rende todo mês sem dor de cabeça operacional.</h2>
+            <span class="kicker" data-i18n="split_kicker">PARA QUEM BUSCA UM QUARTO</span>
+            <h2 data-i18n="split_title">Do primeiro contato às chaves na mão, sem surpresas.</h2>
             <p style="margin-top:14px;font-size:15.5px;" data-i18n="split_sub">
-              Em vez de lidar com inadimplência, turnover e chamados de fim de semana, você fecha um contrato claro direto com a LEG e acompanha cada inspeção.
+              Se você trabalha, estuda ou está chegando em Dublin, facilitamos cada etapa para você entrar em uma casa organizada e bem cuidada.
             </p>
 
             <div class="split-list" id="split-selector"></div>
@@ -1545,10 +1586,10 @@
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <span class="kicker" data-i18n="pillars_kicker">PADRÃO DE EXECUÇÃO</span>
-          <h2 data-i18n="pillars_title">Cada casa segue um protocolo de retorno e conservação.</h2>
+          <span class="kicker" data-i18n="pillars_kicker">PADRÃO DAS RESIDÊNCIAS</span>
+          <h2 data-i18n="pillars_title">Casas pensadas para morar bem na Irlanda.</h2>
           <p data-i18n="pillars_sub">
-            Processos replicáveis do fechamento ao dia a dia dos moradores, integrados diretamente ao painel interno de gestão.
+            Cuidamos da seleção, mobília e manutenção de cada casa compartilhada para que sua rotina em Dublin funcione desde o dia 1.
           </p>
         </div>
 
@@ -1557,16 +1598,16 @@
             <div class="pillar-art">
               <div class="pillar-mini-ui">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span class="mono" style="font-size:12px;color:var(--text-subtle);">SEPA GARANTIDO</span>
-                  <span class="badge badge-green">Dia 01</span>
+                  <span class="mono" style="font-size:12px;color:var(--text-subtle);">CHECK-IN COMPLETO</span>
+                  <span class="badge badge-green" data-i18n="pillar1_badge">Pronto p/ entrar</span>
                 </div>
-                <div class="mono" style="font-size:20px;font-weight:600;color:var(--text);">€3,200.00 / mês</div>
-                <span style="font-size:12px;color:var(--text-muted);" data-i18n="pillar1_mini">0% variação mesmo em troca de quarto</span>
+                <div class="mono" style="font-size:19px;font-weight:600;color:var(--text);" data-i18n="pillar1_headline">Cama + Mesa + Armário</div>
+                <span style="font-size:12px;color:var(--text-muted);" data-i18n="pillar1_mini">Cozinha equipada e lavanderia na casa</span>
               </div>
             </div>
             <div class="pillar-body">
-              <h3 data-i18n="pillar1_title">Repasse fixo no dia 1</h3>
-              <p data-i18n="pillar1_desc">Transferência pontual todo início de mês, independentemente de algum quarto estar em transição entre contratos.</p>
+              <h3 data-i18n="pillar1_title">Tudo mobiliado e pronto</h3>
+              <p data-i18n="pillar1_desc">Quartos entregues com cama confortável, guarda-roupa, escrivaninha e áreas comuns completas para entrar sem gastos extras.</p>
             </div>
           </article>
 
@@ -1574,16 +1615,16 @@
             <div class="pillar-art">
               <div class="pillar-mini-ui">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span class="mono" style="font-size:12px;color:var(--text-subtle);">TRIAGEM & VISTORIA</span>
-                  <span class="badge badge-orange">4.9 / 5</span>
+                  <span class="mono" style="font-size:12px;color:var(--text-subtle);">RATEIO MENSAL</span>
+                  <span class="badge badge-orange">~€72 / mês</span>
                 </div>
-                <div class="mono" style="font-size:18px;font-weight:600;color:var(--text);">Check-in + Relatório</div>
-                <span style="font-size:12px;color:var(--text-muted);" data-i18n="pillar2_mini">Verificação de vínculo e vistoria mensal</span>
+                <div class="mono" style="font-size:19px;font-weight:600;color:var(--text);" data-i18n="pillar2_headline">Aluguel + Bills reais</div>
+                <span style="font-size:12px;color:var(--text-muted);" data-i18n="pillar2_mini">Energia, gás, fibra 1Gb e coleta de lixo</span>
               </div>
             </div>
             <div class="pillar-body">
-              <h3 data-i18n="pillar2_title">Inquilinos verificados</h3>
-              <p data-i18n="pillar2_desc">Seleção criteriosa com comprovação de renda, referências anteriores e regras transparentes de convivência nas casas.</p>
+              <h3 data-i18n="pillar2_title">Contas claras, sem taxas ocultas</h3>
+              <p data-i18n="pillar2_desc">Você sabe exatamente o valor do aluguel e acompanha as faturas de consumo divididas de forma justa entre os moradores.</p>
             </div>
           </article>
 
@@ -1591,16 +1632,16 @@
             <div class="pillar-art">
               <div class="pillar-mini-ui">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span class="mono" style="font-size:12px;color:var(--text-subtle);">PAINEL & SUPORTE</span>
-                  <span class="badge badge-green">Online</span>
+                  <span class="mono" style="font-size:12px;color:var(--text-subtle);">AMBIENTE DA CASA</span>
+                  <span class="badge badge-green" data-i18n="pillar3_badge">Casa tranquila</span>
                 </div>
-                <div class="mono" style="font-size:18px;font-weight:600;color:var(--text);">SLA &lt; 24h úteis</div>
-                <span style="font-size:12px;color:var(--text-muted);" data-i18n="pillar3_mini">Chamados, contas e alertas em tempo real</span>
+                <div class="mono" style="font-size:19px;font-weight:600;color:var(--text);" data-i18n="pillar3_headline">Convivência &amp; Suporte</div>
+                <span style="font-size:12px;color:var(--text-muted);" data-i18n="pillar3_mini">Escala semanal e atendimento em 24h</span>
               </div>
             </div>
             <div class="pillar-body">
-              <h3 data-i18n="pillar3_title">Manutenção rastreável</h3>
-              <p data-i18n="pillar3_desc">Pequenos reparos preventivos resolvidos rapidamente com técnicos locais antes que se tornem problemas estruturais.</p>
+              <h3 data-i18n="pillar3_title">Convivência organizada</h3>
+              <p data-i18n="pillar3_desc">Moradores selecionados, regras combinadas de silêncio e limpeza compartilhada, além de suporte rápido em manutenção.</p>
             </div>
           </article>
         </div>
@@ -1612,9 +1653,9 @@
       <div class="container">
         <div class="section-head">
           <span class="kicker" data-i18n="sim_kicker">SIMULADOR INTERATIVO</span>
-          <h2 data-i18n="sim_title">Calcule sua estimativa em segundos.</h2>
+          <h2 data-i18n="sim_title">Estime seu quarto ou a renda da sua casa em segundos.</h2>
           <p data-i18n="sim_sub">
-            Alterne entre o modo Proprietário e Inquilino para visualizar valores médios reais por região e tipologia em Dublin.
+            Simule custos médios de quarto por bairro de Dublin ou veja quanto pagamos por mês na locação garantida da sua casa inteira.
           </p>
         </div>
 
@@ -1623,12 +1664,12 @@
             <div class="sim-top">
               <div>
                 <div style="font-weight:600;color:var(--text);font-size:15px;" data-i18n="sim_header">Calculadora LEG — Dublin Co-Living</div>
-                <div style="font-size:12.5px;color:var(--text-subtle);" data-i18n="sim_note">Valores referenciais baseados em unidades ativas no portfólio.</div>
+                <div style="font-size:12.5px;color:var(--text-subtle);" data-i18n="sim_note">Valores médios referenciais de quartos e imóveis administrados em Dublin.</div>
               </div>
 
               <div class="mode-switch" role="tablist" aria-label="Modo do simulador">
-                <button type="button" class="mode-btn active" id="sim-mode-landlord" data-sim-mode="landlord" data-i18n="sim_tab_landlord">Sou Proprietário</button>
-                <button type="button" class="mode-btn" id="sim-mode-tenant" data-sim-mode="tenant" data-i18n="sim_tab_tenant">Sou Inquilino</button>
+                <button type="button" class="mode-btn active" id="sim-mode-tenant" data-sim-mode="tenant" data-i18n="sim_tab_tenant">Quero um quarto</button>
+                <button type="button" class="mode-btn" id="sim-mode-landlord" data-sim-mode="landlord" data-i18n="sim_tab_landlord">Tenho uma casa</button>
               </div>
             </div>
 
@@ -1643,36 +1684,39 @@
       </div>
     </section>
 
-    <!-- 2-Column Showcase (#tenants) -->
-    <section class="section" id="tenants">
+    <!-- 2-Column Showcase (#landlords) -->
+    <section class="section" id="landlords">
       <div class="container">
         <div class="section-head">
-          <span class="kicker" data-i18n="tenants_kicker">ECOSSISTEMA COMPLETO</span>
-          <h2 data-i18n="tenants_title">Garantias claras para proprietários e moradia tranquila para inquilinos.</h2>
-          <p data-i18n="tenants_sub">
-            Quando quem mora tem suporte ágil e contas organizadas, o imóvel se valoriza e permanece ocupado o ano inteiro.
+          <span class="kicker" data-i18n="landlords_kicker">PARA PROPRIETÁRIOS NA IRLANDA</span>
+          <h2 data-i18n="landlords_title">Alugue sua casa inteira com renda garantida todo dia 1.</h2>
+          <p data-i18n="landlords_sub">
+            Alugamos seu imóvel diretamente como agência corporativa por 3 a 5 anos, assumimos 100% da gestão dos quartos e protegemos o patrimônio com vistorias mensais.
           </p>
         </div>
 
         <div class="dual-grid">
           <div class="art-frame art-frame--tight">
-            <div class="glass-panel" style="padding:22px;">
+            <div class="glass-panel dual-card-inner">
               <div class="panel-box-title">
-                <span data-i18n="dual_left_title">6 Garantias Contratuais LEG</span>
-                <span class="badge badge-green" data-i18n="dual_left_badge">Ativo</span>
+                <span data-i18n="dual_left_title">6 Garantias para Proprietários</span>
+                <span class="badge badge-green" data-i18n="dual_left_badge">Garantido</span>
               </div>
-              <p style="font-size:13.5px;" data-i18n="dual_left_sub">Estrutura jurídica e operacional desenhada para eliminar atrito entre dono do imóvel e operação.</p>
+              <p style="font-size:13.5px;" data-i18n="dual_left_sub">Você fecha um único contrato com a LEG e elimina risco de vacância, atrasos ou chamadas de fim de semana.</p>
               <div class="guarantee-grid" id="guarantee-grid"></div>
+              <div style="margin-top:16px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-landlord-card-cta" data-role="Proprietário" data-i18n="dual_left_cta">Receber proposta para minha casa</button>
+              </div>
             </div>
           </div>
 
           <div class="art-frame art-frame--tight">
-            <div class="glass-panel" style="padding:22px;">
+            <div class="glass-panel dual-card-inner">
               <div class="panel-box-title">
-                <span data-i18n="dual_right_title">Fluxo de Suporte &amp; Manutenção</span>
+                <span data-i18n="dual_right_title">Como funciona o contrato com a LEG</span>
                 <span class="badge badge-orange">SLA 24h</span>
               </div>
-              <p style="font-size:13.5px;" data-i18n="dual_right_sub">Do chamado enviado pelo morador à resolução validada com foto dentro do nosso painel.</p>
+              <p style="font-size:13.5px;" data-i18n="dual_right_sub">Da avaliação do imóvel ao depósito pontual todo início de mês na sua conta na Irlanda.</p>
               <div class="timeline-list" id="timeline-list"></div>
             </div>
           </div>
@@ -1680,72 +1724,72 @@
       </div>
     </section>
 
-    <!-- Architectural Matrix (#operations) -->
-    <section class="section" id="operations">
+    <!-- 3-Row Agency Standards Matrix (#about) -->
+    <section class="section" id="about">
       <div class="container">
         <div class="section-head">
-          <span class="kicker" data-i18n="ops_kicker">ARQUITETURA OPERACIONAL</span>
-          <h2 data-i18n="ops_title">Tudo que acontece nas casas, auditado em um só painel.</h2>
-          <p data-i18n="ops_sub">
-            Nossa operação une gestão física local em Dublin com monitoramento contínuo de rentabilidade, risco e ocupação.
+          <span class="kicker" data-i18n="about_kicker">POR QUE A LEG</span>
+          <h2 data-i18n="about_title">Padrão de agência pensado para moradia real em Dublin.</h2>
+          <p data-i18n="about_sub">
+            Localização prática, casas conservadas e atendimento próximo em cada região que operamos.
           </p>
         </div>
 
         <div class="matrix-list">
           <div class="matrix-row">
             <div class="matrix-lead">
-              <span>01 / ATIVOS</span>
-              <strong data-i18n="matrix1_head">Gestão de Casas</strong>
+              <span>01 / BAIRROS</span>
+              <strong data-i18n="matrix1_head">Localização em Dublin</strong>
             </div>
             <div class="matrix-cell">
-              <h4 data-i18n="matrix1_c1_t">Leitura de mercado</h4>
-              <p data-i18n="matrix1_c1_d">Monitoramento automático a cada 30 min dos bairros de Dublin para precificar quartos e avaliar novas captações.</p>
+              <h4 data-i18n="matrix1_c1_t">Transporte direto</h4>
+              <p data-i18n="matrix1_c1_d">Casas próximas a linhas de ônibus expressas, Luas e estações com acesso prático ao centro e polos empresariais.</p>
             </div>
             <div class="matrix-cell">
-              <h4 data-i18n="matrix1_c2_t">Adequação inteligente</h4>
-              <p data-i18n="matrix1_c2_d">Layouts otimizados com divisórias reversíveis em drywall quando viável e aprovado pelo proprietário.</p>
+              <h4 data-i18n="matrix1_c2_t">Infraestrutura local</h4>
+              <p data-i18n="matrix1_c2_d">Regiões residenciais tranquilas com supermercados, farmácias, academias e parques a poucos minutos.</p>
             </div>
             <div class="matrix-cell">
-              <h4 data-i18n="matrix1_c3_t">Depósito protegido</h4>
-              <p data-i18n="matrix1_c3_d">Controle isolado de cauções por casa e quarto, mantendo reserva de contingência e transparência na entrega.</p>
+              <h4 data-i18n="matrix1_c3_t">Espaço e custo-benefício</h4>
+              <p data-i18n="matrix1_c3_d">Imóveis amplos em D22, Lucan, D15, D12, D11 e D24 entregando mais conforto pelo valor mensal.</p>
             </div>
           </div>
 
           <div class="matrix-row">
             <div class="matrix-lead">
-              <span>02 / MORADORES</span>
-              <strong data-i18n="matrix2_head">Experiência do Inquilino</strong>
+              <span>02 / MORADIA</span>
+              <strong data-i18n="matrix2_head">Padrão das Casas</strong>
             </div>
             <div class="matrix-cell">
-              <h4 data-i18n="matrix2_c1_t">Rateio justo de contas</h4>
-              <p data-i18n="matrix2_c1_d">Energia, gás, internet fibra e coleta de lixo detalhados mensalmente sem taxas surpresa no aluguel.</p>
+              <h4 data-i18n="matrix2_c1_t">Prontas para entrar</h4>
+              <p data-i18n="matrix2_c1_d">Mobília completa, cozinha equipada, aquecimento revisado e fibra de alta velocidade pronta para trabalho remoto.</p>
             </div>
             <div class="matrix-cell">
-              <h4 data-i18n="matrix2_c2_t">Onboarding ágil</h4>
-              <p data-i18n="matrix2_c2_d">Contrato claro, regras de silêncio e limpeza compartilhada enviadas no check-in em português e inglês.</p>
+              <h4 data-i18n="matrix2_c2_t">Atendimento em PT &amp; EN</h4>
+              <p data-i18n="matrix2_c2_d">Comunicação clara desde o primeiro contato até a assinatura do contrato para recém-chegados ou residentes locais.</p>
             </div>
             <div class="matrix-cell">
-              <h4 data-i18n="matrix2_c3_t">Histórico de pontualidade</h4>
-              <p data-i18n="matrix2_c3_d">Inquilinos exemplares ganham prioridade para remanejamento entre imóveis LEG conforme avançam no trabalho ou estudos.</p>
+              <h4 data-i18n="matrix2_c3_t">Regras claras de convivência</h4>
+              <p data-i18n="matrix2_c3_d">Combinados objetivos sobre silêncio, visitas e escala semanal de áreas compartilhadas em todas as unidades.</p>
             </div>
           </div>
 
           <div class="matrix-row">
             <div class="matrix-lead">
-              <span>03 / CONTROLE</span>
-              <strong data-i18n="matrix3_head">Painel &amp; Governança</strong>
+              <span>03 / SEGURANÇA</span>
+              <strong data-i18n="matrix3_head">Transparência Total</strong>
             </div>
             <div class="matrix-cell">
-              <h4 data-i18n="matrix3_c1_t">Classificação de margem</h4>
-              <p data-i18n="matrix3_c1_d">Semáforo verde, amarelo e vermelho acompanha a saúde financeira líquida de cada unidade após impostos e custos.</p>
+              <h4 data-i18n="matrix3_c1_t">Visita antes de fechar</h4>
+              <p data-i18n="matrix3_c1_d">Agende visita presencial em Dublin ou chamada de vídeo ao vivo mostrando quarto, cozinha e redondezas antes de reservar.</p>
             </div>
             <div class="matrix-cell">
-              <h4 data-i18n="matrix3_c2_t">Central de notificações</h4>
-              <p data-i18n="matrix3_c2_d">Alertas imediatos sobre vencimentos, contas pendentes ou novas oportunidades abaixo da média do bairro.</p>
+              <h4 data-i18n="matrix3_c2_t">Depósito de 1 mês protegido</h4>
+              <p data-i18n="matrix3_c2_d">Caução equivalente a um mês de aluguel devolvida integralmente na saída com aviso prévio e vistoria em ordem.</p>
             </div>
             <div class="matrix-cell">
-              <h4 data-i18n="matrix3_c3_t">Acesso direto ao painel</h4>
-              <p><a href="./index.html" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;" data-i18n="matrix3_c3_link">Abrir Painel LEG completo &rarr;</a></p>
+              <h4 data-i18n="matrix3_c3_t">Manutenção local ágil</h4>
+              <p data-i18n="matrix3_c3_d">Equipe e profissionais credenciados na região atendem ocorrências de encanamento, elétrica e aquecimento com rapidez.</p>
             </div>
           </div>
         </div>
@@ -1756,8 +1800,8 @@
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <span class="kicker" data-i18n="quotes_kicker">CONFIANÇA LOCAL</span>
-          <h2 data-i18n="quotes_title">Feedback de quem confia imóveis e rotinas à LEG.</h2>
+          <span class="kicker" data-i18n="quotes_kicker">CONFIANÇA EM DUBLIN</span>
+          <h2 data-i18n="quotes_title">Quem mora nas casas ou aluga imóveis para a LEG.</h2>
         </div>
 
         <div class="quotes-grid" id="quotes-grid"></div>
@@ -1769,8 +1813,8 @@
       <div class="container">
         <div class="section-head">
           <span class="kicker">FAQ</span>
-          <h2 data-i18n="faq_title">Dúvidas frequentes</h2>
-          <p data-i18n="faq_sub">Respostas diretas para proprietários avaliando parceria e moradores procurando quarto.</p>
+          <h2 data-i18n="faq_title">Perguntas frequentes</h2>
+          <p data-i18n="faq_sub">Tudo o que moradores e proprietários costumam perguntar antes de visitar ou fechar contrato.</p>
         </div>
 
         <div class="faq-wrap" id="faq-list"></div>
@@ -1780,12 +1824,12 @@
     <!-- Closing CTA -->
     <section class="cta-section">
       <div class="container">
-        <span class="kicker" data-i18n="cta_kicker">PRÓXIMO PASSO</span>
-        <h2 data-i18n="cta_title">Vamos avaliar seu imóvel ou reservar seu próximo quarto em Dublin.</h2>
-        <p data-i18n="cta_sub">Proposta personalizada em até 24 horas para proprietários ou atendimento direto para lista prioritária de quartos.</p>
+        <span class="kicker" data-i18n="cta_kicker">FALE COM A AGÊNCIA</span>
+        <h2 data-i18n="cta_title">Pronto para agendar uma visita ou receber proposta para sua casa?</h2>
+        <p data-i18n="cta_sub">Atendimento rápido em português e inglês para quem busca quarto mobiliado em Dublin ou quer alugar o imóvel sem dor de cabeça.</p>
         <div class="hero-actions">
-          <button type="button" class="btn btn-primary" id="btn-cta-landlord" data-role="Proprietário" data-i18n="cta_btn_1">Enviar proposta</button>
-          <a href="./index.html" class="btn btn-secondary" data-i18n="cta_btn_2">Acessar Painel LEG</a>
+          <button type="button" class="btn btn-primary" id="btn-cta-tenant" data-role="Inquilino" data-i18n="cta_btn_tenant">Agendar visita / Buscar quarto</button>
+          <button type="button" class="btn btn-secondary" id="btn-cta-landlord" data-role="Proprietário" data-i18n="cta_btn_landlord">Sou Proprietário</button>
         </div>
       </div>
     </section>
@@ -1805,36 +1849,36 @@
             </span>
             <span>LEG Property Management</span>
           </a>
-          <p style="font-size:13.5px;max-width:290px;" data-i18n="footer_about">
-            Gestão corporativa de residências compartilhadas em Dublin com foco em previsibilidade para proprietários e transparência para inquilinos.
+          <p style="font-size:13.5px;max-width:300px;" data-i18n="footer_about">
+            Agência residencial na Irlanda especializada em casas compartilhadas organizadas e locação garantida para proprietários em Dublin.
           </p>
         </div>
 
         <div>
-          <div class="footer-col-title" data-i18n="footer_col1">Navegação</div>
+          <div class="footer-col-title" data-i18n="footer_col1">Para Moradores</div>
+          <div class="footer-links">
+            <a href="#rooms" data-i18n="nav_rooms">Quartos</a>
+            <a href="#how-it-works" data-i18n="nav_how">Como funciona</a>
+            <a href="#simulator" data-i18n="nav_simulator">Simulador</a>
+            <button type="button" class="footer-link-btn" id="btn-footer-room" data-role="Inquilino" data-i18n="footer_room">Agendar visita</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title" data-i18n="footer_col2">Para Proprietários</div>
           <div class="footer-links">
             <a href="#landlords" data-i18n="nav_landlords">Proprietários</a>
-            <a href="#tenants" data-i18n="nav_tenants">Inquilinos</a>
-            <a href="#simulator" data-i18n="nav_simulator">Simulador</a>
+            <a href="#about" data-i18n="footer_standards">Padrão LEG</a>
             <a href="#faq" data-i18n="nav_faq">FAQ</a>
-          </div>
-        </div>
-
-        <div>
-          <div class="footer-col-title" data-i18n="footer_col2">Plataforma</div>
-          <div class="footer-links">
-            <a href="./index.html" data-i18n="nav_panel">Painel LEG</a>
-            <a href="#operations" data-i18n="nav_operations">Operação</a>
             <button type="button" class="footer-link-btn" id="btn-footer-proposal" data-role="Proprietário" data-i18n="footer_prop">Solicitar proposta</button>
-            <button type="button" class="footer-link-btn" id="btn-footer-room" data-role="Inquilino" data-i18n="footer_room">Lista de quartos</button>
           </div>
         </div>
 
         <div>
-          <div class="footer-col-title">Dublin Ops</div>
+          <div class="footer-col-title" data-i18n="footer_col3">Atendimento Dublin</div>
           <div class="footer-links">
             <span>hello@legproperty.ie</span>
-            <span>D22 • D15 • D12 • D11 • D24 • Lucan</span>
+            <span>D22 • Lucan • D15 • D12 • D11 • D24</span>
             <span data-i18n="footer_hours">Seg–Sáb • 09:00–18:00 (GMT)</span>
           </div>
         </div>
@@ -1842,7 +1886,7 @@
 
       <div class="footer-bottom">
         <span>&copy; 2026 LEG Property Management. Dublin, Ireland.</span>
-        <span data-i18n="footer_note">Operação residencial estruturada com acompanhamento em tempo real.</span>
+        <span data-i18n="footer_note">Quartos selecionados e casas administradas com transparência na Irlanda.</span>
       </div>
     </div>
   </footer>
@@ -1853,28 +1897,25 @@
       <div class="modal-head">
         <div>
           <span class="kicker" style="margin-bottom:4px;">LEG PROPERTY MANAGEMENT</span>
-          <h3 id="modal-heading" data-i18n="modal_title">Solicitar contato em Dublin</h3>
+          <h3 id="modal-heading" data-i18n="modal_title">Falar com a agência em Dublin</h3>
         </div>
         <button type="button" class="modal-close" id="btn-close-modal" aria-label="Fechar janela">&times;</button>
       </div>
 
       <form id="contact-form">
         <div class="field-group">
-          <label for="input-role" data-i18n="modal_role_label">Perfil</label>
-          <select id="input-role" class="field-control">
-            <option value="Proprietário">Proprietário — quero proposta para minha casa</option>
-            <option value="Inquilino">Inquilino — procuro quarto em Dublin</option>
-          </select>
+          <label for="input-role" data-i18n="modal_role_label">O que você procura?</label>
+          <select id="input-role" class="field-control"></select>
         </div>
 
         <div class="field-group">
           <label for="input-name" data-i18n="modal_name_label">Seu nome</label>
-          <input type="text" id="input-name" class="field-control" required placeholder="Ex: Patrick Byrne / Ana Paula" />
+          <input type="text" id="input-name" class="field-control" required />
         </div>
 
         <div class="field-group">
           <label for="input-contact" data-i18n="modal_contact_label">WhatsApp ou E-mail</label>
-          <input type="text" id="input-contact" class="field-control" required placeholder="Ex: +353 83 000 0000 ou email@dominio.ie" />
+          <input type="text" id="input-contact" class="field-control" required />
         </div>
 
         <div class="field-group">
@@ -1891,20 +1932,20 @@
         </div>
 
         <div class="field-group">
-          <label for="input-notes" data-i18n="modal_notes_label">Detalhes (quartos, prazo ou preferência)</label>
-          <textarea id="input-notes" rows="3" class="field-control" placeholder="Ex: Casa de 4 quartos em Lucan disponível próximo mês"></textarea>
+          <label for="input-notes" data-i18n="modal_notes_label">Detalhes (quarto desejado, data de chegada ou perfil da casa)</label>
+          <textarea id="input-notes" rows="3" class="field-control"></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="modal_submit">Gerar resumo da solicitação</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="modal_submit">Gerar resumo de contato</button>
       </form>
 
       <div class="modal-success" id="modal-success">
         <strong style="color:var(--success);display:block;margin-bottom:6px;" data-i18n="modal_done_title">Solicitação preparada com sucesso</strong>
-        <p style="font-size:13px;" data-i18n="modal_done_desc">Copie o resumo abaixo para enviar direto à equipe da LEG no atendimento ou revisar sua simulação:</p>
+        <p style="font-size:13px;" data-i18n="modal_done_desc">Copie o resumo abaixo para enviar direto para nossa equipe no atendimento em Dublin:</p>
         <pre class="summary-pre" id="modal-summary-text"></pre>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button type="button" class="btn btn-primary btn-sm" id="btn-copy-summary" data-i18n="modal_copy">Copiar resumo</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-modal" data-i18n="modal_new">Nova simulação</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-modal" data-i18n="modal_new">Nova solicitação</button>
         </div>
       </div>
     </div>
@@ -1913,440 +1954,230 @@
   <script>
     (() => {
       const AREAS = [
-        { id: "D22 Clondalkin", roomAvg: 850, house4Avg: 2950, billsEst: 72, tag: "Alta demanda" },
-        { id: "Lucan K78", roomAvg: 900, house4Avg: 3200, billsEst: 75, tag: "Família & Tech" },
-        { id: "D15 Blanchardstown", roomAvg: 850, house4Avg: 2900, billsEst: 70, tag: "Perto de hubs" },
-        { id: "D12 Crumlin", roomAvg: 880, house4Avg: 3150, billsEst: 76, tag: "Acesso rápido" },
-        { id: "D11 Glasnevin", roomAvg: 890, house4Avg: 3100, billsEst: 74, tag: "Universidades" },
-        { id: "D24 Tallaght", roomAvg: 820, house4Avg: 2780, billsEst: 68, tag: "Luas Red Line" },
-        { id: "Swords", roomAvg: 875, house4Avg: 3050, billsEst: 73, tag: "Aeroporto / Norte" }
+        { id: "D22 Clondalkin", roomAvg: 850, house4Avg: 2950, billsEst: 72, transitPt: "30 min Centro", transitEn: "30 min to City", tagPt: "Alta procura", tagEn: "High demand" },
+        { id: "Lucan K78", roomAvg: 900, house4Avg: 3200, billsEst: 75, transitPt: "28 min Centro", transitEn: "28 min to City", tagPt: "Família & Tech", tagEn: "Quiet & Tech" },
+        { id: "D15 Blanchardstown", roomAvg: 850, house4Avg: 2900, billsEst: 70, transitPt: "26 min Centro", transitEn: "26 min to City", tagPt: "Perto de empresas", tagEn: "Business hub" },
+        { id: "D12 Crumlin", roomAvg: 880, house4Avg: 3150, billsEst: 76, transitPt: "20 min Centro", transitEn: "20 min to City", tagPt: "Acesso rápido", tagEn: "Fast commute" },
+        { id: "D11 Glasnevin", roomAvg: 890, house4Avg: 3100, billsEst: 74, transitPt: "22 min Centro", transitEn: "22 min to City", tagPt: "Universidades", tagEn: "Universities" },
+        { id: "D24 Tallaght", roomAvg: 820, house4Avg: 2780, billsEst: 68, transitPt: "34 min Luas Red", transitEn: "34 min Luas Red", tagPt: "Luas Red Line", tagEn: "Luas Red Line" },
+        { id: "Swords", roomAvg: 875, house4Avg: 3050, billsEst: 73, transitPt: "32 min Express", transitEn: "32 min Express", tagPt: "Aeroporto / Norte", tagEn: "Airport / North" }
       ];
 
-      const HERO_DATA = {
-        pt: {
-          overview: `
-            <div class="kpi-grid">
-              <div class="kpi-card">
-                <div class="kpi-label">Casas sob gestão</div>
-                <div class="kpi-value">6</div>
-                <div class="kpi-note">Portfólio ativo em Dublin</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Quartos operados</div>
-                <div class="kpi-value">30</div>
-                <div class="kpi-note">96% taxa de ocupação</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Pontualidade repasse</div>
-                <div class="kpi-value">100%</div>
-                <div class="kpi-note">Transferência dia 01</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">SLA manutenção</div>
-                <div class="kpi-value">&lt; 24h</div>
-                <div class="kpi-note">Triagem e técnicos locais</div>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Região</th>
-                    <th>Perfil da casa</th>
-                    <th>Ocupação</th>
-                    <th>Repasse / Mês</th>
-                    <th>Saúde da unidade</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="td-strong">D22 Clondalkin</td>
-                    <td>5 quartos (c/ reversão)</td>
-                    <td class="mono">5/5</td>
-                    <td class="mono">€3,000</td>
-                    <td><span class="badge badge-green">Saudável</span></td>
-                  </tr>
-                  <tr>
-                    <td class="td-strong">Lucan K78</td>
-                    <td>4 quartos semi-detached</td>
-                    <td class="mono">4/4</td>
-                    <td class="mono">€3,200</td>
-                    <td><span class="badge badge-green">Saudável</span></td>
-                  </tr>
-                  <tr>
-                    <td class="td-strong">D15 Blanchardstown</td>
-                    <td>5 quartos próximo ao hub</td>
-                    <td class="mono">5/5</td>
-                    <td class="mono">€2,950</td>
-                    <td><span class="badge badge-green">Saudável</span></td>
-                  </tr>
-                  <tr>
-                    <td class="td-strong">D12 Crumlin</td>
-                    <td>4 quartos reforma leve</td>
-                    <td class="mono">3/4</td>
-                    <td class="mono">€3,100</td>
-                    <td><span class="badge badge-amber">1 quarto em check-in</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>`,
-          landlord: `
-            <div class="subview-grid">
-              <div class="panel-box">
-                <div class="panel-box-title">
-                  <span>Extrato do Proprietário — Lucan K78</span>
-                  <span class="badge badge-green">Liquidado Dia 01</span>
-                </div>
-                <div class="list-row">
-                  <span>Aluguel mensal garantido</span>
-                  <strong class="mono">€3,200.00</strong>
-                </div>
-                <div class="list-row">
-                  <span>Taxa de administração oculta</span>
-                  <strong class="mono">€0.00</strong>
-                </div>
-                <div class="list-row">
-                  <span>Vistoria fotográfica dezembro</span>
-                  <strong class="mono" style="color:var(--success);">Aprovada (10/10 itens)</strong>
-                </div>
-                <div class="list-row">
-                  <span>Depósito protegido em reserva</span>
-                  <strong class="mono">€3,200.00</strong>
-                </div>
-              </div>
-              <div class="panel-box">
-                <div class="panel-box-title">
-                  <span>Blindagem do Contrato Corporativo</span>
-                  <span class="badge badge-orange">3–5 anos</span>
-                </div>
-                <div class="list-row">
-                  <span>Vacância assumida pela LEG</span>
-                  <strong class="mono">100%</strong>
-                </div>
-                <div class="list-row">
-                  <span>Pequenos reparos até €150</span>
-                  <strong class="mono">Cobertos</strong>
-                </div>
-                <div class="list-row">
-                  <span>Entrega em estado original</span>
-                  <strong class="mono">Garantida</strong>
-                </div>
-                <div class="list-row">
-                  <span>Inquilinos triados com histórico</span>
-                  <strong class="mono">Ativo</strong>
-                </div>
-              </div>
-            </div>`,
-          tenant: `
-            <div class="subview-grid">
-              <div class="panel-box">
-                <div class="panel-box-title">
-                  <span>Exemplo de Quarto Disponível — D22</span>
-                  <span class="badge badge-green">Pronto p/ morar</span>
-                </div>
-                <div class="list-row">
-                  <span>Quarto Double c/ mesa de trabalho</span>
-                  <strong class="mono">€850 / mês</strong>
-                </div>
-                <div class="list-row">
-                  <span>Depósito reembolsável (1x)</span>
-                  <strong class="mono">€850</strong>
-                </div>
-                <div class="list-row">
-                  <span>Estimativa de bills transparentes</span>
-                  <strong class="mono">€72 / mês</strong>
-                </div>
-                <div class="list-row">
-                  <span>Fibra 1Gb + Bins inclusos no controle</span>
-                  <strong class="mono">Incluso</strong>
-                </div>
-              </div>
-              <div class="panel-box">
-                <div class="panel-box-title">
-                  <span>Suporte da Casa no Painel</span>
-                  <span class="badge badge-amber">1 chamado ativo</span>
-                </div>
-                <div class="list-row">
-                  <span>#104 — Ajuste de vedação janela</span>
-                  <strong class="mono" style="color:var(--warning);">Técnico agendado</strong>
-                </div>
-                <div class="list-row">
-                  <span>#101 — Troca lâmpada corredor</span>
-                  <strong class="mono" style="color:var(--success);">Concluído</strong>
-                </div>
-                <div class="list-row">
-                  <span>Escala semanal áreas comuns</span>
-                  <strong class="mono">Em dia</strong>
-                </div>
-                <div class="list-row">
-                  <span>Canal direto em PT &amp; EN</span>
-                  <strong class="mono">09h–18h</strong>
-                </div>
-              </div>
-            </div>`
+      const ROOMS = [
+        {
+          id: "d22-double",
+          type: "double",
+          area: "D22 Clondalkin",
+          rent: 850,
+          bills: 72,
+          img: "./assets/room-double.jpg",
+          status: "now",
+          pt: {
+            title: "Quarto Double Clondalkin",
+            badge: "Disponível agora",
+            features: "Mobiliado • Mesa de estudo • Fibra 1Gb • Ônibus na esquina"
+          },
+          en: {
+            title: "Double Bedroom Clondalkin",
+            badge: "Available now",
+            features: "Furnished • Study desk • 1Gb Fibre • Express bus nearby"
+          }
         },
-        en: {
-          overview: `
-            <div class="kpi-grid">
-              <div class="kpi-card">
-                <div class="kpi-label">Managed homes</div>
-                <div class="kpi-value">6</div>
-                <div class="kpi-note">Active Dublin portfolio</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Operated rooms</div>
-                <div class="kpi-value">30</div>
-                <div class="kpi-note">96% average occupancy</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Payout punctuality</div>
-                <div class="kpi-value">100%</div>
-                <div class="kpi-note">Day-1 SEPA transfer</div>
-              </div>
-              <div class="kpi-card">
-                <div class="kpi-label">Support SLA</div>
-                <div class="kpi-value">&lt; 24h</div>
-                <div class="kpi-note">Vetted local tradespeople</div>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Area</th>
-                    <th>Property Profile</th>
-                    <th>Occupancy</th>
-                    <th>Monthly Payout</th>
-                    <th>Unit Health</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="td-strong">D22 Clondalkin</td>
-                    <td>5-bed (reconfigurable)</td>
-                    <td class="mono">5/5</td>
-                    <td class="mono">€3,000</td>
-                    <td><span class="badge badge-green">Healthy</span></td>
-                  </tr>
-                  <tr>
-                    <td class="td-strong">Lucan K78</td>
-                    <td>4-bed semi-detached</td>
-                    <td class="mono">4/4</td>
-                    <td class="mono">€3,200</td>
-                    <td><span class="badge badge-green">Healthy</span></td>
-                  </tr>
-                  <tr>
-                    <td class="td-strong">D15 Blanchardstown</td>
-                    <td>5-bed near business hub</td>
-                    <td class="mono">5/5</td>
-                    <td class="mono">€2,950</td>
-                    <td><span class="badge badge-green">Healthy</span></td>
-                  </tr>
-                  <tr>
-                    <td class="td-strong">D12 Crumlin</td>
-                    <td>4-bed refreshed interior</td>
-                    <td class="mono">3/4</td>
-                    <td class="mono">€3,100</td>
-                    <td><span class="badge badge-amber">1 room onboarding</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>`,
-          landlord: `
-            <div class="subview-grid">
-              <div class="panel-box">
-                <div class="panel-box-title">
-                  <span>Landlord Statement — Lucan K78</span>
-                  <span class="badge badge-green">Paid Day 01</span>
-                </div>
-                <div class="list-row">
-                  <span>Guaranteed monthly rent</span>
-                  <strong class="mono">€3,200.00</strong>
-                </div>
-                <div class="list-row">
-                  <span>Hidden agency fee</span>
-                  <strong class="mono">€0.00</strong>
-                </div>
-                <div class="list-row">
-                  <span>Monthly photo inspection</span>
-                  <strong class="mono" style="color:var(--success);">Passed (10/10 items)</strong>
-                </div>
-                <div class="list-row">
-                  <span>Ring-fenced deposit</span>
-                  <strong class="mono">€3,200.00</strong>
-                </div>
-              </div>
-              <div class="panel-box">
-                <div class="panel-box-title">
-                  <span>Corporate Lease Protection</span>
-                  <span class="badge badge-orange">3–5 years</span>
-                </div>
-                <div class="list-row">
-                  <span>Void risk absorbed by LEG</span>
-                  <strong class="mono">100%</strong>
-                </div>
-                <div class="list-row">
-                  <span>Minor repairs up to €150</span>
-                  <strong class="mono">Covered</strong>
-                </div>
-                <div class="list-row">
-                  <span>Original condition handback</span>
-                  <strong class="mono">Contracted</strong>
-                </div>
-                <div class="list-row">
-                  <span>Reference-vetted residents</span>
-                  <strong class="mono">Active</strong>
-                </div>
-              </div>
-            </div>`,
-          tenant: `
-            <div class="subview-grid">
-              <div class="panel-box">
-                <div class="panel-box-title">
-                  <span>Sample Available Room — D22</span>
-                  <span class="badge badge-green">Move-in ready</span>
-                </div>
-                <div class="list-row">
-                  <span>Double bedroom with workspace</span>
-                  <strong class="mono">€850 / mo</strong>
-                </div>
-                <div class="list-row">
-                  <span>Refundable deposit (1x)</span>
-                  <strong class="mono">€850</strong>
-                </div>
-                <div class="list-row">
-                  <span>Transparent utility estimate</span>
-                  <strong class="mono">€72 / mo</strong>
-                </div>
-                <div class="list-row">
-                  <span>1Gb fibre &amp; bins managed</span>
-                  <strong class="mono">Included</strong>
-                </div>
-              </div>
-              <div class="panel-box">
-                <div class="panel-box-title">
-                  <span>House Support Tracker</span>
-                  <span class="badge badge-amber">1 open ticket</span>
-                </div>
-                <div class="list-row">
-                  <span>#104 — Window seal adjustment</span>
-                  <strong class="mono" style="color:var(--warning);">Technician booked</strong>
-                </div>
-                <div class="list-row">
-                  <span>#101 — Hallway LED replacement</span>
-                  <strong class="mono" style="color:var(--success);">Completed</strong>
-                </div>
-                <div class="list-row">
-                  <span>Weekly common-area rota</span>
-                  <strong class="mono">On track</strong>
-                </div>
-                <div class="list-row">
-                  <span>Bilingual PT &amp; EN support</span>
-                  <strong class="mono">09:00–18:00</strong>
-                </div>
-              </div>
-            </div>`
+        {
+          id: "lucan-ensuite",
+          type: "ensuite",
+          area: "Lucan K78",
+          rent: 980,
+          bills: 75,
+          img: "./assets/room-ensuite.jpg",
+          status: "now",
+          pt: {
+            title: "Suíte Master em Lucan",
+            badge: "Disponível agora",
+            features: "Banheiro privativo • Cama Queen • Jardim • Bairro residencial"
+          },
+          en: {
+            title: "Master En-suite in Lucan",
+            badge: "Available now",
+            features: "Private bathroom • Queen bed • Garden • Quiet estate"
+          }
+        },
+        {
+          id: "d11-single",
+          type: "single",
+          area: "D11 Glasnevin",
+          rent: 790,
+          bills: 74,
+          img: "./assets/room-single.jpg",
+          status: "now",
+          pt: {
+            title: "Quarto Single Glasnevin",
+            badge: "Disponível agora",
+            features: "Vista p/ jardim • Mesa home office • Próximo à DCU"
+          },
+          en: {
+            title: "Single Room Glasnevin",
+            badge: "Available now",
+            features: "Garden window • Work desk • Near DCU & transit"
+          }
+        },
+        {
+          id: "d15-double",
+          type: "double",
+          area: "D15 Blanchardstown",
+          rent: 850,
+          bills: 70,
+          img: "./assets/room-double.jpg",
+          status: "now",
+          pt: {
+            title: "Quarto Double Blanchardstown",
+            badge: "Disponível agora",
+            features: "Armário amplo • Casa renovada • Vaga p/ bike • Fibra 1Gb"
+          },
+          en: {
+            title: "Double Room Blanchardstown",
+            badge: "Available now",
+            features: "Spacious wardrobe • Refreshed kitchen • Bike storage • 1Gb Fibre"
+          }
+        },
+        {
+          id: "d12-double",
+          type: "double",
+          area: "D12 Crumlin",
+          rent: 880,
+          bills: 76,
+          img: "./assets/room-double.jpg",
+          status: "soon",
+          pt: {
+            title: "Quarto Double Crumlin",
+            badge: "Próx. mês",
+            features: "20 min do Centro • Cozinha equipada • Aquecimento central"
+          },
+          en: {
+            title: "Double Room Crumlin",
+            badge: "Next month",
+            features: "20 min to City • Equipped kitchen • Central heating"
+          }
+        },
+        {
+          id: "d24-ensuite",
+          type: "ensuite",
+          area: "D24 Tallaght",
+          rent: 940,
+          bills: 68,
+          img: "./assets/room-ensuite.jpg",
+          status: "soon",
+          pt: {
+            title: "Suíte En-suite Tallaght",
+            badge: "Próx. mês",
+            features: "Banheiro privativo • 6 min da Luas Red • Casa silenciosa"
+          },
+          en: {
+            title: "En-suite Room Tallaght",
+            badge: "Next month",
+            features: "Private bathroom • 6 min to Luas Red • Quiet household"
+          }
         }
-      };
+      ];
 
       const SPLIT_ITEMS = {
         pt: [
           {
-            title: "Contrato Corporativo de 3 a 5 Anos",
-            desc: "A LEG torna-se sua inquilina institucional, garantindo pagamento cheio todo dia 01 sem intermediação de corretores.",
-            badge: "Previsibilidade",
-            metric: "€36,000+ / ano",
-            sub: "Exemplo médio em casa de 4 quartos em D22 ou Lucan sem meses vazios.",
+            title: "1. Escolha o bairro e o quarto",
+            desc: "Compare opções Double, En-suite e Single nos principais bairros residenciais de Dublin com valores de aluguel e bills transparentes.",
+            badge: "Etapa 01",
+            metric: "A partir de €790",
+            sub: "Resumo claro antes de você marcar a visita — zero taxa oculta ou cobrança surpresa.",
             rows: [
-              ["Frequência do repasse", "Dia 01 de cada mês"],
-              ["Comissão mensal cobrada de você", "0%"],
-              ["Risco de inadimplência individual", "Absorvido pela LEG"]
+              ["Depósito exigido", "1 mês reembolsável"],
+              ["Taxa de agência ao morador", "€0"],
+              ["Estimativa média de bills", "€68 a €76 / mês"]
             ]
           },
           {
-            title: "Triagem Rigorosa de Moradores",
-            desc: "Cada candidato passa por verificação de trabalho/estudo, referências em Dublin e aceite formal do regulamento interno.",
-            badge: "Seleção",
-            metric: "Score 4.9 / 5",
-            sub: "Blacklist preventiva e pontuação contínua de pontualidade nos pagamentos.",
+            title: "2. Visita presencial ou por vídeo",
+            desc: "Já está em Dublin? Visite a casa pessoalmente. Ainda está no Brasil ou em outro país? Fazemos tour em vídeo ao vivo pelo WhatsApp.",
+            badge: "Etapa 02",
+            metric: "Presencial ou Vídeo",
+            sub: "Mostramos quarto, banheiro, cozinha e rua antes de qualquer sinal de reserva.",
             rows: [
-              ["Documentos conferidos", "IRP, vínculo e referência"],
-              ["Perfil prioritário", "Profissionais e estudantes"],
-              ["Monitoramento de atrasos", "Alertas no Painel LEG"]
+              ["Agendamento", "Em até 24h úteis"],
+              ["Idioma do atendimento", "Português e Inglês"],
+              ["Ideal para", "Locais e recém-chegados"]
             ]
           },
           {
-            title: "Manutenção Preventiva e Limpeza",
-            desc: "Inspeções mensais fotografadas preservam pintura, móveis, caldeira e áreas comuns em excelente estado.",
-            badge: "Conservação",
-            metric: "12 vistorias / ano",
-            sub: "Relatório visual disponível para acompanhamento da conservação do ativo.",
+            title: "3. Contrato claro e depósito justo",
+            desc: "Assinatura digital simplificada com regras transparentes da casa, comprovante formal e guarda organizada do depósito de 1 mês.",
+            badge: "Etapa 03",
+            metric: "100% Digital",
+            sub: "Você recebe cópia completa do acordo, lista de mobília e cronograma de contas.",
             rows: [
-              ["Reparos simples até €150", "Resolvidos pela operação"],
-              ["Escala de áreas compartilhadas", "Auditoria recorrente"],
-              ["Chamados críticos", "Atendimento prioritário"]
+              ["Prazo inicial típico", "6 ou 12 meses"],
+              ["Entrega de chaves", "Agendada no check-in"],
+              ["Devolução de caução", "Integral c/ vistoria ok"]
             ]
           },
           {
-            title: "Valorização Inteligente c/ Drywall",
-            desc: "Quando a planta comporta uma sala ampla, propomos divisão acústica reversível com consentimento formal.",
-            badge: "Otimização",
-            metric: "100% Reversível",
-            sub: "Aumenta a viabilidade da operação mantendo a opção de restauro original no fim do contrato.",
+            title: "4. Suporte rápido durante a estadia",
+            desc: "Precisou de manutenção no chuveiro, aquecimento ou internet? Nossa equipe local em Dublin aciona técnicos rapidamente.",
+            badge: "Etapa 04",
+            metric: "SLA < 24h",
+            sub: "Sem ficar sem resposta de senhorio ou esperar semanas por um conserto simples.",
             rows: [
-              ["Aprovação prévia do dono", "Obrigatória por cláusula"],
-              ["Impacto estrutural", "Zero dano permanente"],
-              ["Benefício ao proprietário", "Contrato longo garantido"]
+              ["Canal direto com a agência", "WhatsApp & E-mail"],
+              ["Rateio de internet/lixo/luz", "Detalhado todo mês"],
+              ["Manutenção preventiva", "Vistorias mensais"]
             ]
           }
         ],
         en: [
           {
-            title: "3 to 5-Year Corporate Lease",
-            desc: "LEG acts as your corporate tenant, paying guaranteed rent on day 1 without annual re-letting headaches.",
-            badge: "Predictability",
-            metric: "€36,000+ / yr",
-            sub: "Typical 4-bed home benchmark in D22 or Lucan with zero void periods.",
+            title: "1. Pick your area and room type",
+            desc: "Compare furnished Double, En-suite, and Single bedrooms across key Dublin suburbs with upfront rent and utility estimates.",
+            badge: "Step 01",
+            metric: "From €790 / mo",
+            sub: "Clear monthly breakdown before you book a viewing — zero agency booking fees.",
             rows: [
-              ["Payment date", "1st of every month"],
-              ["Agency letting commission", "0%"],
-              ["Single-room void risk", "Absorbed by LEG"]
+              ["Security deposit", "1 month refundable"],
+              ["Agency fee for tenants", "€0"],
+              ["Typical utility share", "€68 to €76 / month"]
             ]
           },
           {
-            title: "Thorough Resident Screening",
-            desc: "Every applicant undergoes employment/study verification, Dublin references, and formal house-rules onboarding.",
-            badge: "Screening",
-            metric: "4.9 / 5 Score",
-            sub: "Continuous punctuality tracking and preventive risk scoring in our dashboard.",
+            title: "2. In-person or live video tour",
+            desc: "Already in Dublin? Walk through the house in person. Arriving from abroad? Book a live WhatsApp or Google Meet video tour.",
+            badge: "Step 02",
+            metric: "In-person or Video",
+            sub: "Inspect the actual bedroom, kitchen, bathroom, and street before placing a deposit.",
             rows: [
-              ["Verification checks", "ID, income & references"],
-              ["Resident profile", "Young professionals & students"],
-              ["Arrears monitoring", "Automated alerts"]
+              ["Scheduling window", "Within 24 business hrs"],
+              ["Support languages", "English & Portuguese"],
+              ["Suitable for", "Locals & new arrivals"]
             ]
           },
           {
-            title: "Preventive Upkeep & Inspections",
-            desc: "Monthly photo inspections protect paintwork, appliances, boiler efficiency, and shared spaces year-round.",
-            badge: "Asset Care",
-            metric: "12 audits / yr",
-            sub: "Structured inspection log keeps your property in great condition.",
+            title: "3. Clear contract & fair deposit",
+            desc: "Straightforward digital agreement with house rules, move-in inventory, and clean 1-month refundable deposit terms.",
+            badge: "Step 03",
+            metric: "100% Digital",
+            sub: "Receive your signed copy, inventory list, and billing schedule prior to move-in day.",
             rows: [
-              ["Minor fixes up to €150", "Handled by LEG"],
-              ["Shared space standards", "Weekly rota checks"],
-              ["Urgent dispatch", "Vetted Dublin trades"]
+              ["Typical stay", "6 or 12 months"],
+              ["Key handover", "Scheduled check-in"],
+              ["Deposit return", "Full with clean check-out"]
             ]
           },
           {
-            title: "Reversible Layout Upgrades",
-            desc: "Where floorplans permit, we propose acoustic reversible partitions only with your written approval.",
-            badge: "Yield Fit",
-            metric: "100% Reversible",
-            sub: "Full restoration back to original living-room layout at lease end if requested.",
+            title: "4. Fast support throughout your stay",
+            desc: "Issue with heating, plumbing, or broadband? Our Dublin operations team coordinates trusted local tradespeople quickly.",
+            badge: "Step 04",
+            metric: "SLA < 24h",
+            sub: "No chasing absent landlords or waiting weeks for everyday household fixes.",
             rows: [
-              ["Owner consent", "Required in writing"],
-              ["Structural impact", "Non-invasive fit-out"],
-              ["Owner benefit", "Stronger long-term lease"]
+              ["Direct agency contact", "WhatsApp & Email"],
+              ["Utility split", "Itemized monthly share"],
+              ["Preventive care", "Monthly house checks"]
             ]
           }
         ]
@@ -2355,116 +2186,116 @@
       const GUARANTEES = {
         pt: [
           ["Repasse dia 01", "Pagamento integral na data combinada"],
-          ["Zero meses vazios", "Vacância de quartos não reduz seu valor"],
-          ["Vistoria mensal", "Acompanhamento fotográfico periódico"],
-          ["Reversão segura", "Adequa apenas com aprovação por escrito"],
-          ["Reparos rápidos", "Atuação preventiva antes de desgastes"],
-          ["Devolução limpa", "Padrão contratual ao término do acordo"]
+          ["Zero vacância", "Quarto em transição não reduz sua renda"],
+          ["Zero comissão", "Nenhuma taxa de corretagem cobrada"],
+          ["Vistorias mensais", "Acompanhamento com fotos da casa"],
+          ["Pequenos reparos", "Manutenção leve resolvida pela LEG"],
+          ["Devolução contratual", "Imóvel preservado ao término do prazo"]
         ],
         en: [
           ["Day-1 payout", "Full agreed rent paid on time"],
-          ["Zero void loss", "Room turnover never cuts your rent"],
-          ["Monthly audit", "Scheduled visual property checks"],
-          ["Safe fit-out", "Reversible changes only with consent"],
-          ["Fast repairs", "Preventive upkeep before wear spreads"],
-          ["Clean handback", "Restored to contracted condition"]
+          ["Zero void loss", "Room turnover never reduces payout"],
+          ["Zero agency fee", "No letting commission charged"],
+          ["Monthly audits", "Scheduled photo inspections"],
+          ["Minor upkeep", "Everyday fixes handled by LEG"],
+          ["Contract handback", "Returned in agreed condition"]
         ]
       };
 
-      const TIMELINE_STEPS = {
+      const LANDLORD_STEPS = {
         pt: [
-          ["Chamado no canal do morador", "Foto e descrição chegam categorizadas por casa"],
-          ["Entrada direta no Painel LEG", "Alerta aparece na fila operacional da equipe"],
-          ["Triagem de urgência e custo", "Identificação entre ajuste leve ou técnico"],
-          ["Agendamento com profissional local", "Envio de horário ao residente afetado"],
-          ["Execução e registro fotográfico", "Confirmação antes de fechar o atendimento"],
-          ["Histórico salvo por imóvel", "Base auditável para proteção do ativo"]
+          ["Avaliação gratuita em 24h", "Analisamos localização, quartos e valor fixo mensal"],
+          ["Contrato corporativo de 3–5 anos", "A LEG assina diretamente como locatária institucional"],
+          ["Mobília e preparação da casa", "Padronizamos quartos, áreas comuns e internet fibra"],
+          ["Seleção criteriosa de moradores", "Conferência de renda, estudo e referências em Dublin"],
+          ["Vistorias mensais com registro", "Prevenção contínua de desgastes e manutenção"],
+          ["Repasse garantido todo dia 01", "Depósito pontual sem dor de cabeça operacional"]
         ],
         en: [
-          ["Resident logs issue", "Photo and category tagged by property"],
-          ["Synced to LEG Dashboard", "Instant alert enters operations queue"],
-          ["Severity & cost triage", "Minor in-house fix or certified contractor"],
-          ["Visit window scheduled", "Residents notified in advance"],
-          ["Completion with photo proof", "Signed off prior to ticket closure"],
-          ["Stored in property log", "Full maintenance trail per house"]
+          ["24h property assessment", "We review area, room count, and fixed monthly rent"],
+          ["3–5 year corporate lease", "LEG signs directly as your corporate tenant"],
+          ["Furnishing & setup", "Bedrooms, kitchen essentials, and 1Gb fibre ready"],
+          ["Careful resident vetting", "Income, study status, and Dublin reference checks"],
+          ["Monthly photo inspections", "Ongoing conservation and proactive upkeep"],
+          ["Guaranteed payout on day 1", "Reliable bank transfer every single month"]
         ]
       };
 
       const QUOTES = {
         pt: [
           {
-            text: "Saí de três meses procurando inquilino todo ano para um único pagamento no dia 1. Minha casa em Clondalkin nunca esteve tão bem cuidada.",
-            author: "Declan Murphy",
-            role: "Proprietário • D22 Clondalkin",
-            tag: "Proprietário"
-          },
-          {
-            text: "Cheguei em Dublin com trabalho remoto e consegui quarto já mobiliado, com valor claro de internet e contas desde o primeiro dia.",
+            text: "Fechei meu quarto ainda no Brasil depois de uma chamada de vídeo mostrando a casa toda. Cheguei em Dublin e estava exatamente como combinado.",
             author: "Mariana Costa",
             role: "Analista de Dados • Lucan K78",
             tag: "Inquilina"
           },
           {
-            text: "O que me convenceu foi a transparência. Tudo documentado no contrato corporativo e vistorias que realmente acontecem todo mês.",
-            author: "Ciarán Gallagher",
-            role: "Proprietário • D15 Blanchardstown",
+            text: "Saí de meses tentando achar inquilinos por conta própria para um depósito fixo todo dia 1. Minha casa em Clondalkin está sempre impecável.",
+            author: "Declan Murphy",
+            role: "Proprietário • D22 Clondalkin",
             tag: "Proprietário"
           },
           {
-            text: "Quando o aquecedor deu aviso no painel, resolveram no dia seguinte. Faz muita diferença ter uma equipe organizada por trás.",
+            text: "Divisão de contas super transparente e zero surpresa no fim do mês. Quando o aquecedor deu problema, mandaram técnico no dia seguinte.",
             author: "Lucas Ferreira",
             role: "Engenheiro de Software • D12 Crumlin",
             tag: "Inquilino"
           },
           {
-            text: "Morando no exterior, eu precisava de alguém confiável em Dublin que tratasse meu patrimônio como negócio sério.",
+            text: "Morando fora da Irlanda, precisava de uma agência séria em Dublin que cuidasse da casa com vistorias reais e manutenção em dia.",
             author: "Aoife Brennan",
             role: "Proprietária • D11 Glasnevin",
             tag: "Proprietária"
           },
           {
-            text: "Casa silenciosa, divisão justa das despesas e zero susto no depósito quando precisei mudar de bairro por causa do trabalho.",
-            author: "Sofia Mendes",
-            role: "UX Designer • D24 Tallaght",
-            tag: "Inquilina"
+            text: "Casa organizada, pessoal tranquilo que trabalha e estuda, cozinha completa e internet rápida para meu home office em Blanchardstown.",
+            author: "Rafael Oliveira",
+            role: "Product Designer • D15 Blanchardstown",
+            tag: "Inquilino"
+          },
+          {
+            text: "Contrato direto muito claro. Não perco tempo com visitas, cobranças ou trocas de quarto — só recebo o aluguel todo início de mês.",
+            author: "Ciarán Gallagher",
+            role: "Proprietário • Swords",
+            tag: "Proprietário"
           }
         ],
         en: [
           {
-            text: "I went from chasing tenants every year to one reliable transfer on the 1st. My Clondalkin property has never been looked after better.",
-            author: "Declan Murphy",
-            role: "Landlord • D22 Clondalkin",
-            tag: "Landlord"
-          },
-          {
-            text: "Landed in Dublin for a tech role and moved into a furnished room with transparent fibre and utility breakdowns from day one.",
+            text: "Booked my room before flying to Ireland after a live video walkthrough. Arrived in Dublin and everything matched what I saw.",
             author: "Mariana Costa",
             role: "Data Analyst • Lucan K78",
             tag: "Resident"
           },
           {
-            text: "Transparency sealed the deal for me. Everything sits clearly in the corporate agreement and monthly checks actually happen.",
-            author: "Ciarán Gallagher",
-            role: "Landlord • D15 Blanchardstown",
+            text: "Went from annual re-letting stress to one reliable rent transfer on the 1st of every month. My Clondalkin house stays spotless.",
+            author: "Declan Murphy",
+            role: "Landlord • D22 Clondalkin",
             tag: "Landlord"
           },
           {
-            text: "When a boiler alert came up, tradespeople arrived the next day. Having real operations support behind a house share makes all the difference.",
+            text: "Completely transparent utility split with zero end-of-month surprises. When our heating needed service, a technician arrived the next day.",
             author: "Lucas Ferreira",
             role: "Software Engineer • D12 Crumlin",
             tag: "Resident"
           },
           {
-            text: "Living abroad, I needed a dependable Dublin partner treating my house as a disciplined asset.",
+            text: "Living abroad, I needed a dependable Dublin agency treating my house with monthly photo checks and proactive maintenance.",
             author: "Aoife Brennan",
             role: "Landlord • D11 Glasnevin",
             tag: "Landlord"
           },
           {
-            text: "Quiet house, fair utility split, and smooth deposit return when I relocated closer to work.",
-            author: "Sofia Mendes",
-            role: "UX Designer • D24 Tallaght",
+            text: "Quiet housemates, clean shared kitchen, and reliable 1Gb fibre for remote work from my room in Blanchardstown.",
+            author: "Rafael Oliveira",
+            role: "Product Designer • D15 Blanchardstown",
             tag: "Resident"
+          },
+          {
+            text: "Straightforward corporate lease. I spend zero hours dealing with viewings or turnover — rent just lands on the 1st.",
+            author: "Ciarán Gallagher",
+            role: "Landlord • Swords",
+            tag: "Landlord"
           }
         ]
       };
@@ -2472,272 +2303,295 @@
       const FAQS = {
         pt: [
           {
-            q: "O proprietário recebe mesmo se um dos quartos ficar vazio?",
-            a: "Sim. Nosso compromisso contratual com o proprietário é por valor fixo mensal pela casa inteira no dia 01. O risco de vacância entre um inquilino e outro é 100% assumido pela LEG."
+            q: "Como agendo uma visita a um quarto em Dublin?",
+            a: "Clique em “Agendar visita” em qualquer quarto listado ou preencha o formulário de contato com seu bairro e previsão de entrada. Confirmamos horários presenciais em Dublin ou por chamada de vídeo ao vivo em até 24h úteis."
           },
           {
-            q: "Como funciona a adaptação de sala para quarto com drywall?",
-            a: "Só é avaliada em imóveis com sala espaçosa e sempre mediante aprovação prévia por escrito do proprietário. A divisória é acústica, limpa e totalmente reversível para o layout original ao final do contrato."
+            q: "As contas (luz, gás, internet e lixo) estão incluídas no valor?",
+            a: "Mantemos o aluguel separado das contas para máxima transparência: cada casa tem estimativa média entre €68 e €76 mensais por morador para energia, gás, fibra 1Gb e coleta de lixo, divididos de forma justa."
           },
           {
-            q: "Quem paga manutenção e contas de luz, gás e internet?",
-            a: "As contas de consumo (energia, gás, fibra e lixo) são geridas pela operação e rateadas de forma transparente com os moradores. Pequenos reparos de uso diário até €150 são tratados rapidamente pela LEG."
+            q: "Posso reservar um quarto ainda estando no Brasil ou fora da Irlanda?",
+            a: "Sim. Fazemos tour por vídeo ao vivo mostrando o quarto, áreas comuns e localização exata da rua, além de enviar contrato e recibo de depósito antes da sua chegada em Dublin."
           },
           {
-            q: "Como funciona o depósito para quem aluga um quarto?",
-            a: "O morador paga um depósito equivalente a 1 mês do quarto escolhido, guardado em controle segregado por unidade. Na saída com aviso prévio e vistoria em ordem, a devolução é integral."
+            q: "Qual é o valor do depósito e como funciona a devolução?",
+            a: "O depósito equivale a 1 mês do aluguel do quarto escolhido e não há taxa de agência para o inquilino. Com aviso prévio e quarto entregue em boas condições na vistoria de saída, devolvemos 100% do valor."
           },
           {
-            q: "Quais regiões de Dublin a LEG atende atualmente?",
-            a: "Temos foco prioritário em D22 Clondalkin, Lucan K78, D15 Blanchardstown, D12 Crumlin, D11 Glasnevin, D24 Tallaght e Swords — regiões com forte procura por profissionais e transporte acessível."
+            q: "Para proprietários: recebo mesmo se um dos quartos estiver vazio?",
+            a: "Sim. Fechamos contrato corporativo pela casa inteira com repasse fixo todo dia 01. O risco de vacância entre entradas e saídas de moradores é totalmente assumido pela LEG."
           },
           {
-            q: "Posso acompanhar meus números ou gerir alertas pelo painel?",
-            a: "Sim. Toda nossa operação utiliza o Painel LEG Property Management com atualização periódica de oportunidades, classificação de margem por unidade e controle centralizado de chamados."
+            q: "Em quais áreas de Dublin a LEG opera atualmente?",
+            a: "Temos forte presença em D22 Clondalkin, Lucan K78, D15 Blanchardstown, D12 Crumlin, D11 Glasnevin, D24 Tallaght e Swords — regiões residenciais com bom transporte e fácil acesso ao centro e polos de trabalho."
           }
         ],
         en: [
           {
-            q: "Does the landlord still get paid if a room is vacant?",
-            a: "Yes. Your agreement is for a fixed monthly sum for the entire property paid on the 1st. Single-room turnover or void periods are 100% absorbed by LEG."
+            q: "How do I book a room viewing in Dublin?",
+            a: "Click “Book viewing” on any listed room or submit the quick inquiry form with your preferred area and move-in timing. We confirm in-person or live video slots within 24 business hours."
           },
           {
-            q: "How do reversible room partitions work?",
-            a: "We only suggest partitioning large second reception rooms where layout and regulations fit, and strictly with written landlord consent. All partitions are non-structural and fully reversible."
+            q: "Are electricity, gas, fibre, and bins included in the rent?",
+            a: "We keep room rent and utility bills transparent and separate: typical shared utility costs run around €68–€76 per person/month covering electricity, gas, 1Gb fibre, and waste collection."
           },
           {
-            q: "Who handles utility bills and minor repairs?",
-            a: "Electricity, gas, broadband, and waste are managed and transparently allocated among housemates. Routine minor fixes up to €150 are handled swiftly by our local operations team."
+            q: "Can I secure a room before flying into Ireland?",
+            a: "Yes. We run a live video walkthrough of the actual room, shared spaces, and neighborhood, and send your digital agreement and deposit receipt prior to your arrival in Dublin."
           },
           {
-            q: "How is the tenant security deposit handled?",
-            a: "Tenants place a refundable deposit equal to one month's room rent, tracked cleanly per property. Upon standard notice and move-out inspection, the deposit is returned in full."
+            q: "How does the tenant security deposit work?",
+            a: "The refundable deposit equals 1 month's room rent with €0 agency letting fee. Upon standard notice and clean move-out check, your full deposit is returned promptly."
           },
           {
-            q: "Which Dublin postcodes do you cover?",
-            a: "We actively cover D22 Clondalkin, Lucan K78, D15 Blanchardstown, D12 Crumlin, D11 Glasnevin, D24 Tallaght, and Swords — areas with consistent professional demand and transit links."
+            q: "For landlords: do I still get paid if a room is vacant?",
+            a: "Yes. LEG leases the whole property on a fixed monthly corporate agreement paid on day 1. Any single-room vacancy or changeover is absorbed by our agency."
           },
           {
-            q: "How does LEG monitor performance across houses?",
-            a: "Every property connects to our internal LEG Property Management dashboard tracking margin tiers, resident punctuality, maintenance tickets, and local Dublin market feeds."
+            q: "Which Dublin areas does LEG Property Management cover?",
+            a: "We focus on D22 Clondalkin, Lucan K78, D15 Blanchardstown, D12 Crumlin, D11 Glasnevin, D24 Tallaght, and Swords — residential neighborhoods with dependable public transport and major employers."
           }
         ]
       };
 
       const I18N = {
         pt: {
-          announce_text: "Gestão residencial de alta ocupação em Dublin — D22, Lucan, D15, D12, D11 e D24.",
-          announce_link: "Simular retorno ou quarto",
-          nav_landlords: "Proprietários",
-          nav_tenants: "Inquilinos",
+          announce_text: "Quartos mobiliados disponíveis em Dublin — D22 Clondalkin, Lucan, D15, D12, D11 e D24.",
+          announce_link: "Ver quartos disponíveis",
+          nav_rooms: "Quartos",
+          nav_how: "Como funciona",
           nav_simulator: "Simulador",
-          nav_operations: "Operação",
+          nav_landlords: "Proprietários",
           nav_faq: "FAQ",
-          nav_panel: "Painel LEG",
-          nav_cta: "Avaliar imóvel",
-          hero_kicker: "DUBLIN • GESTÃO CORPORATIVA & CO-LIVING",
-          hero_title: "Aluguel garantido para proprietários. Casas selecionadas para inquilinos em Dublin.",
-          hero_sub: "Alugamos casas inteiras com contrato corporativo direto, assumimos a gestão completa de quartos, vistorias e manutenção, e entregamos rentabilidade previsível sem vacância.",
-          hero_cta_landlord: "Quero alugar minha casa",
-          hero_cta_tenant: "Busco um quarto em Dublin",
-          hero_meta_1: "Repasse todo dia 01",
-          hero_meta_2: "96% de ocupação média",
-          hero_meta_3: "Operação ativa em D11, D12, D15, D22 & D24",
-          tab_overview: "Visão Geral",
-          tab_landlord: "Proprietários",
-          tab_tenant: "Inquilinos",
-          split_kicker: "PARA PROPRIETÁRIOS",
-          split_title: "Seu imóvel rende todo mês sem dor de cabeça operacional.",
-          split_sub: "Em vez de lidar com inadimplência, turnover e chamados de fim de semana, você fecha um contrato claro direto com a LEG e acompanha cada inspeção.",
-          pillars_kicker: "PADRÃO DE EXECUÇÃO",
-          pillars_title: "Cada casa segue um protocolo de retorno e conservação.",
-          pillars_sub: "Processos replicáveis do fechamento ao dia a dia dos moradores, integrados diretamente ao painel interno de gestão.",
-          pillar1_mini: "0% variação mesmo em troca de quarto",
-          pillar1_title: "Repasse fixo no dia 1",
-          pillar1_desc: "Transferência pontual todo início de mês, independentemente de algum quarto estar em transição entre contratos.",
-          pillar2_mini: "Verificação de vínculo e vistoria mensal",
-          pillar2_title: "Inquilinos verificados",
-          pillar2_desc: "Seleção criteriosa com comprovação de renda, referências anteriores e regras transparentes de convivência nas casas.",
-          pillar3_mini: "Chamados, contas e alertas em tempo real",
-          pillar3_title: "Manutenção rastreável",
-          pillar3_desc: "Pequenos reparos preventivos resolvidos rapidamente com técnicos locais antes que se tornem problemas estruturais.",
+          nav_owner: "Sou Proprietário",
+          nav_visit: "Agendar visita",
+          hero_kicker: "DUBLIN • IRLANDA • AGÊNCIA DE QUARTOS & CO-LIVING",
+          hero_title: "Encontre seu quarto em Dublin sem burocracia. Casas prontas para morar na Irlanda.",
+          hero_sub: "Somos uma agência residencial em Dublin: alugamos casas completas e oferecemos quartos mobiliados com contas transparentes, contrato claro e atendimento local.",
+          hero_cta_rooms: "Ver quartos disponíveis",
+          hero_cta_landlord: "Tenho uma casa para alugar",
+          hero_meta_1: "Quartos a partir de €790/mês",
+          hero_meta_2: "Contas claras (bills separados)",
+          hero_meta_3: "Visita presencial ou por vídeo",
+          hero_meta_4: "Suporte em PT & EN",
+          filter_all: "Todos",
+          filter_double: "Double",
+          filter_ensuite: "En-suite",
+          filter_single: "Single",
+          rooms_note: "Depósito de 1 mês reembolsável • Casas mobiliadas e verificadas pela LEG em Dublin.",
+          split_kicker: "PARA QUEM BUSCA UM QUARTO",
+          split_title: "Do primeiro contato às chaves na mão, sem surpresas.",
+          split_sub: "Se você trabalha, estuda ou está chegando em Dublin, facilitamos cada etapa para você entrar em uma casa organizada e bem cuidada.",
+          pillars_kicker: "PADRÃO DAS RESIDÊNCIAS",
+          pillars_title: "Casas pensadas para morar bem na Irlanda.",
+          pillars_sub: "Cuidamos da seleção, mobília e manutenção de cada casa compartilhada para que sua rotina em Dublin funcione desde o dia 1.",
+          pillar1_badge: "Pronto p/ entrar",
+          pillar1_headline: "Cama + Mesa + Armário",
+          pillar1_mini: "Cozinha equipada e lavanderia na casa",
+          pillar1_title: "Tudo mobiliado e pronto",
+          pillar1_desc: "Quartos entregues com cama confortável, guarda-roupa, escrivaninha e áreas comuns completas para entrar sem gastos extras.",
+          pillar2_headline: "Aluguel + Bills reais",
+          pillar2_mini: "Energia, gás, fibra 1Gb e coleta de lixo",
+          pillar2_title: "Contas claras, sem taxas ocultas",
+          pillar2_desc: "Você sabe exatamente o valor do aluguel e acompanha as faturas de consumo divididas de forma justa entre os moradores.",
+          pillar3_badge: "Casa tranquila",
+          pillar3_headline: "Convivência & Suporte",
+          pillar3_mini: "Escala semanal e atendimento em 24h",
+          pillar3_title: "Convivência organizada",
+          pillar3_desc: "Moradores selecionados, regras combinadas de silêncio e limpeza compartilhada, além de suporte rápido em manutenção.",
           sim_kicker: "SIMULADOR INTERATIVO",
-          sim_title: "Calcule sua estimativa em segundos.",
-          sim_sub: "Alterne entre o modo Proprietário e Inquilino para visualizar valores médios reais por região e tipologia em Dublin.",
+          sim_title: "Estime seu quarto ou a renda da sua casa em segundos.",
+          sim_sub: "Simule custos médios de quarto por bairro de Dublin ou veja quanto pagamos por mês na locação garantida da sua casa inteira.",
           sim_header: "Calculadora LEG — Dublin Co-Living",
-          sim_note: "Valores referenciais baseados em unidades ativas no portfólio.",
-          sim_tab_landlord: "Sou Proprietário",
-          sim_tab_tenant: "Sou Inquilino",
-          tenants_kicker: "ECOSSISTEMA COMPLETO",
-          tenants_title: "Garantias claras para proprietários e moradia tranquila para inquilinos.",
-          tenants_sub: "Quando quem mora tem suporte ágil e contas organizadas, o imóvel se valoriza e permanece ocupado o ano inteiro.",
-          dual_left_title: "6 Garantias Contratuais LEG",
-          dual_left_badge: "Ativo",
-          dual_left_sub: "Estrutura jurídica e operacional desenhada para eliminar atrito entre dono do imóvel e operação.",
-          dual_right_title: "Fluxo de Suporte & Manutenção",
-          dual_right_sub: "Do chamado enviado pelo morador à resolução validada com foto dentro do nosso painel.",
-          ops_kicker: "ARQUITETURA OPERACIONAL",
-          ops_title: "Tudo que acontece nas casas, auditado em um só painel.",
-          ops_sub: "Nossa operação une gestão física local em Dublin com monitoramento contínuo de rentabilidade, risco e ocupação.",
-          matrix1_head: "Gestão de Casas",
-          matrix1_c1_t: "Leitura de mercado",
-          matrix1_c1_d: "Monitoramento automático a cada 30 min dos bairros de Dublin para precificar quartos e avaliar novas captações.",
-          matrix1_c2_t: "Adequação inteligente",
-          matrix1_c2_d: "Layouts otimizados com divisórias reversíveis em drywall quando viável e aprovado pelo proprietário.",
-          matrix1_c3_t: "Depósito protegido",
-          matrix1_c3_d: "Controle isolado de cauções por casa e quarto, mantendo reserva de contingência e transparência na entrega.",
-          matrix2_head: "Experiência do Inquilino",
-          matrix2_c1_t: "Rateio justo de contas",
-          matrix2_c1_d: "Energia, gás, internet fibra e coleta de lixo detalhados mensalmente sem taxas surpresa no aluguel.",
-          matrix2_c2_t: "Onboarding ágil",
-          matrix2_c2_d: "Contrato claro, regras de silêncio e limpeza compartilhada enviadas no check-in em português e inglês.",
-          matrix2_c3_t: "Histórico de pontualidade",
-          matrix2_c3_d: "Inquilinos exemplares ganham prioridade para remanejamento entre imóveis LEG conforme avançam no trabalho ou estudos.",
-          matrix3_head: "Painel & Governança",
-          matrix3_c1_t: "Classificação de margem",
-          matrix3_c1_d: "Semáforo verde, amarelo e vermelho acompanha a saúde financeira líquida de cada unidade após impostos e custos.",
-          matrix3_c2_t: "Central de notificações",
-          matrix3_c2_d: "Alertas imediatos sobre vencimentos, contas pendentes ou novas oportunidades abaixo da média do bairro.",
-          matrix3_c3_t: "Acesso direto ao painel",
-          matrix3_c3_link: "Abrir Painel LEG completo →",
-          quotes_kicker: "CONFIANÇA LOCAL",
-          quotes_title: "Feedback de quem confia imóveis e rotinas à LEG.",
-          faq_title: "Dúvidas frequentes",
-          faq_sub: "Respostas diretas para proprietários avaliando parceria e moradores procurando quarto.",
-          cta_kicker: "PRÓXIMO PASSO",
-          cta_title: "Vamos avaliar seu imóvel ou reservar seu próximo quarto em Dublin.",
-          cta_sub: "Proposta personalizada em até 24 horas para proprietários ou atendimento direto para lista prioritária de quartos.",
-          cta_btn_1: "Enviar proposta",
-          cta_btn_2: "Acessar Painel LEG",
-          footer_about: "Gestão corporativa de residências compartilhadas em Dublin com foco em previsibilidade para proprietários e transparência para inquilinos.",
-          footer_col1: "Navegação",
-          footer_col2: "Plataforma",
+          sim_note: "Valores médios referenciais de quartos e imóveis administrados em Dublin.",
+          sim_tab_tenant: "Quero um quarto",
+          sim_tab_landlord: "Tenho uma casa",
+          landlords_kicker: "PARA PROPRIETÁRIOS NA IRLANDA",
+          landlords_title: "Alugue sua casa inteira com renda garantida todo dia 1.",
+          landlords_sub: "Alugamos seu imóvel diretamente como agência corporativa por 3 a 5 anos, assumimos 100% da gestão dos quartos e protegemos o patrimônio com vistorias mensais.",
+          dual_left_title: "6 Garantias para Proprietários",
+          dual_left_badge: "Garantido",
+          dual_left_sub: "Você fecha um único contrato com a LEG e elimina risco de vacância, atrasos ou chamadas de fim de semana.",
+          dual_left_cta: "Receber proposta para minha casa",
+          dual_right_title: "Como funciona o contrato com a LEG",
+          dual_right_sub: "Da avaliação do imóvel ao depósito pontual todo início de mês na sua conta na Irlanda.",
+          about_kicker: "POR QUE A LEG",
+          about_title: "Padrão de agência pensado para moradia real em Dublin.",
+          about_sub: "Localização prática, casas conservadas e atendimento próximo em cada região que operamos.",
+          matrix1_head: "Localização em Dublin",
+          matrix1_c1_t: "Transporte direto",
+          matrix1_c1_d: "Casas próximas a linhas de ônibus expressas, Luas e estações com acesso prático ao centro e polos empresariais.",
+          matrix1_c2_t: "Infraestrutura local",
+          matrix1_c2_d: "Regiões residenciais tranquilas com supermercados, farmácias, academias e parques a poucos minutos.",
+          matrix1_c3_t: "Espaço e custo-benefício",
+          matrix1_c3_d: "Imóveis amplos em D22, Lucan, D15, D12, D11 e D24 entregando mais conforto pelo valor mensal.",
+          matrix2_head: "Padrão das Casas",
+          matrix2_c1_t: "Prontas para entrar",
+          matrix2_c1_d: "Mobília completa, cozinha equipada, aquecimento revisado e fibra de alta velocidade pronta para trabalho remoto.",
+          matrix2_c2_t: "Atendimento em PT & EN",
+          matrix2_c2_d: "Comunicação clara desde o primeiro contato até a assinatura do contrato para recém-chegados ou residentes locais.",
+          matrix2_c3_t: "Regras claras de convivência",
+          matrix2_c3_d: "Combinados objetivos sobre silêncio, visitas e escala semanal de áreas compartilhadas em todas as unidades.",
+          matrix3_head: "Transparência Total",
+          matrix3_c1_t: "Visita antes de fechar",
+          matrix3_c1_d: "Agende visita presencial em Dublin ou chamada de vídeo ao vivo mostrando quarto, cozinha e redondezas antes de reservar.",
+          matrix3_c2_t: "Depósito de 1 mês protegido",
+          matrix3_c2_d: "Caução equivalente a um mês de aluguel devolvida integralmente na saída com aviso prévio e vistoria em ordem.",
+          matrix3_c3_t: "Manutenção local ágil",
+          matrix3_c3_d: "Equipe e profissionais credenciados na região atendem ocorrências de encanamento, elétrica e aquecimento com rapidez.",
+          quotes_kicker: "CONFIANÇA EM DUBLIN",
+          quotes_title: "Quem mora nas casas ou aluga imóveis para a LEG.",
+          faq_title: "Perguntas frequentes",
+          faq_sub: "Tudo o que moradores e proprietários costumam perguntar antes de visitar ou fechar contrato.",
+          cta_kicker: "FALE COM A AGÊNCIA",
+          cta_title: "Pronto para agendar uma visita ou receber proposta para sua casa?",
+          cta_sub: "Atendimento rápido em português e inglês para quem busca quarto mobiliado em Dublin ou quer alugar o imóvel sem dor de cabeça.",
+          cta_btn_tenant: "Agendar visita / Buscar quarto",
+          cta_btn_landlord: "Sou Proprietário",
+          footer_about: "Agência residencial na Irlanda especializada em casas compartilhadas organizadas e locação garantida para proprietários em Dublin.",
+          footer_col1: "Para Moradores",
+          footer_col2: "Para Proprietários",
+          footer_col3: "Atendimento Dublin",
+          footer_room: "Agendar visita",
+          footer_standards: "Padrão LEG",
           footer_prop: "Solicitar proposta",
-          footer_room: "Lista de quartos",
           footer_hours: "Seg–Sáb • 09:00–18:00 (GMT)",
-          footer_note: "Operação residencial estruturada com acompanhamento em tempo real.",
-          modal_title: "Solicitar contato em Dublin",
-          modal_role_label: "Perfil",
+          footer_note: "Quartos selecionados e casas administradas com transparência na Irlanda.",
+          modal_title: "Falar com a agência em Dublin",
+          modal_role_label: "O que você procura?",
           modal_name_label: "Seu nome",
           modal_contact_label: "WhatsApp ou E-mail",
           modal_area_label: "Região em Dublin",
-          modal_notes_label: "Detalhes (quartos, prazo ou preferência)",
-          modal_submit: "Gerar resumo da solicitação",
+          modal_notes_label: "Detalhes (quarto desejado, data de chegada ou perfil da casa)",
+          modal_submit: "Gerar resumo de contato",
           modal_done_title: "Solicitação preparada com sucesso",
-          modal_done_desc: "Copie o resumo abaixo para enviar direto à equipe da LEG no atendimento ou revisar sua simulação:",
+          modal_done_desc: "Copie o resumo abaixo para enviar direto para nossa equipe no atendimento em Dublin:",
           modal_copy: "Copiar resumo",
-          modal_new: "Nova simulação"
+          modal_new: "Nova solicitação"
         },
         en: {
-          announce_text: "High-occupancy residential management in Dublin — D22, Lucan, D15, D12, D11 & D24.",
-          announce_link: "Estimate rent or find a room",
-          nav_landlords: "Landlords",
-          nav_tenants: "Tenants",
+          announce_text: "Furnished rooms available in Dublin — D22 Clondalkin, Lucan, D15, D12, D11 & D24.",
+          announce_link: "Browse available rooms",
+          nav_rooms: "Rooms",
+          nav_how: "How it works",
           nav_simulator: "Calculator",
-          nav_operations: "Operations",
+          nav_landlords: "Landlords",
           nav_faq: "FAQ",
-          nav_panel: "LEG Dashboard",
-          nav_cta: "List Property",
-          hero_kicker: "DUBLIN • CORPORATE LEASE & CO-LIVING",
-          hero_title: "Guaranteed rent for landlords. Curated shared homes for tenants in Dublin.",
-          hero_sub: "We lease whole houses directly on corporate terms, handle room allocation, monthly inspections, and upkeep, delivering predictable income with zero void risk.",
-          hero_cta_landlord: "Rent out my house",
-          hero_cta_tenant: "Find a room in Dublin",
-          hero_meta_1: "Paid on day 1",
-          hero_meta_2: "96% avg occupancy",
-          hero_meta_3: "Active across D11, D12, D15, D22 & D24",
-          tab_overview: "Overview",
-          tab_landlord: "Landlords",
-          tab_tenant: "Tenants",
-          split_kicker: "FOR LANDLORDS",
-          split_title: "Your property pays monthly without operational stress.",
-          split_sub: "Instead of managing individual arrears, tenant turnover, and weekend calls, sign one clear agreement with LEG and follow scheduled inspections.",
-          pillars_kicker: "EXECUTION STANDARD",
-          pillars_title: "Every home follows a yield and conservation playbook.",
-          pillars_sub: "Repeatable processes from handover to daily resident support, synced directly with our management dashboard.",
-          pillar1_mini: "0% fluctuation during room changeovers",
-          pillar1_title: "Fixed day-1 payout",
-          pillar1_desc: "Scheduled bank transfer on the 1st of every month regardless of individual room transitions.",
-          pillar2_mini: "Income checks & monthly photo logs",
-          pillar2_title: "Verified residents",
-          pillar2_desc: "Disciplined screening with employment verification, Dublin references, and transparent house agreements.",
-          pillar3_mini: "Tickets, utilities & alerts in real time",
-          pillar3_title: "Trackable upkeep",
-          pillar3_desc: "Preventive repairs handled promptly with vetted local trades before small issues escalate.",
-          sim_kicker: "INTERACTIVE CALCULATOR",
-          sim_title: "Estimate returns or room budget in seconds.",
-          sim_sub: "Switch between Landlord and Tenant modes to inspect realistic Dublin benchmarks by postcode and layout.",
+          nav_owner: "I'm a Landlord",
+          nav_visit: "Book viewing",
+          hero_kicker: "DUBLIN • IRELAND • ROOM LETTING & CO-LIVING AGENCY",
+          hero_title: "Move into a furnished room in Dublin without the stress.",
+          hero_sub: "We are a residential agency in Dublin leasing whole homes and offering curated furnished rooms with transparent bills, clear contracts, and local support.",
+          hero_cta_rooms: "View available rooms",
+          hero_cta_landlord: "I have a house to rent out",
+          hero_meta_1: "Rooms starting at €790/mo",
+          hero_meta_2: "Transparent utility split",
+          hero_meta_3: "In-person or video viewings",
+          hero_meta_4: "Support in EN & PT",
+          filter_all: "All",
+          filter_double: "Double",
+          filter_ensuite: "En-suite",
+          filter_single: "Single",
+          rooms_note: "1-month refundable deposit • Furnished homes verified by LEG across Dublin.",
+          split_kicker: "FOR ROOM SEEKERS",
+          split_title: "From first message to keys in hand, with zero surprises.",
+          split_sub: "Whether you work, study, or are arriving in Dublin soon, we make stepping into an organized shared house simple.",
+          pillars_kicker: "HOUSE STANDARDS",
+          pillars_title: "Shared homes designed for comfortable living in Ireland.",
+          pillars_sub: "We handle furnishing, screening, and maintenance across every property so your Dublin routine works from day one.",
+          pillar1_badge: "Move-in ready",
+          pillar1_headline: "Bed + Desk + Wardrobe",
+          pillar1_mini: "Equipped kitchen and laundry appliances",
+          pillar1_title: "Fully furnished & ready",
+          pillar1_desc: "Bedrooms ready with comfortable beds, wardrobe, work desk, and equipped shared kitchens without extra setup spend.",
+          pillar2_headline: "Rent + Real utility share",
+          pillar2_mini: "Electricity, gas, 1Gb fibre & bins",
+          pillar2_title: "Clear bills, zero hidden fees",
+          pillar2_desc: "Know your fixed monthly rent upfront and track actual household utility bills split fairly among housemates.",
+          pillar3_badge: "Calm home",
+          pillar3_headline: "Housemates & Support",
+          pillar3_mini: "Weekly cleaning rota & 24h support",
+          pillar3_title: "Organized shared living",
+          pillar3_desc: "Reference-vetted residents, clear quiet-hour agreements, shared cleaning rotas, and rapid local repair response.",
+          sim_kicker: "INTERACTIVE ESTIMATOR",
+          sim_title: "Estimate a room budget or property payout in seconds.",
+          sim_sub: "Compare realistic Dublin room rents by postcode or see how much guaranteed monthly rent we offer for your whole house.",
           sim_header: "LEG Calculator — Dublin Co-Living",
-          sim_note: "Reference figures calibrated from active houses in our Dublin portfolio.",
-          sim_tab_landlord: "I'm a Landlord",
-          sim_tab_tenant: "I'm a Tenant",
-          tenants_kicker: "FULL ECOSYSTEM",
-          tenants_title: "Clear safeguards for owners and calm living for residents.",
-          tenants_sub: "When residents receive fast support and transparent billing, homes stay cared for and occupied year-round.",
-          dual_left_title: "6 LEG Contract Safeguards",
-          dual_left_badge: "Active",
-          dual_left_sub: "Legal and operational safeguards built to remove friction between owner and day-to-day running.",
-          dual_right_title: "Support & Upkeep Workflow",
-          dual_right_sub: "From resident request to photo-verified sign-off inside our internal portal.",
-          ops_kicker: "OPERATIONAL ARCHITECTURE",
-          ops_title: "Everything happening across our homes, audited in one view.",
-          ops_sub: "Our model pairs on-the-ground Dublin property care with live profitability, margin, and occupancy monitoring.",
-          matrix1_head: "Asset Management",
-          matrix1_c1_t: "Live market tracking",
-          matrix1_c1_d: "Automated 30-minute Dublin market refresh calibrating room pricing and high-margin opportunities.",
-          matrix1_c2_t: "Smart layouts",
-          matrix1_c2_d: "Reversible acoustic room partitions evaluated where floorplans work, strictly with owner approval.",
-          matrix1_c3_t: "Protected deposits",
-          matrix1_c3_d: "Per-unit and per-room deposit tracking preserving reserve liquidity and clean handbacks.",
-          matrix2_head: "Resident Experience",
-          matrix2_c1_t: "Fair utility splits",
-          matrix2_c1_d: "Electricity, gas, high-speed fibre, and waste shared transparently with zero surprise fees.",
-          matrix2_c2_t: "Seamless onboarding",
-          matrix2_c2_d: "Clear agreements, quiet-hour standards, and shared cleaning rotas provided in PT and EN.",
-          matrix2_c3_t: "Reliability scoring",
-          matrix2_c3_d: "Punctual residents earn priority transfers across LEG homes as their work or study commutes change.",
-          matrix3_head: "Dashboard & Governance",
-          matrix3_c1_t: "Margin health tiers",
-          matrix3_c1_d: "Green, amber, and red indicators track net after-tax house performance across the portfolio.",
-          matrix3_c2_t: "Notification center",
-          matrix3_c2_d: "Instant alerts for due dates, utility notices, or newly listed below-market houses.",
-          matrix3_c3_t: "Direct dashboard link",
-          matrix3_c3_link: "Open full LEG Dashboard →",
-          quotes_kicker: "LOCAL TRUST",
-          quotes_title: "Feedback from owners and residents across Dublin.",
+          sim_note: "Reference figures based on furnished rooms and houses managed in Dublin.",
+          sim_tab_tenant: "I want a room",
+          sim_tab_landlord: "I own a house",
+          landlords_kicker: "FOR PROPERTY OWNERS IN IRELAND",
+          landlords_title: "Lease your whole house for guaranteed rent on day 1.",
+          landlords_sub: "We lease your property directly as a corporate tenant for 3 to 5 years, handle every room let and repair, and protect your home with monthly inspections.",
+          dual_left_title: "6 Guarantees for Landlords",
+          dual_left_badge: "Guaranteed",
+          dual_left_sub: "One direct lease with LEG eliminates single-room voids, arrears headaches, and weekend calls.",
+          dual_left_cta: "Get a proposal for my house",
+          dual_right_title: "How leasing to LEG works",
+          dual_right_sub: "From initial house assessment to punctual bank transfers on the 1st of every month.",
+          about_kicker: "WHY LEG",
+          about_title: "Agency standards built for real shared living in Dublin.",
+          about_sub: "Practical locations, well-kept interiors, and personal support across every suburb we manage.",
+          matrix1_head: "Dublin Locations",
+          matrix1_c1_t: "Direct transit",
+          matrix1_c1_d: "Homes near express bus routes, Luas stops, and stations connecting smoothly to city centre and business hubs.",
+          matrix1_c2_t: "Local convenience",
+          matrix1_c2_d: "Quiet residential estates within minutes of supermarkets, pharmacies, gyms, and neighborhood parks.",
+          matrix1_c3_t: "Space & value",
+          matrix1_c3_d: "Generous suburban homes in D22, Lucan, D15, D12, D11, and D24 giving you brighter space for your rent.",
+          matrix2_head: "Property Quality",
+          matrix2_c1_t: "Move-in ready",
+          matrix2_c1_d: "Complete furnishings, fully stocked kitchens, serviced heating, and 1Gb fibre suitable for hybrid work.",
+          matrix2_c2_t: "Bilingual EN & PT service",
+          matrix2_c2_d: "Clear support from first viewing request to contract signing for both local residents and newcomers.",
+          matrix2_c3_t: "Clear house rules",
+          matrix2_c3_d: "Practical agreements on quiet hours, guests, and shared kitchen standards across every home.",
+          matrix3_head: "Full Transparency",
+          matrix3_c1_t: "Inspect before booking",
+          matrix3_c1_d: "Book an in-person Dublin tour or live video walkthrough showing the bedroom, house, and street beforehand.",
+          matrix3_c2_t: "Protected 1-month deposit",
+          matrix3_c2_d: "Deposit equals one month's room rent and is refunded in full upon notice and clean move-out inspection.",
+          matrix3_c3_t: "Fast local maintenance",
+          matrix3_c3_d: "Vetted Dublin plumbers, electricians, and heating specialists resolve maintenance tickets promptly.",
+          quotes_kicker: "TRUSTED LOCALLY",
+          quotes_title: "Hear from our Dublin residents and homeowners.",
           faq_title: "Frequently asked questions",
-          faq_sub: "Clear answers for landlords considering a corporate lease and residents looking for a room.",
-          cta_kicker: "NEXT STEP",
-          cta_title: "Ready to assess your property or book your next Dublin room?",
-          cta_sub: "Custom landlord proposal within 24 hours or direct onboarding to our upcoming room availability list.",
-          cta_btn_1: "Request proposal",
-          cta_btn_2: "Open LEG Dashboard",
-          footer_about: "Corporate shared-home management in Dublin focused on predictable landlord payouts and transparent resident living.",
-          footer_col1: "Navigation",
-          footer_col2: "Platform",
-          footer_prop: "Request proposal",
-          footer_room: "Room waitlist",
+          faq_sub: "Straight answers for room seekers booking a viewing and owners considering a corporate lease.",
+          cta_kicker: "TALK TO OUR AGENCY",
+          cta_title: "Ready to book a room viewing or request a house offer?",
+          cta_sub: "Fast support in English and Portuguese whether you're looking for a furnished Dublin room or hassle-free rental income.",
+          cta_btn_tenant: "Book viewing / Find a room",
+          cta_btn_landlord: "I'm a Landlord",
+          footer_about: "Dublin residential letting agency offering organized shared homes for tenants and guaranteed corporate leases for landlords.",
+          footer_col1: "For Residents",
+          footer_col2: "For Landlords",
+          footer_col3: "Dublin Office",
+          footer_room: "Book viewing",
+          footer_standards: "LEG Standards",
+          footer_prop: "Request house offer",
           footer_hours: "Mon–Sat • 09:00–18:00 (GMT)",
-          footer_note: "Structured residential operations with live portfolio tracking.",
+          footer_note: "Curated rooms and professionally managed shared homes across Dublin.",
           modal_title: "Contact LEG in Dublin",
-          modal_role_label: "Role",
+          modal_role_label: "How can we help?",
           modal_name_label: "Your name",
           modal_contact_label: "WhatsApp or Email",
           modal_area_label: "Dublin area",
-          modal_notes_label: "Details (rooms, move-in date or questions)",
+          modal_notes_label: "Details (preferred room, move-in date or property info)",
           modal_submit: "Generate inquiry summary",
           modal_done_title: "Inquiry summary ready",
-          modal_done_desc: "Copy the brief below to send directly to LEG or keep for your review:",
+          modal_done_desc: "Copy the brief below to send directly to our Dublin team:",
           modal_copy: "Copy summary",
-          modal_new: "New estimate"
+          modal_new: "New inquiry"
         }
       };
 
       let lang = "pt";
-      let heroTab = "overview";
+      let roomFilter = "all";
+      let showAllRooms = false;
       let splitIdx = 0;
       let timelineIdx = 1;
-      let simMode = "landlord";
+      let simMode = "tenant";
       let simState = {
         area: "D22 Clondalkin",
         houseSize: "4rev",
@@ -2756,16 +2610,84 @@
         document.querySelectorAll(".lang-btn").forEach((btn) => {
           btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
         });
+
+        const nameInput = document.getElementById("input-name");
+        const contactInput = document.getElementById("input-contact");
+        const notesInput = document.getElementById("input-notes");
+        if (nameInput) {
+          nameInput.placeholder = lang === "pt" ? "Ex: Ana Paula / Patrick Byrne" : "e.g. Sarah Connor / João Silva";
+        }
+        if (contactInput) {
+          contactInput.placeholder = lang === "pt" ? "Ex: +353 83 000 0000 ou email@dominio.ie" : "e.g. +353 83 000 0000 or name@email.ie";
+        }
+        if (notesInput) {
+          notesInput.placeholder = lang === "pt"
+            ? "Ex: Quarto Double em D22 para entrada este mês"
+            : "e.g. Looking for a double room in D22 starting next month";
+        }
+
+        const roleSelect = document.getElementById("input-role");
+        if (roleSelect) {
+          const curVal = roleSelect.value || "Inquilino";
+          roleSelect.innerHTML = lang === "pt"
+            ? `<option value="Inquilino">Inquilino — procuro quarto em Dublin</option>
+               <option value="Proprietário">Proprietário — quero proposta para minha casa</option>`
+            : `<option value="Inquilino">Tenant — looking for a room in Dublin</option>
+               <option value="Proprietário">Landlord — lease my whole house</option>`;
+          roleSelect.value = curVal;
+        }
       };
 
-      const renderHeroTab = () => {
-        const container = document.getElementById("hero-tab-content");
-        if (container) container.innerHTML = HERO_DATA[lang][heroTab];
-        document.querySelectorAll(".hero-tab-btn").forEach((btn) => {
-          const active = btn.getAttribute("data-hero-tab") === heroTab;
+      const renderRooms = () => {
+        const grid = document.getElementById("rooms-grid");
+        const toggleBtn = document.getElementById("btn-toggle-rooms");
+        const filtered = roomFilter === "all" ? ROOMS : ROOMS.filter((r) => r.type === roomFilter);
+        const visible = roomFilter === "all" && !showAllRooms ? filtered.slice(0, 3) : filtered;
+
+        document.querySelectorAll(".room-tab-btn").forEach((btn) => {
+          const active = btn.getAttribute("data-room-filter") === roomFilter;
           btn.classList.toggle("active", active);
           btn.setAttribute("aria-selected", active ? "true" : "false");
         });
+
+        grid.innerHTML = visible.map((room) => {
+          const info = room[lang];
+          const badgeClass = room.status === "now" ? "badge-green" : "badge-amber";
+          const perMo = lang === "pt" ? "/ mês" : "/ mo";
+          const billsLabel = lang === "pt" ? `+ ~€${room.bills} bills/mês` : `+ ~€${room.bills} est. bills`;
+          const ctaText = lang === "pt" ? "Agendar visita" : "Book viewing";
+          return `
+            <article class="room-card">
+              <img class="room-thumb" src="${room.img}" alt="${info.title} — ${room.area}" />
+              <div class="room-body">
+                <div>
+                  <div class="room-top-row">
+                    <span class="postcode-pill">${room.area}</span>
+                    <span class="badge ${badgeClass}">${info.badge}</span>
+                  </div>
+                  <h3>${info.title}</h3>
+                  <p class="room-features">${info.features}</p>
+                </div>
+                <div class="room-foot">
+                  <div>
+                    <div class="room-price">€${room.rent} <span style="font-size:12.5px;font-weight:400;color:var(--text-muted);">${perMo}</span></div>
+                    <div class="room-bills">${billsLabel}</div>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" data-book-room="${room.id}">${ctaText}</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        if (roomFilter === "all") {
+          toggleBtn.style.display = "inline-flex";
+          toggleBtn.textContent = showAllRooms
+            ? (lang === "pt" ? "Mostrar menos" : "Show fewer")
+            : (lang === "pt" ? "Ver todos os 6 quartos" : "View all 6 rooms");
+        } else {
+          toggleBtn.style.display = "none";
+        }
       };
 
       const renderSplitSection = () => {
@@ -2786,7 +2708,7 @@
         preview.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <span class="mono" style="font-size:12px;color:var(--accent);text-transform:uppercase;">${current.badge}</span>
-            <span class="badge badge-green">LEG Standard</span>
+            <span class="badge badge-green">LEG Dublin</span>
           </div>
           <div class="split-metric-big">${current.metric}</div>
           <p style="font-size:13.5px;margin-bottom:18px;">${current.sub}</p>
@@ -2799,8 +2721,8 @@
             `).join("")}
           </div>
           <div style="margin-top:16px;display:flex;justify-content:flex-end;">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-split-cta" data-role="Proprietário">
-              ${lang === "pt" ? "Solicitar avaliação para minha casa" : "Request property assessment"}
+            <button type="button" class="btn btn-primary btn-sm" id="btn-split-cta" data-role="Inquilino">
+              ${lang === "pt" ? "Agendar visita" : "Book viewing"}
             </button>
           </div>
         `;
@@ -2824,20 +2746,82 @@
           btn.classList.toggle("active", btn.getAttribute("data-sim-mode") === simMode);
         });
 
-        const areaOptions = AREAS.map((a) => `<option value="${a.id}" ${a.id === simState.area ? "selected" : ""}>${a.id} (${a.tag})</option>`).join("");
+        const areaOptions = AREAS.map((a) => {
+          const tag = lang === "pt" ? a.tagPt : a.tagEn;
+          return `<option value="${a.id}" ${a.id === simState.area ? "selected" : ""}>${a.id} (${tag})</option>`;
+        }).join("");
 
-        if (simMode === "landlord") {
+        if (simMode === "tenant") {
           controls.innerHTML = `
             <div class="field-group">
-              <label for="sim-area">${lang === "pt" ? "Região em Dublin" : "Dublin postcode / area"}</label>
+              <label for="sim-area">${lang === "pt" ? "Bairro em Dublin" : "Dublin area"}</label>
               <select id="sim-area" class="field-control">${areaOptions}</select>
             </div>
             <div class="field-group">
-              <label for="sim-size">${lang === "pt" ? "Tipologia do imóvel" : "Property layout"}</label>
+              <label for="sim-room">${lang === "pt" ? "Tipo de quarto" : "Room preference"}</label>
+              <select id="sim-room" class="field-control">
+                <option value="single" ${simState.roomType === "single" ? "selected" : ""}>${lang === "pt" ? "Quarto Individual (Single)" : "Single Bedroom"}</option>
+                <option value="double" ${simState.roomType === "double" ? "selected" : ""}>${lang === "pt" ? "Quarto Duplo (Double)" : "Double Bedroom"}</option>
+                <option value="ensuite" ${simState.roomType === "ensuite" ? "selected" : ""}>${lang === "pt" ? "Suíte Privativa (En-suite)" : "En-suite Bedroom"}</option>
+              </select>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label for="sim-move">${lang === "pt" ? "Previsão de entrada" : "Target move-in"}</label>
+              <select id="sim-move" class="field-control">
+                <option value="immediate" ${simState.moveWindow === "immediate" ? "selected" : ""}>${lang === "pt" ? "Imediato (esta semana)" : "Immediate (this week)"}</option>
+                <option value="soon" ${simState.moveWindow === "soon" ? "selected" : ""}>${lang === "pt" ? "Próximos 30 dias" : "Next 30 days"}</option>
+                <option value="plan" ${simState.moveWindow === "plan" ? "selected" : ""}>${lang === "pt" ? "Planejando para 60+ dias" : "Planning 60+ days ahead"}</option>
+              </select>
+            </div>
+          `;
+
+          const roomMult = { single: 0.9, double: 1.0, ensuite: 1.15 }[simState.roomType];
+          const roomRent = Math.round((areaObj.roomAvg * roomMult) / 10) * 10;
+
+          output.innerHTML = `
+            <div>
+              <span class="kicker" style="margin-bottom:6px;">${lang === "pt" ? "ORÇAMENTO ESTIMADO DO QUARTO" : "ESTIMATED MONTHLY ROOM RENT"}</span>
+              <div class="sim-highlight">€${roomRent.toLocaleString("en-IE")} <span style="font-size:15px;font-weight:400;color:var(--text-muted);">/ ${lang === "pt" ? "mês" : "mo"}</span></div>
+              <p style="font-size:13px;margin-top:8px;">
+                ${lang === "pt"
+                  ? `Média de mercado em ${areaObj.id} para quarto mobiliado com bills separados.`
+                  : `Typical monthly rent in ${areaObj.id} for a furnished room with transparent shared bills.`}
+              </p>
+            </div>
+            <div class="sim-breakdown">
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Depósito reembolsável (1x)" : "Refundable deposit (1x)"}</span>
+                <strong>€${roomRent.toLocaleString("en-IE")}</strong>
+              </div>
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Média de bills / mês" : "Est. bills / month"}</span>
+                <strong>~€${areaObj.billsEst}</strong>
+              </div>
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Deslocamento típico" : "Typical transit"}</span>
+                <strong>${lang === "pt" ? areaObj.transitPt : areaObj.transitEn}</strong>
+              </div>
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Taxa de agência" : "Agency fee"}</span>
+                <strong style="color:var(--success);">€0</strong>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-sim-cta" data-role="Inquilino">
+              ${lang === "pt" ? "Consultar vagas neste bairro" : "Check availability in this area"}
+            </button>
+          `;
+        } else {
+          controls.innerHTML = `
+            <div class="field-group">
+              <label for="sim-area">${lang === "pt" ? "Região em Dublin" : "Dublin area"}</label>
+              <select id="sim-area" class="field-control">${areaOptions}</select>
+            </div>
+            <div class="field-group">
+              <label for="sim-size">${lang === "pt" ? "Tipologia da casa" : "Property layout"}</label>
               <select id="sim-size" class="field-control">
                 <option value="3bed" ${simState.houseSize === "3bed" ? "selected" : ""}>${lang === "pt" ? "3 quartos padrão" : "3 bedrooms standard"}</option>
                 <option value="4bed" ${simState.houseSize === "4bed" ? "selected" : ""}>${lang === "pt" ? "4 quartos padrão" : "4 bedrooms standard"}</option>
-                <option value="4rev" ${simState.houseSize === "4rev" ? "selected" : ""}>${lang === "pt" ? "4 quartos + sala (reversível p/ 5)" : "4 beds + living room (reversible 5-bed)"}</option>
+                <option value="4rev" ${simState.houseSize === "4rev" ? "selected" : ""}>${lang === "pt" ? "4 quartos + sala ampla" : "4 beds + large living room"}</option>
                 <option value="5bed" ${simState.houseSize === "5bed" ? "selected" : ""}>${lang === "pt" ? "5 quartos amplo" : "5 bedrooms large"}</option>
               </select>
             </div>
@@ -2857,89 +2841,34 @@
 
           output.innerHTML = `
             <div>
-              <span class="kicker" style="margin-bottom:6px;">${lang === "pt" ? "ESTIMATIVA MENSAL GARANTIDA" : "ESTIMATED GUARANTEED PAYOUT"}</span>
+              <span class="kicker" style="margin-bottom:6px;">${lang === "pt" ? "ALUGUEL MENSAL GARANTIDO AO DONO" : "ESTIMATED GUARANTEED PAYOUT"}</span>
               <div class="sim-highlight">€${monthlyGuaranteed.toLocaleString("en-IE")} <span style="font-size:15px;font-weight:400;color:var(--text-muted);">/ ${lang === "pt" ? "mês" : "mo"}</span></div>
               <p style="font-size:13px;margin-top:8px;">
-                ${lang === "pt" ? `Contrato direto de 36 meses para ${areaObj.id} com pagamento no dia 01.` : `Direct 36-month corporate terms for ${areaObj.id} paid on the 1st.`}
+                ${lang === "pt"
+                  ? `Contrato direto de 36 meses para ${areaObj.id} com repasse todo dia 01.`
+                  : `Direct 36-month corporate lease in ${areaObj.id} paid on the 1st of each month.`}
               </p>
             </div>
             <div class="sim-breakdown">
               <div class="sim-stat">
-                <span>${lang === "pt" ? "Receita anual bruta" : "Annual fixed total"}</span>
+                <span>${lang === "pt" ? "Receita anual garantida" : "Annual fixed rent"}</span>
                 <strong>€${annualGuaranteed.toLocaleString("en-IE")}</strong>
               </div>
               <div class="sim-stat">
-                <span>${lang === "pt" ? "Depósito protegido" : "Protected deposit"}</span>
+                <span>${lang === "pt" ? "Depósito de segurança" : "Security deposit"}</span>
                 <strong>€${monthlyGuaranteed.toLocaleString("en-IE")}</strong>
               </div>
               <div class="sim-stat">
-                <span>${lang === "pt" ? "Taxa sobre vacância" : "Void / letting fee"}</span>
-                <strong style="color:var(--success);">€0</strong>
+                <span>${lang === "pt" ? "Comissão cobrada" : "Agency commission"}</span>
+                <strong style="color:var(--success);">0%</strong>
               </div>
               <div class="sim-stat">
-                <span>${lang === "pt" ? "Vistorias anuais" : "Annual inspections"}</span>
+                <span>${lang === "pt" ? "Vistorias anuais" : "Annual checks"}</span>
                 <strong>12x ${lang === "pt" ? "inclusas" : "included"}</strong>
               </div>
             </div>
             <button type="button" class="btn btn-primary" id="btn-sim-cta" data-role="Proprietário">
-              ${lang === "pt" ? "Solicitar proposta com esses dados" : "Request proposal with these details"}
-            </button>
-          `;
-        } else {
-          controls.innerHTML = `
-            <div class="field-group">
-              <label for="sim-area">${lang === "pt" ? "Bairro preferido" : "Preferred area"}</label>
-              <select id="sim-area" class="field-control">${areaOptions}</select>
-            </div>
-            <div class="field-group">
-              <label for="sim-room">${lang === "pt" ? "Tipo de quarto" : "Room preference"}</label>
-              <select id="sim-room" class="field-control">
-                <option value="single" ${simState.roomType === "single" ? "selected" : ""}>${lang === "pt" ? "Quarto Individual (Single)" : "Single Bedroom"}</option>
-                <option value="double" ${simState.roomType === "double" ? "selected" : ""}>${lang === "pt" ? "Quarto Duplo (Double)" : "Double Bedroom"}</option>
-                <option value="ensuite" ${simState.roomType === "ensuite" ? "selected" : ""}>${lang === "pt" ? "Suíte Privativa (En-suite)" : "En-suite Bedroom"}</option>
-              </select>
-            </div>
-            <div class="field-group" style="margin-bottom:0;">
-              <label for="sim-move">${lang === "pt" ? "Prazo para entrada" : "Target move-in"}</label>
-              <select id="sim-move" class="field-control">
-                <option value="immediate" ${simState.moveWindow === "immediate" ? "selected" : ""}>${lang === "pt" ? "Imediato (esta semana)" : "Immediate (this week)"}</option>
-                <option value="soon" ${simState.moveWindow === "soon" ? "selected" : ""}>${lang === "pt" ? "Próximos 30 dias" : "Next 30 days"}</option>
-                <option value="plan" ${simState.moveWindow === "plan" ? "selected" : ""}>${lang === "pt" ? "Planejando para 60+ dias" : "Planning 60+ days ahead"}</option>
-              </select>
-            </div>
-          `;
-
-          const roomMult = { single: 0.9, double: 1.0, ensuite: 1.15 }[simState.roomType];
-          const roomRent = Math.round((areaObj.roomAvg * roomMult) / 10) * 10;
-
-          output.innerHTML = `
-            <div>
-              <span class="kicker" style="margin-bottom:6px;">${lang === "pt" ? "ORÇAMENTO ESTIMADO DO QUARTO" : "ESTIMATED MONTHLY ROOM RENT"}</span>
-              <div class="sim-highlight">€${roomRent.toLocaleString("en-IE")} <span style="font-size:15px;font-weight:400;color:var(--text-muted);">/ ${lang === "pt" ? "mês" : "mo"}</span></div>
-              <p style="font-size:13px;margin-top:8px;">
-                ${lang === "pt" ? `Média real em ${areaObj.id} com contas rateadas separadamente com total transparência.` : `Realistic average in ${areaObj.id} with transparent monthly utility sharing.`}
-              </p>
-            </div>
-            <div class="sim-breakdown">
-              <div class="sim-stat">
-                <span>${lang === "pt" ? "Depósito reembolsável" : "Refundable deposit"}</span>
-                <strong>€${roomRent.toLocaleString("en-IE")}</strong>
-              </div>
-              <div class="sim-stat">
-                <span>${lang === "pt" ? "Média de bills / mês" : "Est. bills / month"}</span>
-                <strong>~€${areaObj.billsEst}</strong>
-              </div>
-              <div class="sim-stat">
-                <span>${lang === "pt" ? "Internet fibra &amp; lixo" : "Fibre &amp; bins"}</span>
-                <strong style="color:var(--success);">${lang === "pt" ? "Organizados" : "Managed"}</strong>
-              </div>
-              <div class="sim-stat">
-                <span>${lang === "pt" ? "Check-in com contrato" : "Contract onboarding"}</span>
-                <strong>${lang === "pt" ? "100% digital" : "Fully digital"}</strong>
-              </div>
-            </div>
-            <button type="button" class="btn btn-primary" id="btn-sim-cta" data-role="Inquilino">
-              ${lang === "pt" ? "Entrar na lista prioritária deste bairro" : "Join priority list for this area"}
+              ${lang === "pt" ? "Receber proposta para minha casa" : "Request proposal for my house"}
             </button>
           `;
         }
@@ -2955,7 +2884,7 @@
           </div>
         `).join("");
 
-        document.getElementById("timeline-list").innerHTML = TIMELINE_STEPS[lang].map(([title, sub], idx) => `
+        document.getElementById("timeline-list").innerHTML = LANDLORD_STEPS[lang].map(([title, sub], idx) => `
           <div class="timeline-step ${idx === timelineIdx ? "active" : ""}" data-timeline-idx="${idx}" role="button" tabindex="0">
             <span class="timeline-num">0${idx + 1}</span>
             <div>
@@ -2975,7 +2904,7 @@
                 <div class="quote-author">${q.author}</div>
                 <div class="quote-role">${q.role}</div>
               </div>
-              <span class="badge ${q.tag === "Proprietário" || q.tag === "Landlord" ? "badge-orange" : "badge-green"}">${q.tag}</span>
+              <span class="badge ${q.tag === "Proprietário" || q.tag === "Proprietária" || q.tag === "Landlord" ? "badge-orange" : "badge-green"}">${q.tag}</span>
             </div>
           </article>
         `).join("");
@@ -2993,15 +2922,17 @@
         `).join("");
       };
 
-      const openContactModal = (role = "Proprietário") => {
+      const openContactModal = (role = "Inquilino", prefillArea = null, prefillNotes = "") => {
         const modal = document.getElementById("contact-modal");
         const roleSelect = document.getElementById("input-role");
         const areaSelect = document.getElementById("input-area");
+        const notesInput = document.getElementById("input-notes");
         const form = document.getElementById("contact-form");
         const success = document.getElementById("modal-success");
 
         roleSelect.value = role;
-        areaSelect.value = simState.area;
+        areaSelect.value = prefillArea || simState.area;
+        notesInput.value = prefillNotes || "";
         form.style.display = "block";
         success.classList.remove("show");
         modal.classList.add("open");
@@ -3014,7 +2945,7 @@
 
       const renderAll = () => {
         renderTranslations();
-        renderHeroTab();
+        renderRooms();
         renderSplitSection();
         renderSimulator();
         renderDualShowcase();
@@ -3022,7 +2953,6 @@
         renderFaq();
       };
 
-      // Delegated interactive listeners
       document.addEventListener("click", (e) => {
         const langBtn = e.target.closest(".lang-btn");
         if (langBtn) {
@@ -3031,10 +2961,29 @@
           return;
         }
 
-        const heroTabBtn = e.target.closest(".hero-tab-btn");
-        if (heroTabBtn) {
-          heroTab = heroTabBtn.getAttribute("data-hero-tab");
-          renderHeroTab();
+        const roomTab = e.target.closest(".room-tab-btn");
+        if (roomTab) {
+          roomFilter = roomTab.getAttribute("data-room-filter");
+          renderRooms();
+          return;
+        }
+
+        if (e.target.closest("#btn-toggle-rooms")) {
+          showAllRooms = !showAllRooms;
+          renderRooms();
+          return;
+        }
+
+        const bookBtn = e.target.closest("[data-book-room]");
+        if (bookBtn) {
+          const roomId = bookBtn.getAttribute("data-book-room");
+          const room = ROOMS.find((r) => r.id === roomId);
+          if (room) {
+            const note = lang === "pt"
+              ? `Interesse em visita: ${room.pt.title} (${room.area} • €${room.rent}/mês)`
+              : `Viewing request: ${room.en.title} (${room.area} • €${room.rent}/mo)`;
+            openContactModal("Inquilino", room.area, note);
+          }
           return;
         }
 
@@ -3082,13 +3031,6 @@
           return;
         }
 
-        if (e.target.closest("#btn-hero-tenant")) {
-          simMode = "tenant";
-          renderSimulator();
-          document.getElementById("simulator").scrollIntoView({ behavior: "smooth" });
-          return;
-        }
-
         if (e.target.closest("#btn-close-modal") || e.target === document.getElementById("contact-modal")) {
           closeContactModal();
           return;
@@ -3118,7 +3060,6 @@
         if (e.key === "Escape") closeContactModal();
       });
 
-      // Mobile Drawer toggle
       const mobileBtn = document.getElementById("btn-mobile-menu");
       const mobileDrawer = document.getElementById("mobile-drawer");
       mobileBtn.addEventListener("click", () => {
@@ -3133,7 +3074,6 @@
         });
       });
 
-      // Contact form submission
       const contactForm = document.getElementById("contact-form");
       contactForm.addEventListener("submit", (e) => {
         e.preventDefault();
