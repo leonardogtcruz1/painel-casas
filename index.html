@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LEG Property Management — Painel Patrimonial &amp; Gestão</title>
   <meta name="description" content="Painel administrativo e patrimonial estilo institucional para gestão de sublocação de quartos em Dublin, controle de depósitos, rateio de bills e divisão societária." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'%3E%3Crect x='2' y='2' width='24' height='24' rx='6' fill='%231d4ed8'/%3E%3Cpath d='M8.5 19.5V11L14 7.5L19.5 11V19.5' stroke='white' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 19.5V15H16V19.5' stroke='white' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='14' rx='1.5' fill='%23FF571A'/%3E%3Crect x='9' y='1' width='6' height='6' rx='1.5' fill='%23F5F3EF'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1.5' fill='%237A7772'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     (function () {
       try {
-        if (localStorage.getItem('dublin_sublet_theme_v1') === 'dark') {
+        if (localStorage.getItem('dublin_sublet_theme_v1') !== 'light') {
           document.documentElement.classList.add('dark');
         }
       } catch (e) {}
@@ -23,36 +23,38 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
-      --background: #f6f7f9;
+      color-scheme: light;
+      --background: #f7f5f1;
       --card: #ffffff;
-      --content: #eef1f5;
-      --border: #e2e7ee;
-      --foreground: #0f172a;
-      --muted-foreground: #64748b;
-      --primary: #1d4ed8;
+      --content: #efece6;
+      --border: #e4dfd7;
+      --foreground: #141413;
+      --muted-foreground: #6e6b65;
+      --primary: #e8480e;
       --primary-foreground: #ffffff;
-      --success: #0f9d58;
+      --success: #16a34a;
       --warning: #d97706;
       --error: #dc2626;
-      --chart-1: #1d4ed8;
-      --chart-2: #0f9d58;
-      --chart-3: #64748b;
+      --chart-1: #e8480e;
+      --chart-2: #16a34a;
+      --chart-3: #6e6b65;
     }
     html.dark {
-      --background: #0b0f14;
-      --card: #11161d;
-      --content: #18202a;
-      --border: #242e3b;
-      --foreground: #f1f5f9;
-      --muted-foreground: #94a3b8;
-      --primary: #3b82f6;
+      color-scheme: dark;
+      --background: #0e0e0e;
+      --card: #141414;
+      --content: #1a1a1a;
+      --border: #282726;
+      --foreground: #f5f3ef;
+      --muted-foreground: #a3a09a;
+      --primary: #ff571a;
       --primary-foreground: #ffffff;
       --success: #22c55e;
       --warning: #f59e0b;
       --error: #ef4444;
-      --chart-1: #3b82f6;
+      --chart-1: #ff571a;
       --chart-2: #22c55e;
-      --chart-3: #94a3b8;
+      --chart-3: #a3a09a;
     }
     html, body {
       overflow-x: clip;
@@ -67,7 +69,7 @@
     .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .table-scroll { -webkit-overflow-scrolling: touch; }
-    input[type="range"] { accent-color: var(--primary); }
+    input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
     input, select, textarea {
       background-color: var(--background);
       color: var(--foreground);
@@ -82,14 +84,14 @@
       -webkit-appearance: none;
       -moz-appearance: none;
       padding-right: 2.35rem !important;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236e6b65' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 0.7rem center;
       background-size: 14px 14px;
       cursor: pointer;
     }
     html.dark select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3a09a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     }
     table th:first-child,
     table td:first-child {
@@ -327,8 +329,8 @@
       transform: scale(1.03);
     }
     .opp-badge-overlay {
-      background-color: rgba(15, 23, 42, 0.80);
-      color: #f8fafc;
+      background-color: rgba(14, 14, 14, 0.84);
+      color: #f5f3ef;
       backdrop-filter: blur(4px);
     }
     @keyframes oppSpin {
@@ -3421,13 +3423,13 @@
 
       const OPP_FALLBACK_PHOTO_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">' +
-          '<rect width="640" height="400" fill="#1e293b"/>' +
-          '<path d="M120 315H520" stroke="#475569" stroke-width="4" stroke-linecap="round"/>' +
-          '<path d="M180 315V195L320 105L460 195V315" stroke="#60a5fa" stroke-width="6" stroke-linejoin="round" fill="#0f172a"/>' +
-          '<path d="M275 315V235H365V315" stroke="#93c5fd" stroke-width="5" stroke-linejoin="round"/>' +
-          '<rect x="215" y="210" width="40" height="40" rx="4" stroke="#60a5fa" stroke-width="4"/>' +
-          '<rect x="385" y="210" width="40" height="40" rx="4" stroke="#60a5fa" stroke-width="4"/>' +
-          '<text x="320" y="362" text-anchor="middle" fill="#cbd5e1" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600">LEG Property Management · Imóvel Verificado no Daft.ie</text>' +
+          '<rect width="640" height="400" fill="#141414"/>' +
+          '<path d="M120 315H520" stroke="#282726" stroke-width="4" stroke-linecap="round"/>' +
+          '<path d="M180 315V195L320 105L460 195V315" stroke="#ff571a" stroke-width="6" stroke-linejoin="round" fill="#0e0e0e"/>' +
+          '<path d="M275 315V235H365V315" stroke="#ff8252" stroke-width="5" stroke-linejoin="round"/>' +
+          '<rect x="215" y="210" width="40" height="40" rx="4" stroke="#ff571a" stroke-width="4"/>' +
+          '<rect x="385" y="210" width="40" height="40" rx="4" stroke="#ff571a" stroke-width="4"/>' +
+          '<text x="320" y="362" text-anchor="middle" fill="#a3a09a" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600">LEG Property Management · Imóvel Verificado no Daft.ie</text>' +
         '</svg>'
       );
 
@@ -4472,8 +4474,8 @@
             : { hex: '#b45309', fillHex: '#d97706', colorVar: '--warning', badge: 'Ticket Alto' };
         }
         return isDark
-          ? { hex: '#3b82f6', fillHex: '#3b82f6', colorVar: '--primary', badge: 'Faixa Intermediária' }
-          : { hex: '#1d4ed8', fillHex: '#2563eb', colorVar: '--primary', badge: 'Faixa Intermediária' };
+          ? { hex: '#ff571a', fillHex: '#ff571a', colorVar: '--primary', badge: 'Faixa Intermediária' }
+          : { hex: '#e8480e', fillHex: '#e8480e', colorVar: '--primary', badge: 'Faixa Intermediária' };
       }
 
       function buildZonePopupHtml(areaKey, zone, portfolioCount) {
@@ -4547,7 +4549,7 @@
       }
 
       function getZonePolygonStyle(tierStyle, isActive, isHovered, hasOtherSelection) {
-        const stroke = tierStyle ? tierStyle.hex : '#1d4ed8';
+        const stroke = tierStyle ? tierStyle.hex : '#ff571a';
         const fill = (tierStyle && (tierStyle.fillHex || tierStyle.hex)) || stroke;
         if (isActive) {
           return {
@@ -6097,7 +6099,7 @@
             let line = null;
             if (typeof L.polyline === 'function') {
               line = L.polyline([baseLatLng, satLatLng], {
-                color: '#94a3b8',
+                color: '#a3a09a',
                 weight: 1,
                 opacity: 0.45,
                 dashArray: '3 4',
