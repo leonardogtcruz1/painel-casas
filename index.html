@@ -30,12 +30,18 @@
       --border: #e4dfd7;
       --foreground: #141413;
       --muted-foreground: #6e6b65;
-      --primary: #e8480e;
+      --primary: #f25f29;
       --primary-foreground: #ffffff;
+      --btn-primary-bg: #ff7744;
+      --btn-primary-hover: #ff8b5e;
+      --btn-primary-fg: #141413;
+      --btn-surface-bg: #ffffff;
+      --btn-surface-hover: #f2efe9;
+      --btn-surface-border: #d7d1c6;
       --success: #16a34a;
       --warning: #d97706;
       --error: #dc2626;
-      --chart-1: #e8480e;
+      --chart-1: #f25f29;
       --chart-2: #16a34a;
       --chart-3: #6e6b65;
     }
@@ -47,12 +53,18 @@
       --border: #282726;
       --foreground: #f5f3ef;
       --muted-foreground: #a3a09a;
-      --primary: #ff571a;
-      --primary-foreground: #ffffff;
+      --primary: #ff7744;
+      --primary-foreground: #0e0e0e;
+      --btn-primary-bg: #ff8252;
+      --btn-primary-hover: #ff976e;
+      --btn-primary-fg: #0e0e0e;
+      --btn-surface-bg: #292826;
+      --btn-surface-hover: #353330;
+      --btn-surface-border: #403d3a;
       --success: #22c55e;
       --warning: #f59e0b;
       --error: #ef4444;
-      --chart-1: #ff571a;
+      --chart-1: #ff7744;
       --chart-2: #22c55e;
       --chart-3: #a3a09a;
     }
@@ -112,6 +124,31 @@
       color: var(--foreground);
       font-weight: 600;
       border-bottom-color: var(--primary);
+    }
+    button[class*="bg-[var(--primary)]"]:not(.tab-btn) {
+      background-color: var(--btn-primary-bg) !important;
+      color: var(--btn-primary-fg) !important;
+    }
+    button[class*="bg-[var(--primary)]"]:not(.tab-btn):hover {
+      background-color: var(--btn-primary-hover) !important;
+      opacity: 1 !important;
+    }
+    button[class*="bg-[var(--background)]"]:not(.tab-btn),
+    button[class*="bg-[var(--content)]"]:not(.tab-btn),
+    button[class*="border-[var(--border)]"]:not(.tab-btn):not([class*="bg-[var(--primary)]"]):not([class*="bg-[var(--error)]"]):not([class*="bg-[var(--success)]"]):not(.pin-house):not(.pin-room):not(.pin-zone),
+    a[href*="actions/workflows"] {
+      background-color: var(--btn-surface-bg) !important;
+      border-color: var(--btn-surface-border) !important;
+    }
+    button[class*="bg-[var(--background)]"]:not(.tab-btn):hover,
+    button[class*="bg-[var(--content)]"]:not(.tab-btn):hover,
+    button[class*="border-[var(--border)]"]:not(.tab-btn):not([class*="bg-[var(--primary)]"]):not([class*="bg-[var(--error)]"]):not([class*="bg-[var(--success)]"]):not(.pin-house):not(.pin-room):not(.pin-zone):hover,
+    a[href*="actions/workflows"]:hover {
+      background-color: var(--btn-surface-hover) !important;
+    }
+    button.shadow-sm[class*="bg-[var(--card)]"] {
+      background-color: var(--btn-surface-hover) !important;
+      color: var(--foreground) !important;
     }
     .row-hover:hover {
       background-color: color-mix(in srgb, var(--content) 75%, transparent);
@@ -4517,7 +4554,7 @@
           (zone.subletNote ? '<div class="text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)] leading-snug">' + esc(zone.subletNote) + '</div>' : '') +
           '<div class="flex items-center justify-between gap-2 pt-1">' +
             '<span class="text-[var(--muted-foreground)]">Daft Q3 / Rentevi Dez/26</span>' +
-            '<button type="button" onclick="openHouseModalForArea(\'' + safeKey + '\')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--primary)] text-white hover:opacity-90">+ Simular aqui</button>' +
+            '<button type="button" onclick="openHouseModalForArea(\'' + safeKey + '\')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">+ Simular aqui</button>' +
           '</div>' +
         '</div>';
       }
@@ -5489,10 +5526,10 @@
         const makePill = function (key, label, count, colorVar) {
           const active = selectedMapAreaKey === key;
           const cls = active
-            ? 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-white shadow-sm transition'
+            ? 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm transition'
             : 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition';
           const dotHtml = colorVar
-            ? '<span class="w-2 h-2 rounded-full shrink-0" style="background-color:' + (active ? '#ffffff' : ('var(' + colorVar + ')')) + ';"></span>'
+            ? '<span class="w-2 h-2 rounded-full shrink-0" style="background-color:' + (active ? 'var(--btn-primary-fg)' : ('var(' + colorVar + ')')) + ';"></span>'
             : '';
           return '<button type="button" onclick="selectOpportunityArea(\'' + esc(key) + '\')" class="' + cls + '">' +
             dotHtml +
@@ -5547,7 +5584,7 @@
         const filterBtn = function (key, label, count) {
           const active = areaMenuFilter === key;
           const cls = active
-            ? 'px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-white shadow-sm transition'
+            ? 'px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm transition'
             : 'px-3 py-1 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] transition';
           return '<button type="button" onclick="setAreaMenuFilter(\'' + key + '\')" class="' + cls + '">' + esc(label) + ' (' + count + ')</button>';
         };
@@ -5960,7 +5997,7 @@
             '<div><span class="text-[var(--muted-foreground)] block">Depósitos</span><span class="font-mono">' + formatMoney(m.tenantDepositsHeld) + '</span></div>' +
           '</div>' +
           '<div class="flex items-center gap-1.5 pt-1">' +
-            '<button type="button" onclick="openHouseModal(\'' + safeId + '\')" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-white hover:opacity-90">Editar casa</button>' +
+            '<button type="button" onclick="openHouseModal(\'' + safeId + '\')" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Editar casa</button>' +
             focusBtnHtml +
           '</div>' +
         '</div>';
@@ -5985,7 +6022,7 @@
               : '') +
           '</div>' +
           '<div class="flex items-center gap-1.5 pt-1">' +
-            '<button type="button" onclick="openRoomModal(\'' + safeHouseId + '\', \'' + safeRoomId + '\')" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-white hover:opacity-90">Editar quarto</button>' +
+            '<button type="button" onclick="openRoomModal(\'' + safeHouseId + '\', \'' + safeRoomId + '\')" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">Editar quarto</button>' +
             (isActive
               ? '<button type="button" onclick="toggleRoomPaid(\'' + safeHouseId + '\', \'' + safeRoomId + '\')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] hover:opacity-90">' + (r.paid ? 'Pendência' : 'Marcar pago') + '</button>'
               : '') +
@@ -7479,7 +7516,7 @@
           filtersEl.innerHTML = filterDefs.map(function (fd) {
             const active = tenantHealthFilter === fd.key;
             const cls = active
-              ? 'shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-white shadow-sm transition'
+              ? 'shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm transition'
               : 'shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] transition';
             return '<button type="button" onclick="setTenantHealthFilter(\'' + fd.key + '\')" class="' + cls + '">' + esc(fd.label) + ' (' + fd.count + ')</button>';
           }).join('');
@@ -7916,7 +7953,7 @@
           filterBarEl.innerHTML = filterDefs.map(function (fd) {
             const active = notificationsFilter === fd.key;
             const cls = active
-              ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-white shadow-sm transition'
+              ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm transition'
               : 'px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] hover:text-[var(--foreground)] transition';
             return '<button type="button" onclick="setNotificationsFilter(\'' + fd.key + '\')" class="' + cls + '">' + esc(fd.label) + ' (' + fd.count + ')</button>';
           }).join('');
