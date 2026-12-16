@@ -1,0 +1,3184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEG Property Management — Gestão & Co-Living em Dublin</title>
+  <meta name="description" content="Aluguel garantido no dia 1 para proprietários e casas selecionadas com contas transparentes para inquilinos em Dublin. Simule sua proposta com a LEG Property Management." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='14' rx='1.5' fill='%23FF571A'/%3E%3Crect x='9' y='1' width='6' height='6' rx='1.5' fill='%23F5F3EF'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1.5' fill='%237A7772'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0e0e0e;
+      --surface-1: #141414;
+      --surface-2: #1a1a1a;
+      --surface-3: #222222;
+      --surface-glass: rgba(16, 16, 16, 0.9);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #f5f3ef;
+      --text-muted: #a3a09a;
+      --text-subtle: #7a7772;
+      --accent: #ff571a;
+      --accent-hover: #ff6e38;
+      --accent-soft: rgba(255, 87, 26, 0.14);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --container: 1140px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --backdrop-url: url("./assets/hero-backdrop.png");
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Typography helpers */
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      color: var(--text);
+    }
+
+    h1 {
+      font-size: clamp(2.15rem, 4.4vw, 3.65rem);
+      line-height: 1.07;
+      max-width: 820px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    h2 {
+      font-size: clamp(1.65rem, 3vw, 2.45rem);
+      line-height: 1.12;
+    }
+
+    h3 {
+      font-size: 1.125rem;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    .section {
+      padding: 96px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      max-width: 680px;
+      margin: 0 auto 48px;
+      text-align: center;
+    }
+
+    .section-head p {
+      margin-top: 14px;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      min-height: 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-3);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      min-height: 36px;
+      font-size: 13px;
+    }
+
+    /* Announcement bar */
+    .announce-bar {
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface-1);
+      padding: 9px 16px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .announce-bar a {
+      color: var(--text);
+      border-bottom: 1px solid rgba(255, 87, 26, 0.55);
+      padding-bottom: 1px;
+      margin-left: 6px;
+      transition: color 0.15s ease;
+    }
+
+    .announce-bar a:hover {
+      color: var(--accent);
+    }
+
+    /* Sticky Navbar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background-color: rgba(14, 14, 14, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .nav-links a {
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background-color: var(--surface-3);
+      color: var(--text);
+    }
+
+    .hamburger-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--border);
+      background-color: var(--surface-1);
+      padding: 18px 24px 24px;
+    }
+
+    .mobile-drawer.open {
+      display: block;
+    }
+
+    .mobile-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .mobile-nav-list a {
+      padding: 11px 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .mobile-nav-list a:hover {
+      color: var(--text);
+    }
+
+    .mobile-drawer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Framed Art Backdrop Container (Template signature look) */
+    .art-frame {
+      position: relative;
+      border-radius: var(--radius-xl);
+      padding: 34px;
+      border: 1px solid var(--border-strong);
+      background-color: #171514;
+      background-image:
+        linear-gradient(180deg, rgba(14, 14, 14, 0.22) 0%, rgba(14, 14, 14, 0.42) 100%),
+        var(--backdrop-url);
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+
+    .art-frame--tight {
+      padding: 24px;
+      border-radius: var(--radius-lg);
+    }
+
+    .glass-panel {
+      background-color: rgba(14, 14, 14, 0.91);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: var(--radius-md);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 76px 0 88px;
+    }
+
+    .hero-copy {
+      text-align: center;
+      max-width: 840px;
+      margin: 0 auto 48px;
+    }
+
+    .hero-sub {
+      margin: 20px auto 0;
+      max-width: 620px;
+      font-size: 16.5px;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 22px;
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      font-family: var(--font-mono);
+    }
+
+    .hero-window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .window-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .window-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .window-dot:first-child {
+      background-color: var(--accent);
+    }
+
+    .hero-tabs {
+      display: inline-flex;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .hero-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .hero-tab-btn.active {
+      background-color: var(--surface-3);
+      color: var(--text);
+    }
+
+    .hero-panel-body {
+      padding: 22px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-note {
+      font-size: 12px;
+      color: var(--success);
+      margin-top: 4px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--surface-1);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th {
+      padding: 11px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .td-strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-green {
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-amber {
+      background-color: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .badge-orange {
+      background-color: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .subview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .panel-box {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .panel-box-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .list-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    /* Split Section (#landlords) */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .split-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .split-item {
+      width: 100%;
+      text-align: left;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .split-item:hover {
+      border-color: var(--border-strong);
+      background-color: var(--surface-2);
+    }
+
+    .split-item.active {
+      border-color: rgba(255, 87, 26, 0.55);
+      background-color: rgba(255, 87, 26, 0.06);
+    }
+
+    .split-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 600;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+
+    .split-item-desc {
+      margin-top: 5px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .split-detail-card {
+      padding: 24px;
+    }
+
+    .split-metric-big {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 12px 0 6px;
+      letter-spacing: -0.03em;
+    }
+
+    /* 3-Column Feature Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .pillar-card {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pillar-art {
+      padding: 20px;
+      background-color: #171514;
+      background-image:
+        linear-gradient(180deg, rgba(14, 14, 14, 0.25) 0%, rgba(14, 14, 14, 0.52) 100%),
+        var(--backdrop-url);
+      background-size: cover;
+      background-position: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pillar-mini-ui {
+      background-color: rgba(14, 14, 14, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 14px 16px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pillar-body {
+      padding: 22px;
+    }
+
+    .pillar-body p {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    /* Centerpiece Interactive Simulator */
+    .sim-shell {
+      padding: 26px;
+    }
+
+    .sim-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 24px;
+      margin-top: 22px;
+    }
+
+    .sim-grid > *,
+    .split-grid > *,
+    .dual-grid > *,
+    .pillars-grid > *,
+    .quotes-grid > *,
+    .matrix-row > * {
+      min-width: 0;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+    .field-group label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .field-control {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field-control:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .sim-output-card {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .sim-highlight {
+      font-family: var(--font-mono);
+      font-size: clamp(1.85rem, 3.2vw, 2.45rem);
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .sim-breakdown {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .sim-stat {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+
+    .sim-stat span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .sim-stat strong {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Area Strip below simulator */
+    .area-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .area-chip {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .area-chip:hover,
+    .area-chip.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background-color: var(--accent-soft);
+    }
+
+    /* Dual Showcase (#tenants) */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .guarantee-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .guarantee-box {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 13px;
+    }
+
+    .guarantee-box strong {
+      display: block;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .guarantee-box span {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: block;
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .timeline-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .timeline-step.active,
+    .timeline-step:hover {
+      border-color: rgba(255, 87, 26, 0.5);
+    }
+
+    .timeline-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--accent-soft);
+      color: var(--accent-hover);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .timeline-step strong {
+      display: block;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .timeline-step span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Feature Matrix (#operations) */
+    .matrix-list {
+      border-top: 1px solid var(--border);
+    }
+
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 240px repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+
+    .matrix-lead {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .matrix-lead strong {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 17px;
+      text-transform: none;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    .matrix-cell h4 {
+      font-size: 14.5px;
+      margin-bottom: 6px;
+    }
+
+    .matrix-cell p {
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Testimonials */
+    .quotes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .quote-card {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .quote-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .quote-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .quote-author {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .quote-role {
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    /* FAQ Accordion */
+    .faq-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-item:first-child {
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 20px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 15.5px;
+      font-weight: 500;
+    }
+
+    .faq-icon {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease, color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+      color: var(--accent);
+    }
+
+    .faq-panel {
+      display: none;
+      padding: 0 4px 20px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .faq-item.open .faq-panel {
+      display: block;
+    }
+
+    /* Bottom CTA & Footer */
+    .cta-section {
+      padding: 96px 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .cta-section h2 {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .cta-section p {
+      margin: 14px auto 0;
+      max-width: 520px;
+      font-size: 15.5px;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--surface-1);
+      padding: 56px 0 36px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
+      gap: 32px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer-col-title {
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin-bottom: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .footer-links a:hover,
+    .footer-links button:hover {
+      color: var(--text);
+    }
+
+    .footer-link-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 24px;
+      font-size: 12.5px;
+      color: var(--text-subtle);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 520px;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .modal-success {
+      display: none;
+      background-color: var(--surface-2);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .modal-success.show {
+      display: block;
+    }
+
+    .summary-pre {
+      margin: 12px 0;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-grid,
+      .sim-grid,
+      .dual-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .pillars-grid,
+      .quotes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .matrix-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links,
+      .nav-actions-desktop {
+        display: none;
+      }
+      .hamburger-btn {
+        display: inline-flex;
+      }
+      .hero {
+        padding: 52px 0 64px;
+      }
+      .section {
+        padding: 68px 0;
+      }
+      .art-frame {
+        padding: 14px;
+        border-radius: var(--radius-lg);
+      }
+      .pillars-grid,
+      .quotes-grid,
+      .subview-grid,
+      .footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 639px) {
+      .container {
+        padding: 0 16px;
+      }
+      .art-frame,
+      .art-frame--tight {
+        padding: 12px;
+      }
+      .sim-shell,
+      .sim-output-card,
+      .split-detail-card,
+      .hero-panel-body {
+        padding: 16px;
+      }
+      .kpi-grid,
+      .sim-breakdown,
+      .guarantee-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      input, select, textarea, .field-control {
+        font-size: 16px;
+      }
+      .btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.35;
+      }
+      .mode-switch {
+        width: 100%;
+      }
+      .mode-btn {
+        flex: 1;
+        padding: 8px 8px;
+        text-align: center;
+      }
+      .hero-actions {
+        flex-direction: column;
+        width: 100%;
+      }
+      .hero-actions .btn {
+        width: 100%;
+      }
+      .hero-tabs {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .hero-tab-btn {
+        flex: 1;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="announce-bar">
+    <span data-i18n="announce_text">Gestão residencial de alta ocupação em Dublin — D22, Lucan, D15, D12, D11 e D24.</span>
+    <a href="#simulator" data-i18n="announce_link">Simular retorno ou quarto</a>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="#top" class="brand" aria-label="LEG Property Management Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="5" height="12" rx="1" fill="#FF571A" />
+              <rect x="9" y="2" width="5" height="5" rx="1" fill="#F5F3EF" />
+              <rect x="9" y="9" width="5" height="5" rx="1" fill="#7A7772" />
+            </svg>
+          </span>
+          <span>LEG Property Management</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navegação principal">
+          <a href="#landlords" data-i18n="nav_landlords">Proprietários</a>
+          <a href="#tenants" data-i18n="nav_tenants">Inquilinos</a>
+          <a href="#simulator" data-i18n="nav_simulator">Simulador</a>
+          <a href="#operations" data-i18n="nav_operations">Operação</a>
+          <a href="#faq" data-i18n="nav_faq">FAQ</a>
+        </nav>
+
+        <div class="nav-actions nav-actions-desktop">
+          <div class="lang-toggle" role="group" aria-label="Selecionar idioma">
+            <button type="button" class="lang-btn active" data-lang="pt">PT</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+          <a href="./index.html" class="btn btn-ghost btn-sm" data-i18n="nav_panel">Painel LEG</a>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-open-modal-nav" data-role="Proprietário" data-i18n="nav_cta">Avaliar imóvel</button>
+        </div>
+
+        <button type="button" class="hamburger-btn" id="btn-mobile-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="2.5" y1="5" x2="15.5" y2="5" />
+            <line x1="2.5" y1="9" x2="15.5" y2="9" />
+            <line x1="2.5" y1="13" x2="15.5" y2="13" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <nav class="mobile-nav-list" aria-label="Menu móvel">
+        <a href="#landlords" class="mobile-nav-link" data-i18n="nav_landlords">Proprietários</a>
+        <a href="#tenants" class="mobile-nav-link" data-i18n="nav_tenants">Inquilinos</a>
+        <a href="#simulator" class="mobile-nav-link" data-i18n="nav_simulator">Simulador</a>
+        <a href="#operations" class="mobile-nav-link" data-i18n="nav_operations">Operação</a>
+        <a href="#faq" class="mobile-nav-link" data-i18n="nav_faq">FAQ</a>
+        <a href="./index.html" class="mobile-nav-link" data-i18n="nav_panel">Painel LEG</a>
+      </nav>
+      <div class="mobile-drawer-actions">
+        <div class="lang-toggle" style="align-self: flex-start;" role="group" aria-label="Selecionar idioma">
+          <button type="button" class="lang-btn active" data-lang="pt">PT-BR</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-open-modal-mobile" data-role="Proprietário" data-i18n="nav_cta">Avaliar imóvel</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-copy">
+          <span class="kicker" data-i18n="hero_kicker">DUBLIN • GESTÃO CORPORATIVA & CO-LIVING</span>
+          <h1 data-i18n="hero_title">Aluguel garantido para proprietários. Casas selecionadas para inquilinos em Dublin.</h1>
+          <p class="hero-sub" data-i18n="hero_sub">
+            Alugamos casas inteiras com contrato corporativo direto, assumimos a gestão completa de quartos, vistorias e manutenção, e entregamos rentabilidade previsível sem vacância.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="btn-hero-landlord" data-role="Proprietário" data-i18n="hero_cta_landlord">Quero alugar minha casa</button>
+            <button type="button" class="btn btn-secondary" id="btn-hero-tenant" data-i18n="hero_cta_tenant">Busco um quarto em Dublin</button>
+          </div>
+          <div class="hero-meta">
+            <span data-i18n="hero_meta_1">Repasse todo dia 01</span>
+            <span>•</span>
+            <span data-i18n="hero_meta_2">96% de ocupação média</span>
+            <span>•</span>
+            <span data-i18n="hero_meta_3">Operação ativa em D11, D12, D15, D22 & D24</span>
+          </div>
+        </div>
+
+        <div class="art-frame">
+          <div class="glass-panel">
+            <div class="hero-window-bar">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="window-dots" aria-hidden="true">
+                  <span class="window-dot"></span>
+                  <span class="window-dot"></span>
+                  <span class="window-dot"></span>
+                </div>
+                <span class="mono" style="font-size:12px;color:var(--text-muted);">portal.legproperty.ie</span>
+              </div>
+
+              <div class="hero-tabs" role="tablist" aria-label="Visualizações do portal">
+                <button type="button" class="hero-tab-btn active" role="tab" aria-selected="true" data-hero-tab="overview" data-i18n="tab_overview">Visão Geral</button>
+                <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="landlord" data-i18n="tab_landlord">Proprietários</button>
+                <button type="button" class="hero-tab-btn" role="tab" aria-selected="false" data-hero-tab="tenant" data-i18n="tab_tenant">Inquilinos</button>
+              </div>
+            </div>
+
+            <div class="hero-panel-body" id="hero-tab-content"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split Feature Showcase (#landlords) -->
+    <section class="section" id="landlords">
+      <div class="container">
+        <div class="split-grid">
+          <div>
+            <span class="kicker" data-i18n="split_kicker">PARA PROPRIETÁRIOS</span>
+            <h2 data-i18n="split_title">Seu imóvel rende todo mês sem dor de cabeça operacional.</h2>
+            <p style="margin-top:14px;font-size:15.5px;" data-i18n="split_sub">
+              Em vez de lidar com inadimplência, turnover e chamados de fim de semana, você fecha um contrato claro direto com a LEG e acompanha cada inspeção.
+            </p>
+
+            <div class="split-list" id="split-selector"></div>
+          </div>
+
+          <div class="art-frame art-frame--tight">
+            <div class="glass-panel split-detail-card" id="split-preview-panel"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Column Feature Pillars -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n="pillars_kicker">PADRÃO DE EXECUÇÃO</span>
+          <h2 data-i18n="pillars_title">Cada casa segue um protocolo de retorno e conservação.</h2>
+          <p data-i18n="pillars_sub">
+            Processos replicáveis do fechamento ao dia a dia dos moradores, integrados diretamente ao painel interno de gestão.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="pillar-art">
+              <div class="pillar-mini-ui">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="mono" style="font-size:12px;color:var(--text-subtle);">SEPA GARANTIDO</span>
+                  <span class="badge badge-green">Dia 01</span>
+                </div>
+                <div class="mono" style="font-size:20px;font-weight:600;color:var(--text);">€3,200.00 / mês</div>
+                <span style="font-size:12px;color:var(--text-muted);" data-i18n="pillar1_mini">0% variação mesmo em troca de quarto</span>
+              </div>
+            </div>
+            <div class="pillar-body">
+              <h3 data-i18n="pillar1_title">Repasse fixo no dia 1</h3>
+              <p data-i18n="pillar1_desc">Transferência pontual todo início de mês, independentemente de algum quarto estar em transição entre contratos.</p>
+            </div>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-art">
+              <div class="pillar-mini-ui">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="mono" style="font-size:12px;color:var(--text-subtle);">TRIAGEM & VISTORIA</span>
+                  <span class="badge badge-orange">4.9 / 5</span>
+                </div>
+                <div class="mono" style="font-size:18px;font-weight:600;color:var(--text);">Check-in + Relatório</div>
+                <span style="font-size:12px;color:var(--text-muted);" data-i18n="pillar2_mini">Verificação de vínculo e vistoria mensal</span>
+              </div>
+            </div>
+            <div class="pillar-body">
+              <h3 data-i18n="pillar2_title">Inquilinos verificados</h3>
+              <p data-i18n="pillar2_desc">Seleção criteriosa com comprovação de renda, referências anteriores e regras transparentes de convivência nas casas.</p>
+            </div>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-art">
+              <div class="pillar-mini-ui">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="mono" style="font-size:12px;color:var(--text-subtle);">PAINEL & SUPORTE</span>
+                  <span class="badge badge-green">Online</span>
+                </div>
+                <div class="mono" style="font-size:18px;font-weight:600;color:var(--text);">SLA &lt; 24h úteis</div>
+                <span style="font-size:12px;color:var(--text-muted);" data-i18n="pillar3_mini">Chamados, contas e alertas em tempo real</span>
+              </div>
+            </div>
+            <div class="pillar-body">
+              <h3 data-i18n="pillar3_title">Manutenção rastreável</h3>
+              <p data-i18n="pillar3_desc">Pequenos reparos preventivos resolvidos rapidamente com técnicos locais antes que se tornem problemas estruturais.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Centerpiece Interactive Simulator (#simulator) -->
+    <section class="section" id="simulator">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n="sim_kicker">SIMULADOR INTERATIVO</span>
+          <h2 data-i18n="sim_title">Calcule sua estimativa em segundos.</h2>
+          <p data-i18n="sim_sub">
+            Alterne entre o modo Proprietário e Inquilino para visualizar valores médios reais por região e tipologia em Dublin.
+          </p>
+        </div>
+
+        <div class="art-frame">
+          <div class="glass-panel sim-shell">
+            <div class="sim-top">
+              <div>
+                <div style="font-weight:600;color:var(--text);font-size:15px;" data-i18n="sim_header">Calculadora LEG — Dublin Co-Living</div>
+                <div style="font-size:12.5px;color:var(--text-subtle);" data-i18n="sim_note">Valores referenciais baseados em unidades ativas no portfólio.</div>
+              </div>
+
+              <div class="mode-switch" role="tablist" aria-label="Modo do simulador">
+                <button type="button" class="mode-btn active" id="sim-mode-landlord" data-sim-mode="landlord" data-i18n="sim_tab_landlord">Sou Proprietário</button>
+                <button type="button" class="mode-btn" id="sim-mode-tenant" data-sim-mode="tenant" data-i18n="sim_tab_tenant">Sou Inquilino</button>
+              </div>
+            </div>
+
+            <div class="sim-grid">
+              <div id="sim-controls"></div>
+              <div class="sim-output-card" id="sim-output"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="area-strip" id="area-strip" aria-label="Bairros de Dublin"></div>
+      </div>
+    </section>
+
+    <!-- 2-Column Showcase (#tenants) -->
+    <section class="section" id="tenants">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n="tenants_kicker">ECOSSISTEMA COMPLETO</span>
+          <h2 data-i18n="tenants_title">Garantias claras para proprietários e moradia tranquila para inquilinos.</h2>
+          <p data-i18n="tenants_sub">
+            Quando quem mora tem suporte ágil e contas organizadas, o imóvel se valoriza e permanece ocupado o ano inteiro.
+          </p>
+        </div>
+
+        <div class="dual-grid">
+          <div class="art-frame art-frame--tight">
+            <div class="glass-panel" style="padding:22px;">
+              <div class="panel-box-title">
+                <span data-i18n="dual_left_title">6 Garantias Contratuais LEG</span>
+                <span class="badge badge-green" data-i18n="dual_left_badge">Ativo</span>
+              </div>
+              <p style="font-size:13.5px;" data-i18n="dual_left_sub">Estrutura jurídica e operacional desenhada para eliminar atrito entre dono do imóvel e operação.</p>
+              <div class="guarantee-grid" id="guarantee-grid"></div>
+            </div>
+          </div>
+
+          <div class="art-frame art-frame--tight">
+            <div class="glass-panel" style="padding:22px;">
+              <div class="panel-box-title">
+                <span data-i18n="dual_right_title">Fluxo de Suporte &amp; Manutenção</span>
+                <span class="badge badge-orange">SLA 24h</span>
+              </div>
+              <p style="font-size:13.5px;" data-i18n="dual_right_sub">Do chamado enviado pelo morador à resolução validada com foto dentro do nosso painel.</p>
+              <div class="timeline-list" id="timeline-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architectural Matrix (#operations) -->
+    <section class="section" id="operations">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n="ops_kicker">ARQUITETURA OPERACIONAL</span>
+          <h2 data-i18n="ops_title">Tudo que acontece nas casas, auditado em um só painel.</h2>
+          <p data-i18n="ops_sub">
+            Nossa operação une gestão física local em Dublin com monitoramento contínuo de rentabilidade, risco e ocupação.
+          </p>
+        </div>
+
+        <div class="matrix-list">
+          <div class="matrix-row">
+            <div class="matrix-lead">
+              <span>01 / ATIVOS</span>
+              <strong data-i18n="matrix1_head">Gestão de Casas</strong>
+            </div>
+            <div class="matrix-cell">
+              <h4 data-i18n="matrix1_c1_t">Leitura de mercado</h4>
+              <p data-i18n="matrix1_c1_d">Monitoramento automático a cada 30 min dos bairros de Dublin para precificar quartos e avaliar novas captações.</p>
+            </div>
+            <div class="matrix-cell">
+              <h4 data-i18n="matrix1_c2_t">Adequação inteligente</h4>
+              <p data-i18n="matrix1_c2_d">Layouts otimizados com divisórias reversíveis em drywall quando viável e aprovado pelo proprietário.</p>
+            </div>
+            <div class="matrix-cell">
+              <h4 data-i18n="matrix1_c3_t">Depósito protegido</h4>
+              <p data-i18n="matrix1_c3_d">Controle isolado de cauções por casa e quarto, mantendo reserva de contingência e transparência na entrega.</p>
+            </div>
+          </div>
+
+          <div class="matrix-row">
+            <div class="matrix-lead">
+              <span>02 / MORADORES</span>
+              <strong data-i18n="matrix2_head">Experiência do Inquilino</strong>
+            </div>
+            <div class="matrix-cell">
+              <h4 data-i18n="matrix2_c1_t">Rateio justo de contas</h4>
+              <p data-i18n="matrix2_c1_d">Energia, gás, internet fibra e coleta de lixo detalhados mensalmente sem taxas surpresa no aluguel.</p>
+            </div>
+            <div class="matrix-cell">
+              <h4 data-i18n="matrix2_c2_t">Onboarding ágil</h4>
+              <p data-i18n="matrix2_c2_d">Contrato claro, regras de silêncio e limpeza compartilhada enviadas no check-in em português e inglês.</p>
+            </div>
+            <div class="matrix-cell">
+              <h4 data-i18n="matrix2_c3_t">Histórico de pontualidade</h4>
+              <p data-i18n="matrix2_c3_d">Inquilinos exemplares ganham prioridade para remanejamento entre imóveis LEG conforme avançam no trabalho ou estudos.</p>
+            </div>
+          </div>
+
+          <div class="matrix-row">
+            <div class="matrix-lead">
+              <span>03 / CONTROLE</span>
+              <strong data-i18n="matrix3_head">Painel &amp; Governança</strong>
+            </div>
+            <div class="matrix-cell">
+              <h4 data-i18n="matrix3_c1_t">Classificação de margem</h4>
+              <p data-i18n="matrix3_c1_d">Semáforo verde, amarelo e vermelho acompanha a saúde financeira líquida de cada unidade após impostos e custos.</p>
+            </div>
+            <div class="matrix-cell">
+              <h4 data-i18n="matrix3_c2_t">Central de notificações</h4>
+              <p data-i18n="matrix3_c2_d">Alertas imediatos sobre vencimentos, contas pendentes ou novas oportunidades abaixo da média do bairro.</p>
+            </div>
+            <div class="matrix-cell">
+              <h4 data-i18n="matrix3_c3_t">Acesso direto ao painel</h4>
+              <p><a href="./index.html" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;" data-i18n="matrix3_c3_link">Abrir Painel LEG completo &rarr;</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials Grid -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n="quotes_kicker">CONFIANÇA LOCAL</span>
+          <h2 data-i18n="quotes_title">Feedback de quem confia imóveis e rotinas à LEG.</h2>
+        </div>
+
+        <div class="quotes-grid" id="quotes-grid"></div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion (#faq) -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">FAQ</span>
+          <h2 data-i18n="faq_title">Dúvidas frequentes</h2>
+          <p data-i18n="faq_sub">Respostas diretas para proprietários avaliando parceria e moradores procurando quarto.</p>
+        </div>
+
+        <div class="faq-wrap" id="faq-list"></div>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="cta-section">
+      <div class="container">
+        <span class="kicker" data-i18n="cta_kicker">PRÓXIMO PASSO</span>
+        <h2 data-i18n="cta_title">Vamos avaliar seu imóvel ou reservar seu próximo quarto em Dublin.</h2>
+        <p data-i18n="cta_sub">Proposta personalizada em até 24 horas para proprietários ou atendimento direto para lista prioritária de quartos.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="btn-cta-landlord" data-role="Proprietário" data-i18n="cta_btn_1">Enviar proposta</button>
+          <a href="./index.html" class="btn btn-secondary" data-i18n="cta_btn_2">Acessar Painel LEG</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#top" class="brand" style="margin-bottom:12px;">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="2" y="2" width="5" height="12" rx="1" fill="#FF571A" />
+                <rect x="9" y="2" width="5" height="5" rx="1" fill="#F5F3EF" />
+                <rect x="9" y="9" width="5" height="5" rx="1" fill="#7A7772" />
+              </svg>
+            </span>
+            <span>LEG Property Management</span>
+          </a>
+          <p style="font-size:13.5px;max-width:290px;" data-i18n="footer_about">
+            Gestão corporativa de residências compartilhadas em Dublin com foco em previsibilidade para proprietários e transparência para inquilinos.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-col-title" data-i18n="footer_col1">Navegação</div>
+          <div class="footer-links">
+            <a href="#landlords" data-i18n="nav_landlords">Proprietários</a>
+            <a href="#tenants" data-i18n="nav_tenants">Inquilinos</a>
+            <a href="#simulator" data-i18n="nav_simulator">Simulador</a>
+            <a href="#faq" data-i18n="nav_faq">FAQ</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title" data-i18n="footer_col2">Plataforma</div>
+          <div class="footer-links">
+            <a href="./index.html" data-i18n="nav_panel">Painel LEG</a>
+            <a href="#operations" data-i18n="nav_operations">Operação</a>
+            <button type="button" class="footer-link-btn" id="btn-footer-proposal" data-role="Proprietário" data-i18n="footer_prop">Solicitar proposta</button>
+            <button type="button" class="footer-link-btn" id="btn-footer-room" data-role="Inquilino" data-i18n="footer_room">Lista de quartos</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Dublin Ops</div>
+          <div class="footer-links">
+            <span>hello@legproperty.ie</span>
+            <span>D22 • D15 • D12 • D11 • D24 • Lucan</span>
+            <span data-i18n="footer_hours">Seg–Sáb • 09:00–18:00 (GMT)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 LEG Property Management. Dublin, Ireland.</span>
+        <span data-i18n="footer_note">Operação residencial estruturada com acompanhamento em tempo real.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Contact Modal -->
+  <div class="modal-backdrop" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="kicker" style="margin-bottom:4px;">LEG PROPERTY MANAGEMENT</span>
+          <h3 id="modal-heading" data-i18n="modal_title">Solicitar contato em Dublin</h3>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-modal" aria-label="Fechar janela">&times;</button>
+      </div>
+
+      <form id="contact-form">
+        <div class="field-group">
+          <label for="input-role" data-i18n="modal_role_label">Perfil</label>
+          <select id="input-role" class="field-control">
+            <option value="Proprietário">Proprietário — quero proposta para minha casa</option>
+            <option value="Inquilino">Inquilino — procuro quarto em Dublin</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="input-name" data-i18n="modal_name_label">Seu nome</label>
+          <input type="text" id="input-name" class="field-control" required placeholder="Ex: Patrick Byrne / Ana Paula" />
+        </div>
+
+        <div class="field-group">
+          <label for="input-contact" data-i18n="modal_contact_label">WhatsApp ou E-mail</label>
+          <input type="text" id="input-contact" class="field-control" required placeholder="Ex: +353 83 000 0000 ou email@dominio.ie" />
+        </div>
+
+        <div class="field-group">
+          <label for="input-area" data-i18n="modal_area_label">Região em Dublin</label>
+          <select id="input-area" class="field-control">
+            <option value="D22 Clondalkin">D22 Clondalkin</option>
+            <option value="Lucan K78">Lucan K78</option>
+            <option value="D15 Blanchardstown">D15 Blanchardstown</option>
+            <option value="D12 Crumlin">D12 Crumlin</option>
+            <option value="D11 Glasnevin">D11 Glasnevin</option>
+            <option value="D24 Tallaght">D24 Tallaght</option>
+            <option value="Swords">Swords</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="input-notes" data-i18n="modal_notes_label">Detalhes (quartos, prazo ou preferência)</label>
+          <textarea id="input-notes" rows="3" class="field-control" placeholder="Ex: Casa de 4 quartos em Lucan disponível próximo mês"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="modal_submit">Gerar resumo da solicitação</button>
+      </form>
+
+      <div class="modal-success" id="modal-success">
+        <strong style="color:var(--success);display:block;margin-bottom:6px;" data-i18n="modal_done_title">Solicitação preparada com sucesso</strong>
+        <p style="font-size:13px;" data-i18n="modal_done_desc">Copie o resumo abaixo para enviar direto à equipe da LEG no atendimento ou revisar sua simulação:</p>
+        <pre class="summary-pre" id="modal-summary-text"></pre>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-summary" data-i18n="modal_copy">Copiar resumo</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-modal" data-i18n="modal_new">Nova simulação</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const AREAS = [
+        { id: "D22 Clondalkin", roomAvg: 850, house4Avg: 2950, billsEst: 72, tag: "Alta demanda" },
+        { id: "Lucan K78", roomAvg: 900, house4Avg: 3200, billsEst: 75, tag: "Família & Tech" },
+        { id: "D15 Blanchardstown", roomAvg: 850, house4Avg: 2900, billsEst: 70, tag: "Perto de hubs" },
+        { id: "D12 Crumlin", roomAvg: 880, house4Avg: 3150, billsEst: 76, tag: "Acesso rápido" },
+        { id: "D11 Glasnevin", roomAvg: 890, house4Avg: 3100, billsEst: 74, tag: "Universidades" },
+        { id: "D24 Tallaght", roomAvg: 820, house4Avg: 2780, billsEst: 68, tag: "Luas Red Line" },
+        { id: "Swords", roomAvg: 875, house4Avg: 3050, billsEst: 73, tag: "Aeroporto / Norte" }
+      ];
+
+      const HERO_DATA = {
+        pt: {
+          overview: `
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Casas sob gestão</div>
+                <div class="kpi-value">6</div>
+                <div class="kpi-note">Portfólio ativo em Dublin</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Quartos operados</div>
+                <div class="kpi-value">30</div>
+                <div class="kpi-note">96% taxa de ocupação</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Pontualidade repasse</div>
+                <div class="kpi-value">100%</div>
+                <div class="kpi-note">Transferência dia 01</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">SLA manutenção</div>
+                <div class="kpi-value">&lt; 24h</div>
+                <div class="kpi-note">Triagem e técnicos locais</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Região</th>
+                    <th>Perfil da casa</th>
+                    <th>Ocupação</th>
+                    <th>Repasse / Mês</th>
+                    <th>Saúde da unidade</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="td-strong">D22 Clondalkin</td>
+                    <td>5 quartos (c/ reversão)</td>
+                    <td class="mono">5/5</td>
+                    <td class="mono">€3,000</td>
+                    <td><span class="badge badge-green">Saudável</span></td>
+                  </tr>
+                  <tr>
+                    <td class="td-strong">Lucan K78</td>
+                    <td>4 quartos semi-detached</td>
+                    <td class="mono">4/4</td>
+                    <td class="mono">€3,200</td>
+                    <td><span class="badge badge-green">Saudável</span></td>
+                  </tr>
+                  <tr>
+                    <td class="td-strong">D15 Blanchardstown</td>
+                    <td>5 quartos próximo ao hub</td>
+                    <td class="mono">5/5</td>
+                    <td class="mono">€2,950</td>
+                    <td><span class="badge badge-green">Saudável</span></td>
+                  </tr>
+                  <tr>
+                    <td class="td-strong">D12 Crumlin</td>
+                    <td>4 quartos reforma leve</td>
+                    <td class="mono">3/4</td>
+                    <td class="mono">€3,100</td>
+                    <td><span class="badge badge-amber">1 quarto em check-in</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>`,
+          landlord: `
+            <div class="subview-grid">
+              <div class="panel-box">
+                <div class="panel-box-title">
+                  <span>Extrato do Proprietário — Lucan K78</span>
+                  <span class="badge badge-green">Liquidado Dia 01</span>
+                </div>
+                <div class="list-row">
+                  <span>Aluguel mensal garantido</span>
+                  <strong class="mono">€3,200.00</strong>
+                </div>
+                <div class="list-row">
+                  <span>Taxa de administração oculta</span>
+                  <strong class="mono">€0.00</strong>
+                </div>
+                <div class="list-row">
+                  <span>Vistoria fotográfica dezembro</span>
+                  <strong class="mono" style="color:var(--success);">Aprovada (10/10 itens)</strong>
+                </div>
+                <div class="list-row">
+                  <span>Depósito protegido em reserva</span>
+                  <strong class="mono">€3,200.00</strong>
+                </div>
+              </div>
+              <div class="panel-box">
+                <div class="panel-box-title">
+                  <span>Blindagem do Contrato Corporativo</span>
+                  <span class="badge badge-orange">3–5 anos</span>
+                </div>
+                <div class="list-row">
+                  <span>Vacância assumida pela LEG</span>
+                  <strong class="mono">100%</strong>
+                </div>
+                <div class="list-row">
+                  <span>Pequenos reparos até €150</span>
+                  <strong class="mono">Cobertos</strong>
+                </div>
+                <div class="list-row">
+                  <span>Entrega em estado original</span>
+                  <strong class="mono">Garantida</strong>
+                </div>
+                <div class="list-row">
+                  <span>Inquilinos triados com histórico</span>
+                  <strong class="mono">Ativo</strong>
+                </div>
+              </div>
+            </div>`,
+          tenant: `
+            <div class="subview-grid">
+              <div class="panel-box">
+                <div class="panel-box-title">
+                  <span>Exemplo de Quarto Disponível — D22</span>
+                  <span class="badge badge-green">Pronto p/ morar</span>
+                </div>
+                <div class="list-row">
+                  <span>Quarto Double c/ mesa de trabalho</span>
+                  <strong class="mono">€850 / mês</strong>
+                </div>
+                <div class="list-row">
+                  <span>Depósito reembolsável (1x)</span>
+                  <strong class="mono">€850</strong>
+                </div>
+                <div class="list-row">
+                  <span>Estimativa de bills transparentes</span>
+                  <strong class="mono">€72 / mês</strong>
+                </div>
+                <div class="list-row">
+                  <span>Fibra 1Gb + Bins inclusos no controle</span>
+                  <strong class="mono">Incluso</strong>
+                </div>
+              </div>
+              <div class="panel-box">
+                <div class="panel-box-title">
+                  <span>Suporte da Casa no Painel</span>
+                  <span class="badge badge-amber">1 chamado ativo</span>
+                </div>
+                <div class="list-row">
+                  <span>#104 — Ajuste de vedação janela</span>
+                  <strong class="mono" style="color:var(--warning);">Técnico agendado</strong>
+                </div>
+                <div class="list-row">
+                  <span>#101 — Troca lâmpada corredor</span>
+                  <strong class="mono" style="color:var(--success);">Concluído</strong>
+                </div>
+                <div class="list-row">
+                  <span>Escala semanal áreas comuns</span>
+                  <strong class="mono">Em dia</strong>
+                </div>
+                <div class="list-row">
+                  <span>Canal direto em PT &amp; EN</span>
+                  <strong class="mono">09h–18h</strong>
+                </div>
+              </div>
+            </div>`
+        },
+        en: {
+          overview: `
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Managed homes</div>
+                <div class="kpi-value">6</div>
+                <div class="kpi-note">Active Dublin portfolio</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Operated rooms</div>
+                <div class="kpi-value">30</div>
+                <div class="kpi-note">96% average occupancy</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Payout punctuality</div>
+                <div class="kpi-value">100%</div>
+                <div class="kpi-note">Day-1 SEPA transfer</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Support SLA</div>
+                <div class="kpi-value">&lt; 24h</div>
+                <div class="kpi-note">Vetted local tradespeople</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Area</th>
+                    <th>Property Profile</th>
+                    <th>Occupancy</th>
+                    <th>Monthly Payout</th>
+                    <th>Unit Health</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="td-strong">D22 Clondalkin</td>
+                    <td>5-bed (reconfigurable)</td>
+                    <td class="mono">5/5</td>
+                    <td class="mono">€3,000</td>
+                    <td><span class="badge badge-green">Healthy</span></td>
+                  </tr>
+                  <tr>
+                    <td class="td-strong">Lucan K78</td>
+                    <td>4-bed semi-detached</td>
+                    <td class="mono">4/4</td>
+                    <td class="mono">€3,200</td>
+                    <td><span class="badge badge-green">Healthy</span></td>
+                  </tr>
+                  <tr>
+                    <td class="td-strong">D15 Blanchardstown</td>
+                    <td>5-bed near business hub</td>
+                    <td class="mono">5/5</td>
+                    <td class="mono">€2,950</td>
+                    <td><span class="badge badge-green">Healthy</span></td>
+                  </tr>
+                  <tr>
+                    <td class="td-strong">D12 Crumlin</td>
+                    <td>4-bed refreshed interior</td>
+                    <td class="mono">3/4</td>
+                    <td class="mono">€3,100</td>
+                    <td><span class="badge badge-amber">1 room onboarding</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>`,
+          landlord: `
+            <div class="subview-grid">
+              <div class="panel-box">
+                <div class="panel-box-title">
+                  <span>Landlord Statement — Lucan K78</span>
+                  <span class="badge badge-green">Paid Day 01</span>
+                </div>
+                <div class="list-row">
+                  <span>Guaranteed monthly rent</span>
+                  <strong class="mono">€3,200.00</strong>
+                </div>
+                <div class="list-row">
+                  <span>Hidden agency fee</span>
+                  <strong class="mono">€0.00</strong>
+                </div>
+                <div class="list-row">
+                  <span>Monthly photo inspection</span>
+                  <strong class="mono" style="color:var(--success);">Passed (10/10 items)</strong>
+                </div>
+                <div class="list-row">
+                  <span>Ring-fenced deposit</span>
+                  <strong class="mono">€3,200.00</strong>
+                </div>
+              </div>
+              <div class="panel-box">
+                <div class="panel-box-title">
+                  <span>Corporate Lease Protection</span>
+                  <span class="badge badge-orange">3–5 years</span>
+                </div>
+                <div class="list-row">
+                  <span>Void risk absorbed by LEG</span>
+                  <strong class="mono">100%</strong>
+                </div>
+                <div class="list-row">
+                  <span>Minor repairs up to €150</span>
+                  <strong class="mono">Covered</strong>
+                </div>
+                <div class="list-row">
+                  <span>Original condition handback</span>
+                  <strong class="mono">Contracted</strong>
+                </div>
+                <div class="list-row">
+                  <span>Reference-vetted residents</span>
+                  <strong class="mono">Active</strong>
+                </div>
+              </div>
+            </div>`,
+          tenant: `
+            <div class="subview-grid">
+              <div class="panel-box">
+                <div class="panel-box-title">
+                  <span>Sample Available Room — D22</span>
+                  <span class="badge badge-green">Move-in ready</span>
+                </div>
+                <div class="list-row">
+                  <span>Double bedroom with workspace</span>
+                  <strong class="mono">€850 / mo</strong>
+                </div>
+                <div class="list-row">
+                  <span>Refundable deposit (1x)</span>
+                  <strong class="mono">€850</strong>
+                </div>
+                <div class="list-row">
+                  <span>Transparent utility estimate</span>
+                  <strong class="mono">€72 / mo</strong>
+                </div>
+                <div class="list-row">
+                  <span>1Gb fibre &amp; bins managed</span>
+                  <strong class="mono">Included</strong>
+                </div>
+              </div>
+              <div class="panel-box">
+                <div class="panel-box-title">
+                  <span>House Support Tracker</span>
+                  <span class="badge badge-amber">1 open ticket</span>
+                </div>
+                <div class="list-row">
+                  <span>#104 — Window seal adjustment</span>
+                  <strong class="mono" style="color:var(--warning);">Technician booked</strong>
+                </div>
+                <div class="list-row">
+                  <span>#101 — Hallway LED replacement</span>
+                  <strong class="mono" style="color:var(--success);">Completed</strong>
+                </div>
+                <div class="list-row">
+                  <span>Weekly common-area rota</span>
+                  <strong class="mono">On track</strong>
+                </div>
+                <div class="list-row">
+                  <span>Bilingual PT &amp; EN support</span>
+                  <strong class="mono">09:00–18:00</strong>
+                </div>
+              </div>
+            </div>`
+        }
+      };
+
+      const SPLIT_ITEMS = {
+        pt: [
+          {
+            title: "Contrato Corporativo de 3 a 5 Anos",
+            desc: "A LEG torna-se sua inquilina institucional, garantindo pagamento cheio todo dia 01 sem intermediação de corretores.",
+            badge: "Previsibilidade",
+            metric: "€36,000+ / ano",
+            sub: "Exemplo médio em casa de 4 quartos em D22 ou Lucan sem meses vazios.",
+            rows: [
+              ["Frequência do repasse", "Dia 01 de cada mês"],
+              ["Comissão mensal cobrada de você", "0%"],
+              ["Risco de inadimplência individual", "Absorvido pela LEG"]
+            ]
+          },
+          {
+            title: "Triagem Rigorosa de Moradores",
+            desc: "Cada candidato passa por verificação de trabalho/estudo, referências em Dublin e aceite formal do regulamento interno.",
+            badge: "Seleção",
+            metric: "Score 4.9 / 5",
+            sub: "Blacklist preventiva e pontuação contínua de pontualidade nos pagamentos.",
+            rows: [
+              ["Documentos conferidos", "IRP, vínculo e referência"],
+              ["Perfil prioritário", "Profissionais e estudantes"],
+              ["Monitoramento de atrasos", "Alertas no Painel LEG"]
+            ]
+          },
+          {
+            title: "Manutenção Preventiva e Limpeza",
+            desc: "Inspeções mensais fotografadas preservam pintura, móveis, caldeira e áreas comuns em excelente estado.",
+            badge: "Conservação",
+            metric: "12 vistorias / ano",
+            sub: "Relatório visual disponível para acompanhamento da conservação do ativo.",
+            rows: [
+              ["Reparos simples até €150", "Resolvidos pela operação"],
+              ["Escala de áreas compartilhadas", "Auditoria recorrente"],
+              ["Chamados críticos", "Atendimento prioritário"]
+            ]
+          },
+          {
+            title: "Valorização Inteligente c/ Drywall",
+            desc: "Quando a planta comporta uma sala ampla, propomos divisão acústica reversível com consentimento formal.",
+            badge: "Otimização",
+            metric: "100% Reversível",
+            sub: "Aumenta a viabilidade da operação mantendo a opção de restauro original no fim do contrato.",
+            rows: [
+              ["Aprovação prévia do dono", "Obrigatória por cláusula"],
+              ["Impacto estrutural", "Zero dano permanente"],
+              ["Benefício ao proprietário", "Contrato longo garantido"]
+            ]
+          }
+        ],
+        en: [
+          {
+            title: "3 to 5-Year Corporate Lease",
+            desc: "LEG acts as your corporate tenant, paying guaranteed rent on day 1 without annual re-letting headaches.",
+            badge: "Predictability",
+            metric: "€36,000+ / yr",
+            sub: "Typical 4-bed home benchmark in D22 or Lucan with zero void periods.",
+            rows: [
+              ["Payment date", "1st of every month"],
+              ["Agency letting commission", "0%"],
+              ["Single-room void risk", "Absorbed by LEG"]
+            ]
+          },
+          {
+            title: "Thorough Resident Screening",
+            desc: "Every applicant undergoes employment/study verification, Dublin references, and formal house-rules onboarding.",
+            badge: "Screening",
+            metric: "4.9 / 5 Score",
+            sub: "Continuous punctuality tracking and preventive risk scoring in our dashboard.",
+            rows: [
+              ["Verification checks", "ID, income & references"],
+              ["Resident profile", "Young professionals & students"],
+              ["Arrears monitoring", "Automated alerts"]
+            ]
+          },
+          {
+            title: "Preventive Upkeep & Inspections",
+            desc: "Monthly photo inspections protect paintwork, appliances, boiler efficiency, and shared spaces year-round.",
+            badge: "Asset Care",
+            metric: "12 audits / yr",
+            sub: "Structured inspection log keeps your property in great condition.",
+            rows: [
+              ["Minor fixes up to €150", "Handled by LEG"],
+              ["Shared space standards", "Weekly rota checks"],
+              ["Urgent dispatch", "Vetted Dublin trades"]
+            ]
+          },
+          {
+            title: "Reversible Layout Upgrades",
+            desc: "Where floorplans permit, we propose acoustic reversible partitions only with your written approval.",
+            badge: "Yield Fit",
+            metric: "100% Reversible",
+            sub: "Full restoration back to original living-room layout at lease end if requested.",
+            rows: [
+              ["Owner consent", "Required in writing"],
+              ["Structural impact", "Non-invasive fit-out"],
+              ["Owner benefit", "Stronger long-term lease"]
+            ]
+          }
+        ]
+      };
+
+      const GUARANTEES = {
+        pt: [
+          ["Repasse dia 01", "Pagamento integral na data combinada"],
+          ["Zero meses vazios", "Vacância de quartos não reduz seu valor"],
+          ["Vistoria mensal", "Acompanhamento fotográfico periódico"],
+          ["Reversão segura", "Adequa apenas com aprovação por escrito"],
+          ["Reparos rápidos", "Atuação preventiva antes de desgastes"],
+          ["Devolução limpa", "Padrão contratual ao término do acordo"]
+        ],
+        en: [
+          ["Day-1 payout", "Full agreed rent paid on time"],
+          ["Zero void loss", "Room turnover never cuts your rent"],
+          ["Monthly audit", "Scheduled visual property checks"],
+          ["Safe fit-out", "Reversible changes only with consent"],
+          ["Fast repairs", "Preventive upkeep before wear spreads"],
+          ["Clean handback", "Restored to contracted condition"]
+        ]
+      };
+
+      const TIMELINE_STEPS = {
+        pt: [
+          ["Chamado no canal do morador", "Foto e descrição chegam categorizadas por casa"],
+          ["Entrada direta no Painel LEG", "Alerta aparece na fila operacional da equipe"],
+          ["Triagem de urgência e custo", "Identificação entre ajuste leve ou técnico"],
+          ["Agendamento com profissional local", "Envio de horário ao residente afetado"],
+          ["Execução e registro fotográfico", "Confirmação antes de fechar o atendimento"],
+          ["Histórico salvo por imóvel", "Base auditável para proteção do ativo"]
+        ],
+        en: [
+          ["Resident logs issue", "Photo and category tagged by property"],
+          ["Synced to LEG Dashboard", "Instant alert enters operations queue"],
+          ["Severity & cost triage", "Minor in-house fix or certified contractor"],
+          ["Visit window scheduled", "Residents notified in advance"],
+          ["Completion with photo proof", "Signed off prior to ticket closure"],
+          ["Stored in property log", "Full maintenance trail per house"]
+        ]
+      };
+
+      const QUOTES = {
+        pt: [
+          {
+            text: "Saí de três meses procurando inquilino todo ano para um único pagamento no dia 1. Minha casa em Clondalkin nunca esteve tão bem cuidada.",
+            author: "Declan Murphy",
+            role: "Proprietário • D22 Clondalkin",
+            tag: "Proprietário"
+          },
+          {
+            text: "Cheguei em Dublin com trabalho remoto e consegui quarto já mobiliado, com valor claro de internet e contas desde o primeiro dia.",
+            author: "Mariana Costa",
+            role: "Analista de Dados • Lucan K78",
+            tag: "Inquilina"
+          },
+          {
+            text: "O que me convenceu foi a transparência. Tudo documentado no contrato corporativo e vistorias que realmente acontecem todo mês.",
+            author: "Ciarán Gallagher",
+            role: "Proprietário • D15 Blanchardstown",
+            tag: "Proprietário"
+          },
+          {
+            text: "Quando o aquecedor deu aviso no painel, resolveram no dia seguinte. Faz muita diferença ter uma equipe organizada por trás.",
+            author: "Lucas Ferreira",
+            role: "Engenheiro de Software • D12 Crumlin",
+            tag: "Inquilino"
+          },
+          {
+            text: "Morando no exterior, eu precisava de alguém confiável em Dublin que tratasse meu patrimônio como negócio sério.",
+            author: "Aoife Brennan",
+            role: "Proprietária • D11 Glasnevin",
+            tag: "Proprietária"
+          },
+          {
+            text: "Casa silenciosa, divisão justa das despesas e zero susto no depósito quando precisei mudar de bairro por causa do trabalho.",
+            author: "Sofia Mendes",
+            role: "UX Designer • D24 Tallaght",
+            tag: "Inquilina"
+          }
+        ],
+        en: [
+          {
+            text: "I went from chasing tenants every year to one reliable transfer on the 1st. My Clondalkin property has never been looked after better.",
+            author: "Declan Murphy",
+            role: "Landlord • D22 Clondalkin",
+            tag: "Landlord"
+          },
+          {
+            text: "Landed in Dublin for a tech role and moved into a furnished room with transparent fibre and utility breakdowns from day one.",
+            author: "Mariana Costa",
+            role: "Data Analyst • Lucan K78",
+            tag: "Resident"
+          },
+          {
+            text: "Transparency sealed the deal for me. Everything sits clearly in the corporate agreement and monthly checks actually happen.",
+            author: "Ciarán Gallagher",
+            role: "Landlord • D15 Blanchardstown",
+            tag: "Landlord"
+          },
+          {
+            text: "When a boiler alert came up, tradespeople arrived the next day. Having real operations support behind a house share makes all the difference.",
+            author: "Lucas Ferreira",
+            role: "Software Engineer • D12 Crumlin",
+            tag: "Resident"
+          },
+          {
+            text: "Living abroad, I needed a dependable Dublin partner treating my house as a disciplined asset.",
+            author: "Aoife Brennan",
+            role: "Landlord • D11 Glasnevin",
+            tag: "Landlord"
+          },
+          {
+            text: "Quiet house, fair utility split, and smooth deposit return when I relocated closer to work.",
+            author: "Sofia Mendes",
+            role: "UX Designer • D24 Tallaght",
+            tag: "Resident"
+          }
+        ]
+      };
+
+      const FAQS = {
+        pt: [
+          {
+            q: "O proprietário recebe mesmo se um dos quartos ficar vazio?",
+            a: "Sim. Nosso compromisso contratual com o proprietário é por valor fixo mensal pela casa inteira no dia 01. O risco de vacância entre um inquilino e outro é 100% assumido pela LEG."
+          },
+          {
+            q: "Como funciona a adaptação de sala para quarto com drywall?",
+            a: "Só é avaliada em imóveis com sala espaçosa e sempre mediante aprovação prévia por escrito do proprietário. A divisória é acústica, limpa e totalmente reversível para o layout original ao final do contrato."
+          },
+          {
+            q: "Quem paga manutenção e contas de luz, gás e internet?",
+            a: "As contas de consumo (energia, gás, fibra e lixo) são geridas pela operação e rateadas de forma transparente com os moradores. Pequenos reparos de uso diário até €150 são tratados rapidamente pela LEG."
+          },
+          {
+            q: "Como funciona o depósito para quem aluga um quarto?",
+            a: "O morador paga um depósito equivalente a 1 mês do quarto escolhido, guardado em controle segregado por unidade. Na saída com aviso prévio e vistoria em ordem, a devolução é integral."
+          },
+          {
+            q: "Quais regiões de Dublin a LEG atende atualmente?",
+            a: "Temos foco prioritário em D22 Clondalkin, Lucan K78, D15 Blanchardstown, D12 Crumlin, D11 Glasnevin, D24 Tallaght e Swords — regiões com forte procura por profissionais e transporte acessível."
+          },
+          {
+            q: "Posso acompanhar meus números ou gerir alertas pelo painel?",
+            a: "Sim. Toda nossa operação utiliza o Painel LEG Property Management com atualização periódica de oportunidades, classificação de margem por unidade e controle centralizado de chamados."
+          }
+        ],
+        en: [
+          {
+            q: "Does the landlord still get paid if a room is vacant?",
+            a: "Yes. Your agreement is for a fixed monthly sum for the entire property paid on the 1st. Single-room turnover or void periods are 100% absorbed by LEG."
+          },
+          {
+            q: "How do reversible room partitions work?",
+            a: "We only suggest partitioning large second reception rooms where layout and regulations fit, and strictly with written landlord consent. All partitions are non-structural and fully reversible."
+          },
+          {
+            q: "Who handles utility bills and minor repairs?",
+            a: "Electricity, gas, broadband, and waste are managed and transparently allocated among housemates. Routine minor fixes up to €150 are handled swiftly by our local operations team."
+          },
+          {
+            q: "How is the tenant security deposit handled?",
+            a: "Tenants place a refundable deposit equal to one month's room rent, tracked cleanly per property. Upon standard notice and move-out inspection, the deposit is returned in full."
+          },
+          {
+            q: "Which Dublin postcodes do you cover?",
+            a: "We actively cover D22 Clondalkin, Lucan K78, D15 Blanchardstown, D12 Crumlin, D11 Glasnevin, D24 Tallaght, and Swords — areas with consistent professional demand and transit links."
+          },
+          {
+            q: "How does LEG monitor performance across houses?",
+            a: "Every property connects to our internal LEG Property Management dashboard tracking margin tiers, resident punctuality, maintenance tickets, and local Dublin market feeds."
+          }
+        ]
+      };
+
+      const I18N = {
+        pt: {
+          announce_text: "Gestão residencial de alta ocupação em Dublin — D22, Lucan, D15, D12, D11 e D24.",
+          announce_link: "Simular retorno ou quarto",
+          nav_landlords: "Proprietários",
+          nav_tenants: "Inquilinos",
+          nav_simulator: "Simulador",
+          nav_operations: "Operação",
+          nav_faq: "FAQ",
+          nav_panel: "Painel LEG",
+          nav_cta: "Avaliar imóvel",
+          hero_kicker: "DUBLIN • GESTÃO CORPORATIVA & CO-LIVING",
+          hero_title: "Aluguel garantido para proprietários. Casas selecionadas para inquilinos em Dublin.",
+          hero_sub: "Alugamos casas inteiras com contrato corporativo direto, assumimos a gestão completa de quartos, vistorias e manutenção, e entregamos rentabilidade previsível sem vacância.",
+          hero_cta_landlord: "Quero alugar minha casa",
+          hero_cta_tenant: "Busco um quarto em Dublin",
+          hero_meta_1: "Repasse todo dia 01",
+          hero_meta_2: "96% de ocupação média",
+          hero_meta_3: "Operação ativa em D11, D12, D15, D22 & D24",
+          tab_overview: "Visão Geral",
+          tab_landlord: "Proprietários",
+          tab_tenant: "Inquilinos",
+          split_kicker: "PARA PROPRIETÁRIOS",
+          split_title: "Seu imóvel rende todo mês sem dor de cabeça operacional.",
+          split_sub: "Em vez de lidar com inadimplência, turnover e chamados de fim de semana, você fecha um contrato claro direto com a LEG e acompanha cada inspeção.",
+          pillars_kicker: "PADRÃO DE EXECUÇÃO",
+          pillars_title: "Cada casa segue um protocolo de retorno e conservação.",
+          pillars_sub: "Processos replicáveis do fechamento ao dia a dia dos moradores, integrados diretamente ao painel interno de gestão.",
+          pillar1_mini: "0% variação mesmo em troca de quarto",
+          pillar1_title: "Repasse fixo no dia 1",
+          pillar1_desc: "Transferência pontual todo início de mês, independentemente de algum quarto estar em transição entre contratos.",
+          pillar2_mini: "Verificação de vínculo e vistoria mensal",
+          pillar2_title: "Inquilinos verificados",
+          pillar2_desc: "Seleção criteriosa com comprovação de renda, referências anteriores e regras transparentes de convivência nas casas.",
+          pillar3_mini: "Chamados, contas e alertas em tempo real",
+          pillar3_title: "Manutenção rastreável",
+          pillar3_desc: "Pequenos reparos preventivos resolvidos rapidamente com técnicos locais antes que se tornem problemas estruturais.",
+          sim_kicker: "SIMULADOR INTERATIVO",
+          sim_title: "Calcule sua estimativa em segundos.",
+          sim_sub: "Alterne entre o modo Proprietário e Inquilino para visualizar valores médios reais por região e tipologia em Dublin.",
+          sim_header: "Calculadora LEG — Dublin Co-Living",
+          sim_note: "Valores referenciais baseados em unidades ativas no portfólio.",
+          sim_tab_landlord: "Sou Proprietário",
+          sim_tab_tenant: "Sou Inquilino",
+          tenants_kicker: "ECOSSISTEMA COMPLETO",
+          tenants_title: "Garantias claras para proprietários e moradia tranquila para inquilinos.",
+          tenants_sub: "Quando quem mora tem suporte ágil e contas organizadas, o imóvel se valoriza e permanece ocupado o ano inteiro.",
+          dual_left_title: "6 Garantias Contratuais LEG",
+          dual_left_badge: "Ativo",
+          dual_left_sub: "Estrutura jurídica e operacional desenhada para eliminar atrito entre dono do imóvel e operação.",
+          dual_right_title: "Fluxo de Suporte & Manutenção",
+          dual_right_sub: "Do chamado enviado pelo morador à resolução validada com foto dentro do nosso painel.",
+          ops_kicker: "ARQUITETURA OPERACIONAL",
+          ops_title: "Tudo que acontece nas casas, auditado em um só painel.",
+          ops_sub: "Nossa operação une gestão física local em Dublin com monitoramento contínuo de rentabilidade, risco e ocupação.",
+          matrix1_head: "Gestão de Casas",
+          matrix1_c1_t: "Leitura de mercado",
+          matrix1_c1_d: "Monitoramento automático a cada 30 min dos bairros de Dublin para precificar quartos e avaliar novas captações.",
+          matrix1_c2_t: "Adequação inteligente",
+          matrix1_c2_d: "Layouts otimizados com divisórias reversíveis em drywall quando viável e aprovado pelo proprietário.",
+          matrix1_c3_t: "Depósito protegido",
+          matrix1_c3_d: "Controle isolado de cauções por casa e quarto, mantendo reserva de contingência e transparência na entrega.",
+          matrix2_head: "Experiência do Inquilino",
+          matrix2_c1_t: "Rateio justo de contas",
+          matrix2_c1_d: "Energia, gás, internet fibra e coleta de lixo detalhados mensalmente sem taxas surpresa no aluguel.",
+          matrix2_c2_t: "Onboarding ágil",
+          matrix2_c2_d: "Contrato claro, regras de silêncio e limpeza compartilhada enviadas no check-in em português e inglês.",
+          matrix2_c3_t: "Histórico de pontualidade",
+          matrix2_c3_d: "Inquilinos exemplares ganham prioridade para remanejamento entre imóveis LEG conforme avançam no trabalho ou estudos.",
+          matrix3_head: "Painel & Governança",
+          matrix3_c1_t: "Classificação de margem",
+          matrix3_c1_d: "Semáforo verde, amarelo e vermelho acompanha a saúde financeira líquida de cada unidade após impostos e custos.",
+          matrix3_c2_t: "Central de notificações",
+          matrix3_c2_d: "Alertas imediatos sobre vencimentos, contas pendentes ou novas oportunidades abaixo da média do bairro.",
+          matrix3_c3_t: "Acesso direto ao painel",
+          matrix3_c3_link: "Abrir Painel LEG completo →",
+          quotes_kicker: "CONFIANÇA LOCAL",
+          quotes_title: "Feedback de quem confia imóveis e rotinas à LEG.",
+          faq_title: "Dúvidas frequentes",
+          faq_sub: "Respostas diretas para proprietários avaliando parceria e moradores procurando quarto.",
+          cta_kicker: "PRÓXIMO PASSO",
+          cta_title: "Vamos avaliar seu imóvel ou reservar seu próximo quarto em Dublin.",
+          cta_sub: "Proposta personalizada em até 24 horas para proprietários ou atendimento direto para lista prioritária de quartos.",
+          cta_btn_1: "Enviar proposta",
+          cta_btn_2: "Acessar Painel LEG",
+          footer_about: "Gestão corporativa de residências compartilhadas em Dublin com foco em previsibilidade para proprietários e transparência para inquilinos.",
+          footer_col1: "Navegação",
+          footer_col2: "Plataforma",
+          footer_prop: "Solicitar proposta",
+          footer_room: "Lista de quartos",
+          footer_hours: "Seg–Sáb • 09:00–18:00 (GMT)",
+          footer_note: "Operação residencial estruturada com acompanhamento em tempo real.",
+          modal_title: "Solicitar contato em Dublin",
+          modal_role_label: "Perfil",
+          modal_name_label: "Seu nome",
+          modal_contact_label: "WhatsApp ou E-mail",
+          modal_area_label: "Região em Dublin",
+          modal_notes_label: "Detalhes (quartos, prazo ou preferência)",
+          modal_submit: "Gerar resumo da solicitação",
+          modal_done_title: "Solicitação preparada com sucesso",
+          modal_done_desc: "Copie o resumo abaixo para enviar direto à equipe da LEG no atendimento ou revisar sua simulação:",
+          modal_copy: "Copiar resumo",
+          modal_new: "Nova simulação"
+        },
+        en: {
+          announce_text: "High-occupancy residential management in Dublin — D22, Lucan, D15, D12, D11 & D24.",
+          announce_link: "Estimate rent or find a room",
+          nav_landlords: "Landlords",
+          nav_tenants: "Tenants",
+          nav_simulator: "Calculator",
+          nav_operations: "Operations",
+          nav_faq: "FAQ",
+          nav_panel: "LEG Dashboard",
+          nav_cta: "List Property",
+          hero_kicker: "DUBLIN • CORPORATE LEASE & CO-LIVING",
+          hero_title: "Guaranteed rent for landlords. Curated shared homes for tenants in Dublin.",
+          hero_sub: "We lease whole houses directly on corporate terms, handle room allocation, monthly inspections, and upkeep, delivering predictable income with zero void risk.",
+          hero_cta_landlord: "Rent out my house",
+          hero_cta_tenant: "Find a room in Dublin",
+          hero_meta_1: "Paid on day 1",
+          hero_meta_2: "96% avg occupancy",
+          hero_meta_3: "Active across D11, D12, D15, D22 & D24",
+          tab_overview: "Overview",
+          tab_landlord: "Landlords",
+          tab_tenant: "Tenants",
+          split_kicker: "FOR LANDLORDS",
+          split_title: "Your property pays monthly without operational stress.",
+          split_sub: "Instead of managing individual arrears, tenant turnover, and weekend calls, sign one clear agreement with LEG and follow scheduled inspections.",
+          pillars_kicker: "EXECUTION STANDARD",
+          pillars_title: "Every home follows a yield and conservation playbook.",
+          pillars_sub: "Repeatable processes from handover to daily resident support, synced directly with our management dashboard.",
+          pillar1_mini: "0% fluctuation during room changeovers",
+          pillar1_title: "Fixed day-1 payout",
+          pillar1_desc: "Scheduled bank transfer on the 1st of every month regardless of individual room transitions.",
+          pillar2_mini: "Income checks & monthly photo logs",
+          pillar2_title: "Verified residents",
+          pillar2_desc: "Disciplined screening with employment verification, Dublin references, and transparent house agreements.",
+          pillar3_mini: "Tickets, utilities & alerts in real time",
+          pillar3_title: "Trackable upkeep",
+          pillar3_desc: "Preventive repairs handled promptly with vetted local trades before small issues escalate.",
+          sim_kicker: "INTERACTIVE CALCULATOR",
+          sim_title: "Estimate returns or room budget in seconds.",
+          sim_sub: "Switch between Landlord and Tenant modes to inspect realistic Dublin benchmarks by postcode and layout.",
+          sim_header: "LEG Calculator — Dublin Co-Living",
+          sim_note: "Reference figures calibrated from active houses in our Dublin portfolio.",
+          sim_tab_landlord: "I'm a Landlord",
+          sim_tab_tenant: "I'm a Tenant",
+          tenants_kicker: "FULL ECOSYSTEM",
+          tenants_title: "Clear safeguards for owners and calm living for residents.",
+          tenants_sub: "When residents receive fast support and transparent billing, homes stay cared for and occupied year-round.",
+          dual_left_title: "6 LEG Contract Safeguards",
+          dual_left_badge: "Active",
+          dual_left_sub: "Legal and operational safeguards built to remove friction between owner and day-to-day running.",
+          dual_right_title: "Support & Upkeep Workflow",
+          dual_right_sub: "From resident request to photo-verified sign-off inside our internal portal.",
+          ops_kicker: "OPERATIONAL ARCHITECTURE",
+          ops_title: "Everything happening across our homes, audited in one view.",
+          ops_sub: "Our model pairs on-the-ground Dublin property care with live profitability, margin, and occupancy monitoring.",
+          matrix1_head: "Asset Management",
+          matrix1_c1_t: "Live market tracking",
+          matrix1_c1_d: "Automated 30-minute Dublin market refresh calibrating room pricing and high-margin opportunities.",
+          matrix1_c2_t: "Smart layouts",
+          matrix1_c2_d: "Reversible acoustic room partitions evaluated where floorplans work, strictly with owner approval.",
+          matrix1_c3_t: "Protected deposits",
+          matrix1_c3_d: "Per-unit and per-room deposit tracking preserving reserve liquidity and clean handbacks.",
+          matrix2_head: "Resident Experience",
+          matrix2_c1_t: "Fair utility splits",
+          matrix2_c1_d: "Electricity, gas, high-speed fibre, and waste shared transparently with zero surprise fees.",
+          matrix2_c2_t: "Seamless onboarding",
+          matrix2_c2_d: "Clear agreements, quiet-hour standards, and shared cleaning rotas provided in PT and EN.",
+          matrix2_c3_t: "Reliability scoring",
+          matrix2_c3_d: "Punctual residents earn priority transfers across LEG homes as their work or study commutes change.",
+          matrix3_head: "Dashboard & Governance",
+          matrix3_c1_t: "Margin health tiers",
+          matrix3_c1_d: "Green, amber, and red indicators track net after-tax house performance across the portfolio.",
+          matrix3_c2_t: "Notification center",
+          matrix3_c2_d: "Instant alerts for due dates, utility notices, or newly listed below-market houses.",
+          matrix3_c3_t: "Direct dashboard link",
+          matrix3_c3_link: "Open full LEG Dashboard →",
+          quotes_kicker: "LOCAL TRUST",
+          quotes_title: "Feedback from owners and residents across Dublin.",
+          faq_title: "Frequently asked questions",
+          faq_sub: "Clear answers for landlords considering a corporate lease and residents looking for a room.",
+          cta_kicker: "NEXT STEP",
+          cta_title: "Ready to assess your property or book your next Dublin room?",
+          cta_sub: "Custom landlord proposal within 24 hours or direct onboarding to our upcoming room availability list.",
+          cta_btn_1: "Request proposal",
+          cta_btn_2: "Open LEG Dashboard",
+          footer_about: "Corporate shared-home management in Dublin focused on predictable landlord payouts and transparent resident living.",
+          footer_col1: "Navigation",
+          footer_col2: "Platform",
+          footer_prop: "Request proposal",
+          footer_room: "Room waitlist",
+          footer_hours: "Mon–Sat • 09:00–18:00 (GMT)",
+          footer_note: "Structured residential operations with live portfolio tracking.",
+          modal_title: "Contact LEG in Dublin",
+          modal_role_label: "Role",
+          modal_name_label: "Your name",
+          modal_contact_label: "WhatsApp or Email",
+          modal_area_label: "Dublin area",
+          modal_notes_label: "Details (rooms, move-in date or questions)",
+          modal_submit: "Generate inquiry summary",
+          modal_done_title: "Inquiry summary ready",
+          modal_done_desc: "Copy the brief below to send directly to LEG or keep for your review:",
+          modal_copy: "Copy summary",
+          modal_new: "New estimate"
+        }
+      };
+
+      let lang = "pt";
+      let heroTab = "overview";
+      let splitIdx = 0;
+      let timelineIdx = 1;
+      let simMode = "landlord";
+      let simState = {
+        area: "D22 Clondalkin",
+        houseSize: "4rev",
+        condition: "ready",
+        roomType: "double",
+        moveWindow: "soon"
+      };
+
+      const renderTranslations = () => {
+        document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+        const dict = I18N[lang];
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+        });
+      };
+
+      const renderHeroTab = () => {
+        const container = document.getElementById("hero-tab-content");
+        if (container) container.innerHTML = HERO_DATA[lang][heroTab];
+        document.querySelectorAll(".hero-tab-btn").forEach((btn) => {
+          const active = btn.getAttribute("data-hero-tab") === heroTab;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+      };
+
+      const renderSplitSection = () => {
+        const items = SPLIT_ITEMS[lang];
+        const selector = document.getElementById("split-selector");
+        const preview = document.getElementById("split-preview-panel");
+        selector.innerHTML = items.map((item, idx) => `
+          <button type="button" class="split-item ${idx === splitIdx ? "active" : ""}" data-split-idx="${idx}">
+            <div class="split-item-head">
+              <span>${item.title}</span>
+              <span class="mono" style="font-size:12px;color:${idx === splitIdx ? "var(--accent)" : "var(--text-subtle)"};">${item.badge}</span>
+            </div>
+            <div class="split-item-desc">${item.desc}</div>
+          </button>
+        `).join("");
+
+        const current = items[splitIdx];
+        preview.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <span class="mono" style="font-size:12px;color:var(--accent);text-transform:uppercase;">${current.badge}</span>
+            <span class="badge badge-green">LEG Standard</span>
+          </div>
+          <div class="split-metric-big">${current.metric}</div>
+          <p style="font-size:13.5px;margin-bottom:18px;">${current.sub}</p>
+          <div class="panel-box">
+            ${current.rows.map(([k, v]) => `
+              <div class="list-row">
+                <span style="color:var(--text-muted);">${k}</span>
+                <strong class="mono" style="color:var(--text);">${v}</strong>
+              </div>
+            `).join("")}
+          </div>
+          <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-split-cta" data-role="Proprietário">
+              ${lang === "pt" ? "Solicitar avaliação para minha casa" : "Request property assessment"}
+            </button>
+          </div>
+        `;
+      };
+
+      const renderAreaStrip = () => {
+        const el = document.getElementById("area-strip");
+        el.innerHTML = AREAS.map((a) => `
+          <button type="button" class="area-chip ${a.id === simState.area ? "active" : ""}" data-area="${a.id}">
+            ${a.id} • €${a.roomAvg}/${lang === "pt" ? "qto" : "rm"}
+          </button>
+        `).join("");
+      };
+
+      const renderSimulator = () => {
+        const controls = document.getElementById("sim-controls");
+        const output = document.getElementById("sim-output");
+        const areaObj = AREAS.find((a) => a.id === simState.area) || AREAS[0];
+
+        document.querySelectorAll(".mode-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-sim-mode") === simMode);
+        });
+
+        const areaOptions = AREAS.map((a) => `<option value="${a.id}" ${a.id === simState.area ? "selected" : ""}>${a.id} (${a.tag})</option>`).join("");
+
+        if (simMode === "landlord") {
+          controls.innerHTML = `
+            <div class="field-group">
+              <label for="sim-area">${lang === "pt" ? "Região em Dublin" : "Dublin postcode / area"}</label>
+              <select id="sim-area" class="field-control">${areaOptions}</select>
+            </div>
+            <div class="field-group">
+              <label for="sim-size">${lang === "pt" ? "Tipologia do imóvel" : "Property layout"}</label>
+              <select id="sim-size" class="field-control">
+                <option value="3bed" ${simState.houseSize === "3bed" ? "selected" : ""}>${lang === "pt" ? "3 quartos padrão" : "3 bedrooms standard"}</option>
+                <option value="4bed" ${simState.houseSize === "4bed" ? "selected" : ""}>${lang === "pt" ? "4 quartos padrão" : "4 bedrooms standard"}</option>
+                <option value="4rev" ${simState.houseSize === "4rev" ? "selected" : ""}>${lang === "pt" ? "4 quartos + sala (reversível p/ 5)" : "4 beds + living room (reversible 5-bed)"}</option>
+                <option value="5bed" ${simState.houseSize === "5bed" ? "selected" : ""}>${lang === "pt" ? "5 quartos amplo" : "5 bedrooms large"}</option>
+              </select>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label for="sim-cond">${lang === "pt" ? "Estado atual" : "Condition"}</label>
+              <select id="sim-cond" class="field-control">
+                <option value="ready" ${simState.condition === "ready" ? "selected" : ""}>${lang === "pt" ? "Pronto e mobiliado" : "Turnkey furnished"}</option>
+                <option value="light" ${simState.condition === "light" ? "selected" : ""}>${lang === "pt" ? "Precisa ajustes leves" : "Needs minor refresh"}</option>
+              </select>
+            </div>
+          `;
+
+          const sizeMult = { "3bed": 0.82, "4bed": 0.96, "4rev": 1.0, "5bed": 1.08 }[simState.houseSize];
+          const condAdj = simState.condition === "ready" ? 1 : 0.95;
+          const monthlyGuaranteed = Math.round((areaObj.house4Avg * sizeMult * condAdj) / 50) * 50;
+          const annualGuaranteed = monthlyGuaranteed * 12;
+
+          output.innerHTML = `
+            <div>
+              <span class="kicker" style="margin-bottom:6px;">${lang === "pt" ? "ESTIMATIVA MENSAL GARANTIDA" : "ESTIMATED GUARANTEED PAYOUT"}</span>
+              <div class="sim-highlight">€${monthlyGuaranteed.toLocaleString("en-IE")} <span style="font-size:15px;font-weight:400;color:var(--text-muted);">/ ${lang === "pt" ? "mês" : "mo"}</span></div>
+              <p style="font-size:13px;margin-top:8px;">
+                ${lang === "pt" ? `Contrato direto de 36 meses para ${areaObj.id} com pagamento no dia 01.` : `Direct 36-month corporate terms for ${areaObj.id} paid on the 1st.`}
+              </p>
+            </div>
+            <div class="sim-breakdown">
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Receita anual bruta" : "Annual fixed total"}</span>
+                <strong>€${annualGuaranteed.toLocaleString("en-IE")}</strong>
+              </div>
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Depósito protegido" : "Protected deposit"}</span>
+                <strong>€${monthlyGuaranteed.toLocaleString("en-IE")}</strong>
+              </div>
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Taxa sobre vacância" : "Void / letting fee"}</span>
+                <strong style="color:var(--success);">€0</strong>
+              </div>
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Vistorias anuais" : "Annual inspections"}</span>
+                <strong>12x ${lang === "pt" ? "inclusas" : "included"}</strong>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-sim-cta" data-role="Proprietário">
+              ${lang === "pt" ? "Solicitar proposta com esses dados" : "Request proposal with these details"}
+            </button>
+          `;
+        } else {
+          controls.innerHTML = `
+            <div class="field-group">
+              <label for="sim-area">${lang === "pt" ? "Bairro preferido" : "Preferred area"}</label>
+              <select id="sim-area" class="field-control">${areaOptions}</select>
+            </div>
+            <div class="field-group">
+              <label for="sim-room">${lang === "pt" ? "Tipo de quarto" : "Room preference"}</label>
+              <select id="sim-room" class="field-control">
+                <option value="single" ${simState.roomType === "single" ? "selected" : ""}>${lang === "pt" ? "Quarto Individual (Single)" : "Single Bedroom"}</option>
+                <option value="double" ${simState.roomType === "double" ? "selected" : ""}>${lang === "pt" ? "Quarto Duplo (Double)" : "Double Bedroom"}</option>
+                <option value="ensuite" ${simState.roomType === "ensuite" ? "selected" : ""}>${lang === "pt" ? "Suíte Privativa (En-suite)" : "En-suite Bedroom"}</option>
+              </select>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label for="sim-move">${lang === "pt" ? "Prazo para entrada" : "Target move-in"}</label>
+              <select id="sim-move" class="field-control">
+                <option value="immediate" ${simState.moveWindow === "immediate" ? "selected" : ""}>${lang === "pt" ? "Imediato (esta semana)" : "Immediate (this week)"}</option>
+                <option value="soon" ${simState.moveWindow === "soon" ? "selected" : ""}>${lang === "pt" ? "Próximos 30 dias" : "Next 30 days"}</option>
+                <option value="plan" ${simState.moveWindow === "plan" ? "selected" : ""}>${lang === "pt" ? "Planejando para 60+ dias" : "Planning 60+ days ahead"}</option>
+              </select>
+            </div>
+          `;
+
+          const roomMult = { single: 0.9, double: 1.0, ensuite: 1.15 }[simState.roomType];
+          const roomRent = Math.round((areaObj.roomAvg * roomMult) / 10) * 10;
+
+          output.innerHTML = `
+            <div>
+              <span class="kicker" style="margin-bottom:6px;">${lang === "pt" ? "ORÇAMENTO ESTIMADO DO QUARTO" : "ESTIMATED MONTHLY ROOM RENT"}</span>
+              <div class="sim-highlight">€${roomRent.toLocaleString("en-IE")} <span style="font-size:15px;font-weight:400;color:var(--text-muted);">/ ${lang === "pt" ? "mês" : "mo"}</span></div>
+              <p style="font-size:13px;margin-top:8px;">
+                ${lang === "pt" ? `Média real em ${areaObj.id} com contas rateadas separadamente com total transparência.` : `Realistic average in ${areaObj.id} with transparent monthly utility sharing.`}
+              </p>
+            </div>
+            <div class="sim-breakdown">
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Depósito reembolsável" : "Refundable deposit"}</span>
+                <strong>€${roomRent.toLocaleString("en-IE")}</strong>
+              </div>
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Média de bills / mês" : "Est. bills / month"}</span>
+                <strong>~€${areaObj.billsEst}</strong>
+              </div>
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Internet fibra &amp; lixo" : "Fibre &amp; bins"}</span>
+                <strong style="color:var(--success);">${lang === "pt" ? "Organizados" : "Managed"}</strong>
+              </div>
+              <div class="sim-stat">
+                <span>${lang === "pt" ? "Check-in com contrato" : "Contract onboarding"}</span>
+                <strong>${lang === "pt" ? "100% digital" : "Fully digital"}</strong>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-sim-cta" data-role="Inquilino">
+              ${lang === "pt" ? "Entrar na lista prioritária deste bairro" : "Join priority list for this area"}
+            </button>
+          `;
+        }
+
+        renderAreaStrip();
+      };
+
+      const renderDualShowcase = () => {
+        document.getElementById("guarantee-grid").innerHTML = GUARANTEES[lang].map(([title, sub]) => `
+          <div class="guarantee-box">
+            <strong>${title}</strong>
+            <span>${sub}</span>
+          </div>
+        `).join("");
+
+        document.getElementById("timeline-list").innerHTML = TIMELINE_STEPS[lang].map(([title, sub], idx) => `
+          <div class="timeline-step ${idx === timelineIdx ? "active" : ""}" data-timeline-idx="${idx}" role="button" tabindex="0">
+            <span class="timeline-num">0${idx + 1}</span>
+            <div>
+              <strong>${title}</strong>
+              <span>${sub}</span>
+            </div>
+          </div>
+        `).join("");
+      };
+
+      const renderQuotes = () => {
+        document.getElementById("quotes-grid").innerHTML = QUOTES[lang].map((q) => `
+          <article class="quote-card">
+            <p class="quote-text">“${q.text}”</p>
+            <div class="quote-meta">
+              <div>
+                <div class="quote-author">${q.author}</div>
+                <div class="quote-role">${q.role}</div>
+              </div>
+              <span class="badge ${q.tag === "Proprietário" || q.tag === "Landlord" ? "badge-orange" : "badge-green"}">${q.tag}</span>
+            </div>
+          </article>
+        `).join("");
+      };
+
+      const renderFaq = () => {
+        document.getElementById("faq-list").innerHTML = FAQS[lang].map((item, idx) => `
+          <div class="faq-item ${idx === 0 ? "open" : ""}">
+            <button type="button" class="faq-trigger" aria-expanded="${idx === 0 ? "true" : "false"}">
+              <span>${item.q}</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-panel">${item.a}</div>
+          </div>
+        `).join("");
+      };
+
+      const openContactModal = (role = "Proprietário") => {
+        const modal = document.getElementById("contact-modal");
+        const roleSelect = document.getElementById("input-role");
+        const areaSelect = document.getElementById("input-area");
+        const form = document.getElementById("contact-form");
+        const success = document.getElementById("modal-success");
+
+        roleSelect.value = role;
+        areaSelect.value = simState.area;
+        form.style.display = "block";
+        success.classList.remove("show");
+        modal.classList.add("open");
+        document.getElementById("input-name").focus();
+      };
+
+      const closeContactModal = () => {
+        document.getElementById("contact-modal").classList.remove("open");
+      };
+
+      const renderAll = () => {
+        renderTranslations();
+        renderHeroTab();
+        renderSplitSection();
+        renderSimulator();
+        renderDualShowcase();
+        renderQuotes();
+        renderFaq();
+      };
+
+      // Delegated interactive listeners
+      document.addEventListener("click", (e) => {
+        const langBtn = e.target.closest(".lang-btn");
+        if (langBtn) {
+          lang = langBtn.getAttribute("data-lang");
+          renderAll();
+          return;
+        }
+
+        const heroTabBtn = e.target.closest(".hero-tab-btn");
+        if (heroTabBtn) {
+          heroTab = heroTabBtn.getAttribute("data-hero-tab");
+          renderHeroTab();
+          return;
+        }
+
+        const splitBtn = e.target.closest(".split-item");
+        if (splitBtn) {
+          splitIdx = Number(splitBtn.getAttribute("data-split-idx"));
+          renderSplitSection();
+          return;
+        }
+
+        const modeBtn = e.target.closest(".mode-btn");
+        if (modeBtn) {
+          simMode = modeBtn.getAttribute("data-sim-mode");
+          renderSimulator();
+          return;
+        }
+
+        const areaChip = e.target.closest(".area-chip");
+        if (areaChip) {
+          simState.area = areaChip.getAttribute("data-area");
+          renderSimulator();
+          return;
+        }
+
+        const tlStep = e.target.closest(".timeline-step");
+        if (tlStep) {
+          timelineIdx = Number(tlStep.getAttribute("data-timeline-idx"));
+          renderDualShowcase();
+          return;
+        }
+
+        const faqBtn = e.target.closest(".faq-trigger");
+        if (faqBtn) {
+          const item = faqBtn.closest(".faq-item");
+          const isOpen = item.classList.toggle("open");
+          faqBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          return;
+        }
+
+        const modalBtn = e.target.closest("[data-role]");
+        if (modalBtn) {
+          openContactModal(modalBtn.getAttribute("data-role"));
+          document.getElementById("mobile-drawer").classList.remove("open");
+          document.getElementById("btn-mobile-menu").setAttribute("aria-expanded", "false");
+          return;
+        }
+
+        if (e.target.closest("#btn-hero-tenant")) {
+          simMode = "tenant";
+          renderSimulator();
+          document.getElementById("simulator").scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+
+        if (e.target.closest("#btn-close-modal") || e.target === document.getElementById("contact-modal")) {
+          closeContactModal();
+          return;
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        if (e.target.id === "sim-area") {
+          simState.area = e.target.value;
+          renderSimulator();
+        } else if (e.target.id === "sim-size") {
+          simState.houseSize = e.target.value;
+          renderSimulator();
+        } else if (e.target.id === "sim-cond") {
+          simState.condition = e.target.value;
+          renderSimulator();
+        } else if (e.target.id === "sim-room") {
+          simState.roomType = e.target.value;
+          renderSimulator();
+        } else if (e.target.id === "sim-move") {
+          simState.moveWindow = e.target.value;
+          renderSimulator();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeContactModal();
+      });
+
+      // Mobile Drawer toggle
+      const mobileBtn = document.getElementById("btn-mobile-menu");
+      const mobileDrawer = document.getElementById("mobile-drawer");
+      mobileBtn.addEventListener("click", () => {
+        const open = mobileDrawer.classList.toggle("open");
+        mobileBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+
+      document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileDrawer.classList.remove("open");
+          mobileBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      // Contact form submission
+      const contactForm = document.getElementById("contact-form");
+      contactForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const role = document.getElementById("input-role").value;
+        const name = document.getElementById("input-name").value.trim();
+        const contact = document.getElementById("input-contact").value.trim();
+        const area = document.getElementById("input-area").value;
+        const notes = document.getElementById("input-notes").value.trim() || "-";
+
+        const summary = [
+          "LEG Property Management — Dublin",
+          `Perfil / Role: ${role}`,
+          `Nome / Name: ${name}`,
+          `Contato / Contact: ${contact}`,
+          `Região / Area: ${area}`,
+          `Detalhes / Notes: ${notes}`
+        ].join("\n");
+
+        document.getElementById("modal-summary-text").textContent = summary;
+        contactForm.style.display = "none";
+        document.getElementById("modal-success").classList.add("show");
+      });
+
+      document.getElementById("btn-copy-summary").addEventListener("click", async () => {
+        const txt = document.getElementById("modal-summary-text").textContent;
+        const btn = document.getElementById("btn-copy-summary");
+        try {
+          await navigator.clipboard.writeText(txt);
+          btn.textContent = lang === "pt" ? "Copiado!" : "Copied!";
+          setTimeout(() => {
+            btn.textContent = I18N[lang].modal_copy;
+          }, 1800);
+        } catch {
+          btn.textContent = lang === "pt" ? "Selecione e copie acima" : "Select & copy above";
+        }
+      });
+
+      document.getElementById("btn-reset-modal").addEventListener("click", () => {
+        contactForm.reset();
+        contactForm.style.display = "block";
+        document.getElementById("modal-success").classList.remove("show");
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
