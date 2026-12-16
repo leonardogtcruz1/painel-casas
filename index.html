@@ -2473,6 +2473,7 @@
       const CSO_META_URL = 'https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadMetadata/RIQ02/JSON-stat/2.0/en';
       const CSO_RPC_URL = 'https://ws.cso.ie/public/api.jsonrpc';
       const LIVE_OPP_CACHE_KEY = 'dublin_sublet_live_opp_v1';
+      const OPP_AUTO_REFRESH_MS = 30 * 60 * 1000;
 
       const CSO_AREA_CODES = {
         'd22-clondalkin': ['139400'],
@@ -2877,6 +2878,8 @@
         inFlight: false,
         lastFetchedAt: 0,
         cachedAt: 0,
+        autoRefreshIntervalMs: OPP_AUTO_REFRESH_MS,
+        nextAutoRefreshAt: 0,
         feedUpdatedAt: null,
         csoQuarter: null,
         csoUpdated: null,
@@ -2888,6 +2891,7 @@
         errorMsg: ''
       };
       let activeRefreshPromise = null;
+      let oppAutoRefreshTimer = null;
 
       function formatShortTimePt(isoOrMs) {
         if (!isoOrMs) return '';
@@ -2898,6 +2902,15 @@
         const hh = String(d.getHours()).padStart(2, '0');
         const mi = String(d.getMinutes()).padStart(2, '0');
         return dd + '/' + mm + ' ' + hh + ':' + mi;
+      }
+
+      function formatClockPt(isoOrMs) {
+        if (!isoOrMs) return '';
+        const d = new Date(isoOrMs);
+        if (isNaN(d.getTime())) return '';
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return hh + ':' + mi;
       }
 
       async function fetchWithTimeout(url, options, timeoutMs) {
@@ -3220,13 +3233,15 @@
           : '';
 
         if (liveOppStatus.state === 'live') {
+          const nextAutoStr = formatClockPt(liveOppStatus.nextAutoRefreshAt);
           if (dotEl) dotEl.style.backgroundColor = 'var(--success)';
           badgeEl.textContent = 'Ao vivo · Tempo real';
           badgeEl.style.color = 'var(--success)';
           metaEl.textContent = [
             'Checado às ' + (fetchTimeStr || 'agora'),
             totalMkt + ' imóveis em Dublin (feed ' + (feedTimeStr || 'recente') + ')',
-            csoTxt
+            csoTxt,
+            'Auto 30 min' + (nextAutoStr ? (' (próx. ' + nextAutoStr + ')') : '')
           ].filter(Boolean).join(' · ');
         } else if (liveOppStatus.state === 'cached') {
           if (dotEl) dotEl.style.backgroundColor = 'var(--warning)';
@@ -3235,13 +3250,33 @@
           metaEl.textContent = [
             'Dados salvos em ' + (fetchTimeStr || 'sessão anterior'),
             totalMkt + ' imóveis em Dublin',
-            csoTxt
+            csoTxt,
+            'Auto a cada 30 min'
           ].filter(Boolean).join(' · ');
         } else {
           if (dotEl) dotEl.style.backgroundColor = 'var(--muted-foreground)';
           badgeEl.textContent = 'Base de referência';
           badgeEl.style.color = 'var(--muted-foreground)';
-          metaEl.textContent = totalOpps + ' imóveis de referência Daft.ie carregados · clique em "Atualizar agora" para sincronizar ao vivo.';
+          metaEl.textContent = totalOpps + ' imóveis de referência Daft.ie carregados · Auto a cada 30 min · clique em "Atualizar agora" para sincronizar ao vivo.';
+        }
+      }
+
+      function scheduleOppAutoRefresh() {
+        if (oppAutoRefreshTimer && typeof clearInterval === 'function') {
+          clearInterval(oppAutoRefreshTimer);
+          oppAutoRefreshTimer = null;
+        }
+        const baseTs = liveOppStatus.lastFetchedAt || Date.now();
+        liveOppStatus.autoRefreshIntervalMs = OPP_AUTO_REFRESH_MS;
+        liveOppStatus.nextAutoRefreshAt = baseTs + OPP_AUTO_REFRESH_MS;
+        if (typeof setInterval === 'function') {
+          oppAutoRefreshTimer = setInterval(function () {
+            liveOppStatus.nextAutoRefreshAt = Date.now() + OPP_AUTO_REFRESH_MS;
+            if (typeof document !== 'undefined' && document && document.hidden) return;
+            if (typeof window.refreshLiveOpportunities === 'function') {
+              window.refreshLiveOpportunities(false);
+            }
+          }, OPP_AUTO_REFRESH_MS);
         }
       }
 
@@ -3272,6 +3307,7 @@
             liveOppStatus.feedLiveOk = Boolean(feedData);
             liveOppStatus.csoLiveOk = Boolean(csoData);
             liveOppStatus.lastFetchedAt = Date.now();
+            scheduleOppAutoRefresh();
             liveOppStatus.state = 'live';
             applyLiveMarketPayload(effectiveFeed, effectiveCso, { forceRerenderCards: true });
             if (force) {
@@ -6676,6 +6712,7 @@
         applyLiveMarketPayload: applyLiveMarketPayload,
         parseCsoRiq02Response: parseCsoRiq02Response,
         getLiveOppStatus: function () { return liveOppStatus; },
+        OPP_AUTO_REFRESH_MS: OPP_AUTO_REFRESH_MS,
         CSO_AREA_CODES: CSO_AREA_CODES,
         BASELINE_DUBLIN_AREAS: BASELINE_DUBLIN_AREAS,
         BASELINE_DUBLIN_AREA_LISTINGS: BASELINE_DUBLIN_AREA_LISTINGS,
@@ -8872,13 +8909,15 @@
         });
 
         document.addEventListener('visibilitychange', function () {
-          if (!document.hidden && currentTab === 'opportunities') {
-            const stale = !liveOppStatus.lastFetchedAt || (Date.now() - liveOppStatus.lastFetchedAt > 60000);
+          if (!document.hidden) {
+            const maxAgeMs = currentTab === 'opportunities' ? 60000 : OPP_AUTO_REFRESH_MS;
+            const stale = !liveOppStatus.lastFetchedAt || (Date.now() - liveOppStatus.lastFetchedAt >= maxAgeMs);
             if (stale && typeof window.refreshLiveOpportunities === 'function') {
               window.refreshLiveOpportunities(false);
             }
           }
         });
+        scheduleOppAutoRefresh();
       }
 
       bindStaticListeners();
