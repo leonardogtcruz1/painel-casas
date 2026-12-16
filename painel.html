@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEG Property Management — Painel Patrimonial &amp; Operacional</title>
+  <meta name="description" content="A arquitetura financeira e operacional da LEG Property Management em Dublin: mapa de imóveis e quartos, oportunidades a cada 30 min, saúde dos inquilinos, divisão societária e margem pós-impostos." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='14' rx='1.5' fill='%23E5B24C'/%3E%3Crect x='9' y='1' width='6' height='6' rx='1.5' fill='%23F5F3EF'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1.5' fill='%236E6B75'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="./assets/gold-emblem.jpg" />
+  <link rel="preload" as="image" href="./assets/gold-vault.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --slab: #111114;
+      --surface-1: #141418;
+      --surface-2: #1b1b21;
+      --surface-3: #24242c;
+      --border: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f5f3ef;
+      --text-muted: #9f9ca6;
+      --text-subtle: #6e6b75;
+      --gold: #e5b24c;
+      --gold-bright: #f4cb69;
+      --gold-deep: #9e6e1e;
+      --gold-soft: rgba(229, 178, 76, 0.14);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-slab: 28px;
+      --container: 1120px;
+      --font-serif: "Instrument Serif", Georgia, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .serif-display {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    h1 {
+      margin: 0 auto;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.65rem, 5.4vw, 4.5rem);
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      max-width: 780px;
+      color: var(--text);
+    }
+
+    h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.05rem, 3.8vw, 3.1rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .section {
+      padding: 104px 0;
+    }
+
+    .section-head {
+      max-width: 640px;
+      margin: 0 auto 48px;
+      text-align: center;
+    }
+
+    .section-head p {
+      margin-top: 14px;
+      font-size: 15.5px;
+      line-height: 1.65;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      min-height: 42px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 100%);
+      color: #09090b;
+      box-shadow: 0 8px 28px rgba(229, 178, 76, 0.2);
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(180deg, #fae094 0%, var(--gold-bright) 100%);
+    }
+
+    .btn-ivory {
+      background-color: var(--text);
+      color: #09090b;
+    }
+
+    .btn-ivory:hover {
+      background-color: #ffffff;
+    }
+
+    .btn-ghost {
+      background-color: rgba(255, 255, 255, 0.03);
+      border-color: var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background-color: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-sm {
+      padding: 7px 15px;
+      min-height: 35px;
+      font-size: 12.5px;
+    }
+
+    /* Sticky Navbar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background-color: rgba(9, 9, 11, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14.5px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background-color: var(--surface-2);
+      border: 1px solid rgba(229, 178, 76, 0.35);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      background-color: var(--gold-soft);
+      border: 1px solid rgba(229, 178, 76, 0.28);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .nav-links a {
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background-color: var(--surface-3);
+      color: var(--gold-bright);
+    }
+
+    .hamburger-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--border);
+      background-color: var(--slab);
+      padding: 18px 24px 24px;
+    }
+
+    .mobile-drawer.open {
+      display: block;
+    }
+
+    .mobile-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .mobile-nav-list a {
+      padding: 11px 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .mobile-nav-list a:hover {
+      color: var(--text);
+    }
+
+    .mobile-drawer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Sculpted Gold Art Integration (seamless blend into #09090b) */
+    .gold-emblem-wrap {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 24px;
+      position: relative;
+      border-radius: 50%;
+      overflow: hidden;
+      background-color: var(--bg);
+    }
+
+    .gold-emblem-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: lighten;
+      -webkit-mask-image: radial-gradient(circle, #000 54%, transparent 94%);
+      mask-image: radial-gradient(circle, #000 54%, transparent 94%);
+    }
+
+    .vault-wrap {
+      max-width: 640px;
+      margin: 0 auto 48px;
+      position: relative;
+    }
+
+    .vault-img {
+      width: 100%;
+      height: auto;
+      margin: 0 auto;
+      mix-blend-mode: lighten;
+      -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, #000 56%, transparent 98%);
+      mask-image: radial-gradient(ellipse 78% 72% at 50% 50%, #000 56%, transparent 98%);
+    }
+
+    /* Hero Section + Golden Horizon Crest */
+    .hero {
+      padding: 72px 0 88px;
+      text-align: center;
+    }
+
+    .hero-sub {
+      margin: 20px auto 0;
+      max-width: 560px;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .hero-cta-wrap {
+      margin-top: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-micro {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .hero-stage {
+      position: relative;
+      margin-top: 64px;
+      padding-top: 26px;
+    }
+
+    /* Golden brushed horizon crest along the top border (matching reference design) */
+    .gold-horizon-arc {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 82%;
+      height: 110px;
+      background:
+        radial-gradient(ellipse 52% 48% at 50% 24%, rgba(244, 203, 105, 0.32) 0%, rgba(229, 178, 76, 0.14) 44%, transparent 74%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .gold-horizon-line {
+      position: absolute;
+      top: 25px;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(229, 178, 76, 0.45) 30%, rgba(244, 203, 105, 0.9) 50%, rgba(229, 178, 76, 0.45) 70%, transparent 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .app-window {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(22, 22, 28, 0.96) 0%, rgba(16, 16, 20, 0.98) 100%);
+      border: 1px solid var(--border-strong);
+      border-top-color: rgba(229, 178, 76, 0.34);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: 460px;
+    }
+
+    .app-sidebar {
+      background-color: rgba(12, 12, 15, 0.92);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .app-brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 12px;
+    }
+
+    .sidebar-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sidebar-btn:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .sidebar-btn.active {
+      background-color: var(--gold-soft);
+      border-color: rgba(229, 178, 76, 0.28);
+      color: var(--gold-bright);
+    }
+
+    .app-main {
+      padding: 22px 24px;
+      min-width: 0;
+    }
+
+    .app-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-box {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+      min-width: 0;
+    }
+
+    .kpi-box-label {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+
+    .kpi-box-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 5px;
+    }
+
+    .kpi-box-sub {
+      font-size: 11.5px;
+      color: var(--gold);
+      margin-top: 3px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-gold {
+      background-color: var(--gold-soft);
+      color: var(--gold-bright);
+    }
+
+    .badge-green {
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-amber {
+      background-color: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .badge-red {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background-color: var(--surface-1);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 14px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-subtle);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .td-strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Monumental Manifesto (#manifesto) */
+    .manifesto-section {
+      padding: 104px 0;
+      position: relative;
+      text-align: center;
+    }
+
+    .manifesto-stage {
+      position: relative;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .manifesto-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 12px;
+    }
+
+    .manifesto-line {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.65rem, 5.6vw, 4.45rem);
+      line-height: 1.03;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .manifesto-line--gold {
+      color: var(--gold-bright);
+    }
+
+    .emblem-float {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      display: grid;
+      place-items: center;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .emblem-tl { top: 44px; left: 2%; }
+    .emblem-tr { top: 20px; right: 2%; }
+    .emblem-bl { bottom: 38px; left: 5%; }
+    .emblem-br { bottom: 16px; right: 5%; }
+
+    /* Elevated Rounded Slab (#111114) */
+    .slab-section {
+      padding: 20px 0 96px;
+    }
+
+    .dark-slab {
+      background-color: var(--slab);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-slab);
+      padding: 72px 52px;
+    }
+
+    .slab-chapter {
+      padding-bottom: 76px;
+      margin-bottom: 76px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .slab-chapter:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    /* Chapter A: 3-Part Payment Flow */
+    .flow-diagram {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr) 160px;
+      gap: 20px;
+      align-items: center;
+      margin: 36px 0;
+    }
+
+    .flow-node {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+    }
+
+    .flow-node-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      background-color: var(--gold-soft);
+      border: 1px solid rgba(229, 178, 76, 0.35);
+      display: grid;
+      place-items: center;
+      color: var(--gold-bright);
+    }
+
+    .flow-ledger {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .flow-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .gold-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--gold);
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(229, 178, 76, 0.55);
+    }
+
+    .pillars-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+      margin-top: 32px;
+    }
+
+    .pillars-3 > div {
+      min-width: 0;
+    }
+
+    .pillars-3 h3 {
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .pillars-3 p {
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Chapter B: Portfolio At A Glance (Chart Backdrop + Glass Table) */
+    .chart-backdrop-box {
+      position: relative;
+      border-radius: var(--radius-lg);
+      background-color: #0d0d10;
+      border: 1px solid var(--border);
+      padding: 24px 24px 26px;
+      overflow: hidden;
+      margin: 34px 0;
+    }
+
+    .chart-controls-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .metric-pill {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .metric-pill.active {
+      background-color: var(--gold-soft);
+      border-color: rgba(229, 178, 76, 0.45);
+      color: var(--gold-bright);
+    }
+
+    .chart-svg-stage {
+      width: 100%;
+      height: 145px;
+      margin-bottom: -48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-ledger {
+      position: relative;
+      z-index: 2;
+      background-color: rgba(16, 16, 21, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+
+    /* Chapter C: Opportunities & Bills Schedule */
+    .schedule-board {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 34px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .schedule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background-color: rgba(255, 255, 255, 0.015);
+    }
+
+    .schedule-row--active {
+      background: linear-gradient(90deg, rgba(229, 178, 76, 0.12) 0%, rgba(20, 20, 24, 0.92) 70%);
+      border-color: rgba(229, 178, 76, 0.42);
+    }
+
+    /* Section 4: Governance Split + Brushed Metallic Card */
+    .gov-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 42px;
+      align-items: center;
+    }
+
+    .gov-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gov-pill {
+      width: 100%;
+      text-align: left;
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .gov-pill:hover {
+      background-color: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .gov-pill.active {
+      background-color: var(--surface-2);
+      border-color: rgba(229, 178, 76, 0.55);
+    }
+
+    .metallic-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 28px;
+      background:
+        radial-gradient(circle at 86% 18%, rgba(229, 178, 76, 0.16) 0%, transparent 45%),
+        linear-gradient(135deg, #1b1b22 0%, #101014 55%, #19181f 100%);
+      border: 1px solid rgba(229, 178, 76, 0.34);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+      min-width: 0;
+    }
+
+    .metallic-chip {
+      width: 38px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep));
+      opacity: 0.9;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 14px 0 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+      transition: width 0.25s ease;
+    }
+
+    /* Section 5: Alerts & Assistant + 12-Capability Grid */
+    .alerts-shell {
+      background-color: var(--slab);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      margin-bottom: 42px;
+    }
+
+    .alerts-rail {
+      background-color: #0d0d10;
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .alerts-rail-item {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .alerts-rail-item.active {
+      background-color: var(--gold-soft);
+      color: var(--gold-bright);
+      font-weight: 500;
+    }
+
+    .alerts-body {
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .prompt-chip {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .prompt-chip:hover,
+    .prompt-chip.active {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      background-color: var(--gold-soft);
+    }
+
+    .assistant-card {
+      background-color: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .capability-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px 28px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+
+    .capability-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+
+    /* Section 7: Final CTA & Minimal Footer */
+    .final-cta {
+      padding: 104px 0 96px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      position: relative;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background-color: #0b0b0e;
+      padding: 52px 0 34px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+      gap: 28px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer-col-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-subtle);
+      margin-bottom: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--gold-bright);
+    }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 22px;
+      font-size: 12.5px;
+      color: var(--text-subtle);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .app-shell,
+      .alerts-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .app-sidebar,
+      .alerts-rail {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .sidebar-btn {
+        width: auto;
+        flex: 1 1 150px;
+      }
+      .gov-grid,
+      .flow-diagram {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .pillars-3,
+      .capability-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .emblem-float {
+        display: none;
+      }
+      .dark-slab {
+        padding: 48px 28px;
+      }
+      .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links,
+      .nav-actions-desktop {
+        display: none;
+      }
+      .hamburger-btn {
+        display: inline-flex;
+      }
+      .hero {
+        padding: 52px 0 68px;
+      }
+      .section,
+      .manifesto-section,
+      .final-cta {
+        padding: 72px 0;
+      }
+      .pillars-3,
+      .capability-grid,
+      .footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .dark-slab {
+        padding: 36px 20px;
+        border-radius: 22px;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .container {
+        padding: 0 16px;
+      }
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .app-main,
+      .alerts-body,
+      .metallic-card {
+        padding: 18px 16px;
+      }
+      .btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.35;
+      }
+      input, select, textarea {
+        font-size: 16px;
+      }
+      .sidebar-btn {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="#top" class="brand" aria-label="LEG Property Management Dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="5" height="12" rx="1" fill="#E5B24C" />
+              <rect x="9" y="2" width="5" height="5" rx="1" fill="#F5F3EF" />
+              <rect x="9" y="9" width="5" height="5" rx="1" fill="#6E6B75" />
+            </svg>
+          </span>
+          <span>LEG Property Management</span>
+          <span class="brand-tag" data-i18n="nav_tag">Painel</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navegação principal">
+          <a href="#overview" data-i18n="nav_overview">Visão Geral</a>
+          <a href="#portfolio-glance" data-i18n="nav_margin">Fluxo &amp; Margem</a>
+          <a href="#opportunities" data-i18n="nav_opps">Oportunidades</a>
+          <a href="#governance" data-i18n="nav_gov">Governança</a>
+          <a href="#alerts" data-i18n="nav_alerts">Alertas</a>
+        </nav>
+
+        <div class="nav-actions nav-actions-desktop">
+          <div class="lang-toggle" role="group" aria-label="Selecionar idioma">
+            <button type="button" class="lang-btn active" data-lang="pt">PT</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+          <a href="./landing.html" class="btn btn-ghost btn-sm" data-i18n="nav_agency">Site da Agência</a>
+          <a href="./index.html" class="btn btn-ivory btn-sm" data-i18n="nav_open">Abrir Painel</a>
+        </div>
+
+        <button type="button" class="hamburger-btn" id="btn-mobile-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="2.5" y1="5" x2="15.5" y2="5" />
+            <line x1="2.5" y1="9" x2="15.5" y2="9" />
+            <line x1="2.5" y1="13" x2="15.5" y2="13" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <nav class="mobile-nav-list" aria-label="Menu móvel">
+        <a href="#overview" class="mobile-nav-link" data-i18n="nav_overview">Visão Geral</a>
+        <a href="#portfolio-glance" class="mobile-nav-link" data-i18n="nav_margin">Fluxo &amp; Margem</a>
+        <a href="#opportunities" class="mobile-nav-link" data-i18n="nav_opps">Oportunidades</a>
+        <a href="#governance" class="mobile-nav-link" data-i18n="nav_gov">Governança</a>
+        <a href="#alerts" class="mobile-nav-link" data-i18n="nav_alerts">Alertas</a>
+      </nav>
+      <div class="mobile-drawer-actions">
+        <div class="lang-toggle" style="align-self: flex-start;" role="group" aria-label="Selecionar idioma">
+          <button type="button" class="lang-btn active" data-lang="pt">PT-BR</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="./landing.html" class="btn btn-ghost" data-i18n="nav_agency">Site da Agência</a>
+        <a href="./index.html" class="btn btn-gold" data-i18n="nav_open">Abrir Painel</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="gold-emblem-wrap">
+          <img class="gold-emblem-img" src="./assets/gold-emblem.jpg" alt="LEG Euro Sculpted Gold Emblem" />
+        </div>
+
+        <h1 data-i18n="hero_title">A gestão da sua operação de casas, construída por dentro.</h1>
+        <p class="hero-sub" data-i18n="hero_sub">
+          Caixa patrimonial, mapas de Dublin por quarto, oportunidades atualizadas a cada 30 minutos, saúde dos inquilinos, sócios e sininho de notificações em uma única plataforma.
+        </p>
+
+        <div class="hero-cta-wrap">
+          <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;">
+            <a href="./index.html" class="btn btn-gold" id="btn-hero-open" data-i18n="hero_cta">Acessar o Painel LEG</a>
+            <a href="./landing.html" class="btn btn-ghost" data-i18n="hero_cta_secondary">Ver site da agência</a>
+          </div>
+          <span class="hero-micro" data-i18n="hero_micro">Dublin Co-Living • Sincronizado em tempo real</span>
+        </div>
+
+        <!-- Framed Dashboard Showcase with Horizon Crest -->
+        <div class="hero-stage" id="overview">
+          <div class="gold-horizon-arc" aria-hidden="true"></div>
+          <div class="gold-horizon-line" aria-hidden="true"></div>
+
+          <div class="app-window">
+            <div class="app-shell">
+              <aside class="app-sidebar">
+                <div>
+                  <div class="app-brand-mini">
+                    <span class="gold-dot"></span>
+                    <span>LEG OS • Dublin</span>
+                  </div>
+                  <div class="sidebar-nav" role="tablist" aria-label="Abas do painel">
+                    <button type="button" class="sidebar-btn active" role="tab" aria-selected="true" data-dash-tab="overview">
+                      <span data-i18n="tab_overview">Visão Geral</span>
+                      <span class="mono" style="font-size:11px;opacity:0.7;">€</span>
+                    </button>
+                    <button type="button" class="sidebar-btn" role="tab" aria-selected="false" data-dash-tab="properties">
+                      <span data-i18n="tab_properties">Imóveis &amp; Quartos</span>
+                      <span class="mono" style="font-size:11px;opacity:0.7;">6</span>
+                    </button>
+                    <button type="button" class="sidebar-btn" role="tab" aria-selected="false" data-dash-tab="tenants">
+                      <span data-i18n="tab_tenants">Inquilinos</span>
+                      <span class="mono" style="font-size:11px;opacity:0.7;">30</span>
+                    </button>
+                    <button type="button" class="sidebar-btn" role="tab" aria-selected="false" data-dash-tab="opportunities">
+                      <span data-i18n="tab_opps">Oportunidades</span>
+                      <span class="mono" style="font-size:11px;opacity:0.7;">30m</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div style="padding:12px;border-radius:10px;background:var(--surface-1);border:1px solid var(--border);font-size:12px;">
+                  <div style="color:var(--gold);font-family:var(--font-mono);font-size:11px;margin-bottom:4px;" data-i18n="sidebar_meta_title">META DA SOCIEDADE</div>
+                  <div style="color:var(--text);font-weight:500;" data-i18n="sidebar_meta_desc">6 / 8 casas até distribuição</div>
+                </div>
+              </aside>
+
+              <div class="app-main" id="hero-dash-content"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monumental Manifesto -->
+    <section class="manifesto-section" id="manifesto">
+      <div class="container">
+        <div class="manifesto-stage">
+          <!-- 4 inline brushed-gold SVG editorial emblems (desktop framing) -->
+          <div class="emblem-float emblem-tl" aria-hidden="true">
+            <svg width="68" height="68" viewBox="0 0 68 68" fill="none">
+              <defs><linearGradient id="g1" x1="0" y1="0" x2="68" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#F4CB69"/><stop offset="1" stop-color="#9E6E1E"/></linearGradient></defs>
+              <path d="M12 28L34 14L56 28V31H12V28Z" fill="url(#g1)" opacity="0.9"/>
+              <rect x="17" y="34" width="6" height="16" rx="1" fill="url(#g1)"/>
+              <rect x="31" y="34" width="6" height="16" rx="1" fill="url(#g1)"/>
+              <rect x="45" y="34" width="6" height="16" rx="1" fill="url(#g1)"/>
+              <rect x="12" y="52" width="44" height="4" rx="1" fill="url(#g1)"/>
+            </svg>
+          </div>
+          <div class="emblem-float emblem-tr" aria-hidden="true">
+            <svg width="68" height="68" viewBox="0 0 68 68" fill="none">
+              <defs><linearGradient id="g2" x1="0" y1="0" x2="68" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#F4CB69"/><stop offset="1" stop-color="#9E6E1E"/></linearGradient></defs>
+              <circle cx="34" cy="34" r="25" stroke="url(#g2)" stroke-width="3.5"/>
+              <path d="M23 34.5L30.5 42L45.5 26.5" stroke="url(#g2)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="emblem-float emblem-bl" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+              <defs><linearGradient id="g3" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#F4CB69"/><stop offset="1" stop-color="#9E6E1E"/></linearGradient></defs>
+              <path d="M32 10A22 22 0 1 0 54 32H32V10Z" fill="url(#g3)" opacity="0.88"/>
+              <path d="M36 8A20 20 0 0 1 56 28H36V8Z" fill="url(#g3)"/>
+            </svg>
+          </div>
+          <div class="emblem-float emblem-br" aria-hidden="true">
+            <svg width="68" height="68" viewBox="0 0 68 68" fill="none">
+              <defs><linearGradient id="g4" x1="0" y1="0" x2="68" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#F4CB69"/><stop offset="1" stop-color="#9E6E1E"/></linearGradient></defs>
+              <path d="M34 11L53 19V33C53 45.2 44.8 54.6 34 58C23.2 54.6 15 45.2 15 33V19L34 11Z" stroke="url(#g4)" stroke-width="3.2" fill="rgba(229,178,76,0.08)"/>
+              <circle cx="34" cy="33" r="6" fill="url(#g4)"/>
+            </svg>
+          </div>
+
+          <span class="kicker" data-i18n="manifesto_kicker">CONTROLE OPERACIONAL DE PONTA A PONTA</span>
+          <div class="manifesto-lines">
+            <span class="manifesto-line" data-i18n="m_1">Capte casas.</span>
+            <span class="manifesto-line" data-i18n="m_2">Subloque quartos.</span>
+            <span class="manifesto-line" data-i18n="m_3">Controle caixa.</span>
+            <span class="manifesto-line" data-i18n="m_4">Monitore riscos.</span>
+            <span class="manifesto-line manifesto-line--gold" data-i18n="m_5">Escale.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Elevated Unified Dark Slab -->
+    <section class="slab-section">
+      <div class="container">
+        <div class="dark-slab">
+          <!-- Chapter A: Rent Flow -->
+          <div class="slab-chapter" id="rent-flow">
+            <div class="section-head">
+              <span class="kicker" data-i18n="ch1_kicker">FLUXO DE ENTRADAS</span>
+              <h2 data-i18n="ch1_title">Receba por quarto direto no seu caixa.</h2>
+              <p data-i18n="ch1_sub">
+                Acompanhe cada aluguel de quarto, taxa de bills e depósito em custódia entrando na conta da empresa para reinvestimento organizado.
+              </p>
+            </div>
+
+            <div class="flow-diagram">
+              <div class="flow-node">
+                <div class="flow-node-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M3 9.5L10 3.5L17 9.5V16.5H12.5V12H7.5V16.5H3V9.5Z"/>
+                  </svg>
+                </div>
+                <strong style="font-size:13.5px;display:block;color:var(--text);" data-i18n="flow_left">Quartos Dublin</strong>
+                <span class="mono" style="font-size:11.5px;color:var(--text-subtle);">30 ativos</span>
+              </div>
+
+              <div class="flow-ledger">
+                <div class="flow-item">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <span class="gold-dot"></span>
+                    <span style="color:var(--text);">D22 Clondalkin • 5/5 quartos</span>
+                  </div>
+                  <strong class="mono" style="color:var(--gold-bright);">+€4,250</strong>
+                </div>
+                <div class="flow-item">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <span class="gold-dot"></span>
+                    <span style="color:var(--text);">Lucan K78 • 4/4 quartos</span>
+                  </div>
+                  <strong class="mono" style="color:var(--gold-bright);">+€3,680</strong>
+                </div>
+                <div class="flow-item">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <span class="gold-dot"></span>
+                    <span style="color:var(--text);">D15 Blanchardstown • 5/5 quartos</span>
+                  </div>
+                  <strong class="mono" style="color:var(--gold-bright);">+€4,250</strong>
+                </div>
+                <div class="flow-item">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <span class="gold-dot"></span>
+                    <span style="color:var(--text);">Depósito Custódia • Quarto 3</span>
+                  </div>
+                  <strong class="mono" style="color:var(--success);">+€880</strong>
+                </div>
+              </div>
+
+              <div class="flow-node">
+                <div class="flow-node-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="3" y="5" width="14" height="10" rx="2"/>
+                    <path d="M13 10H15"/>
+                  </svg>
+                </div>
+                <strong style="font-size:13.5px;display:block;color:var(--text);" data-i18n="flow_right">Caixa LEG</strong>
+                <span class="mono" style="font-size:11.5px;color:var(--gold);">Bola de neve</span>
+              </div>
+            </div>
+
+            <div class="pillars-3">
+              <div>
+                <h3 data-i18n="ch1_p1_t">Baixa por quarto</h3>
+                <p data-i18n="ch1_p1_d">Saiba exatamente quanto entrou de aluguel e quanto foi rateado de luz, gás, internet e lixo em cada casa.</p>
+              </div>
+              <div>
+                <h3 data-i18n="ch1_p2_t">Custódia de depósitos</h3>
+                <p data-i18n="ch1_p2_d">Cauções recebidas dos moradores ficam separadas no cálculo para manter liquidez e viabilizar novas captações.</p>
+              </div>
+              <div>
+                <h3 data-i18n="ch1_p3_t">Reinvestimento automático</h3>
+                <p data-i18n="ch1_p3_d">Acompanhe o caixa acumulado para destravar a próxima casa com menos aporte novo por causa da dinâmica de depósitos.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chapter B: Portfolio At A Glance -->
+          <div class="slab-chapter" id="portfolio-glance">
+            <div class="section-head">
+              <span class="kicker" data-i18n="ch2_kicker">MÉTRICAS &amp; MARGEM</span>
+              <h2 data-i18n="ch2_title">Seu portfólio, claro num relance.</h2>
+              <p data-i18n="ch2_sub">
+                Gráfico compacto estilo Avenue combinado com níveis em verde, amarelo e vermelho para enxergar a margem líquida real por casa.
+              </p>
+            </div>
+
+            <div class="chart-backdrop-box">
+              <div class="chart-controls-top">
+                <div>
+                  <span class="mono" style="font-size:11.5px;color:var(--text-subtle);display:block;" id="chart-metric-label">PATRIMÔNIO ACUMULADO</span>
+                  <strong class="mono" style="font-size:24px;color:var(--text);" id="chart-metric-value">€46,850</strong>
+                  <span class="badge badge-green" style="margin-left:8px;" id="chart-metric-delta">+18.4% tri</span>
+                </div>
+                <div class="metric-pills" role="tablist" aria-label="Selecionar métrica do gráfico">
+                  <button type="button" class="metric-pill active" data-chart-metric="equity" data-i18n="metric_equity">Patrimônio</button>
+                  <button type="button" class="metric-pill" data-chart-metric="cashflow" data-i18n="metric_cashflow">Fluxo de Caixa</button>
+                  <button type="button" class="metric-pill" data-chart-metric="revenue" data-i18n="metric_revenue">Receita Mensal</button>
+                  <button type="button" class="metric-pill" data-chart-metric="residents" data-i18n="metric_residents">Pessoas Abrigadas</button>
+                </div>
+              </div>
+
+              <svg class="chart-svg-stage" viewBox="0 0 900 150" preserveAspectRatio="none" id="gold-chart-svg" aria-hidden="true"></svg>
+
+              <div class="glass-ledger">
+                <table>
+                  <thead>
+                    <tr>
+                      <th data-i18n="tbl_house">Unidade</th>
+                      <th data-i18n="tbl_rent">Aluguel Pago</th>
+                      <th data-i18n="tbl_in">Receita Quartos</th>
+                      <th data-i18n="tbl_net">Margem Líq.</th>
+                      <th data-i18n="tbl_tier">Nível</th>
+                    </tr>
+                  </thead>
+                  <tbody id="portfolio-margin-body"></tbody>
+                </table>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:12.5px;color:var(--text-subtle);">
+                <span data-i18n="avg_margin_label">Média ponderada de margem do portfólio (pós-custos e reserva):</span>
+                <strong class="mono" style="color:var(--gold-bright);">29.4% (<span style="color:var(--success);">Zona Verde</span>)</strong>
+              </div>
+            </div>
+
+            <div class="pillars-3">
+              <div>
+                <h3 data-i18n="ch2_p1_t">Gráfico estilo Avenue</h3>
+                <p data-i18n="ch2_p1_d">Dropdown e métricas limpas mostrando evolução patrimonial, entrada de dinheiro, caixa e residentes abrigados.</p>
+              </div>
+              <div>
+                <h3 data-i18n="ch2_p2_t">Semáforo pós-gastos</h3>
+                <p data-i18n="ch2_p2_d">Cores verde, amarelo e vermelho classificam automaticamente casas no portfólio e novas oportunidades.</p>
+              </div>
+              <div>
+                <h3 data-i18n="ch2_p3_t">Mapa de casas e quartos</h3>
+                <p data-i18n="ch2_p3_d">Visualize pins reais em Dublin, acompanhe quartos ao passar o mouse sem sobreposição e gerencie deseleção com um clique.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chapter C: Opportunities & Bills -->
+          <div class="slab-chapter" id="opportunities">
+            <div class="section-head">
+              <span class="kicker" data-i18n="ch3_kicker">RADAR DUBLIN &amp; CUSTOS</span>
+              <h2 data-i18n="ch3_title">Oportunidades e contas no mesmo painel.</h2>
+              <p data-i18n="ch3_sub">
+                Fronteiras de preço por bairro em Dublin atualizadas de 30 em 30 minutos para identificar casas rentáveis com drywall, impostos e contato direto.
+              </p>
+            </div>
+
+            <div class="schedule-board">
+              <div class="schedule-row schedule-row--active">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <span class="gold-dot"></span>
+                  <div>
+                    <strong style="display:block;font-size:13.5px;color:var(--text);" data-i18n="opp_row1_t">Sincronização Daft.ie — a cada 30 min</strong>
+                    <span style="font-size:12px;color:var(--text-muted);" data-i18n="opp_row1_d">+4 casas com margem verde identificadas em D22 &amp; D15</span>
+                  </div>
+                </div>
+                <span class="badge badge-gold">Auto Sync</span>
+              </div>
+
+              <div class="schedule-row">
+                <div>
+                  <strong style="display:block;font-size:13.5px;color:var(--text);" data-i18n="opp_row2_t">Fronteiras &amp; Média por Bairro</strong>
+                  <span style="font-size:12px;color:var(--text-muted);" data-i18n="opp_row2_d">Polígonos por zona com preço médio, fotos reais e contato do anunciante</span>
+                </div>
+                <span class="mono" style="font-size:13px;color:var(--text);">D22 • D15 • Lucan</span>
+              </div>
+
+              <div class="schedule-row">
+                <div>
+                  <strong style="display:block;font-size:13.5px;color:var(--text);" data-i18n="opp_row3_t">Simulador Drywall &amp; Impostos</strong>
+                  <span style="font-size:12px;color:var(--text-muted);" data-i18n="opp_row3_d">Edite o valor por quarto e veja margem líquida descontando impostos e custos</span>
+                </div>
+                <span class="badge badge-green">€1,150+ líq/mês</span>
+              </div>
+
+              <div class="schedule-row">
+                <div>
+                  <strong style="display:block;font-size:13.5px;color:var(--text);" data-i18n="opp_row4_t">Rateio de Contas (Luz, Gás, Fibra, Bins)</strong>
+                  <span style="font-size:12px;color:var(--text-muted);" data-i18n="opp_row4_d">Cobrança e auditoria mensal por casa vinculada aos inquilinos ativos</span>
+                </div>
+                <span class="mono" style="font-size:13px;color:var(--text);">~€72 / qto</span>
+              </div>
+            </div>
+
+            <div class="pillars-3">
+              <div>
+                <h3 data-i18n="ch3_p1_t">Atualização 30/30 min</h3>
+                <p data-i18n="ch3_p1_d">Sempre que você abre a aba de Oportunidades, as médias dos bairros e anúncios disponíveis são atualizados.</p>
+              </div>
+              <div>
+                <h3 data-i18n="ch3_p2_t">Simulação de preço por quarto</h3>
+                <p data-i18n="ch3_p2_d">Altere o valor de sublocação de cada quarto e teste viabilidade de conversão de sala em 5º quarto c/ drywall.</p>
+              </div>
+              <div>
+                <h3 data-i18n="ch3_p3_t">Impostos e custos na ponta do lápis</h3>
+                <p data-i18n="ch3_p3_d">Projeção realista antes de assinar o contrato da próxima casa na Irlanda, sem cálculos otimistas irreais.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Governance Split + Metallic Card -->
+    <section class="section" id="governance">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n="gov_kicker">GOVERNANÇA &amp; RISCO</span>
+          <h2 data-i18n="gov_title">Controle para os sócios. Rigor com inquilinos.</h2>
+          <p data-i18n="gov_sub">
+            Acompanhe as cotas dos sócios na Irlanda e mantenha uma aba exclusiva de inquilinos com métricas de pontualidade, warnings e lista restrita.
+          </p>
+        </div>
+
+        <div class="gov-grid">
+          <div class="gov-pills" id="gov-pills"></div>
+
+          <div class="metallic-card" id="gov-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smart Alerts & Capability Grid -->
+    <section class="section" id="alerts">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n="alerts_kicker">ALERTAS &amp; DECISÃO</span>
+          <h2 data-i18n="alerts_title">Um painel que responde com seus números.</h2>
+          <p data-i18n="alerts_sub">Central de notificações no menu superior reunindo lembretes, atrasos e novas casas de margem alta.</p>
+        </div>
+
+        <div class="alerts-shell">
+          <div class="alerts-rail">
+            <div class="alerts-rail-item active">
+              <span data-i18n="rail_notif">Notificações</span>
+              <span class="badge badge-gold">5</span>
+            </div>
+            <div class="alerts-rail-item">
+              <span data-i18n="rail_opp">Oportunidades</span>
+              <span class="mono" style="font-size:11px;">30m</span>
+            </div>
+            <div class="alerts-rail-item">
+              <span data-i18n="rail_tenants">Inquilinos</span>
+              <span class="mono" style="font-size:11px;">30</span>
+            </div>
+            <div class="alerts-rail-item">
+              <span data-i18n="rail_tickets">Chamados</span>
+              <span class="mono" style="font-size:11px;">2</span>
+            </div>
+          </div>
+
+          <div class="alerts-body">
+            <div class="prompt-chips" id="prompt-chips"></div>
+            <div class="assistant-card" id="assistant-output"></div>
+          </div>
+        </div>
+
+        <div class="capability-grid" id="capability-grid"></div>
+      </div>
+    </section>
+
+    <!-- Trust Monument -->
+    <section class="section" id="security">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n="sec_kicker">ESTRUTURA SÓLIDA</span>
+          <h2 data-i18n="sec_title">Seu patrimônio operacional, em boas mãos.</h2>
+          <p data-i18n="sec_sub">Regra clara de retenção até bater 8 casas, separação de depósitos e visibilidade total no desktop ou celular.</p>
+        </div>
+
+        <div class="vault-wrap">
+          <img class="vault-img" src="./assets/gold-vault.jpg" alt="LEG Architectural Gold Vault" />
+        </div>
+
+        <div class="pillars-3">
+          <div>
+            <h3 data-i18n="sec_p1_t">Visão societária transparente</h3>
+            <p data-i18n="sec_p1_d">Divisão de cotas e histórico de reinvestimento dos depósitos acompanhados em tempo real pelos três sócios.</p>
+          </div>
+          <div>
+            <h3 data-i18n="sec_p2_t">Controle separado de depósitos</h3>
+            <p data-i18n="sec_p2_d">Cauções registradas por imóvel e inquilino para nunca misturar capital de giro com obrigações de devolução.</p>
+          </div>
+          <div>
+            <h3 data-i18n="sec_p3_t">Pronto para desktop e celular</h3>
+            <p data-i18n="sec_p3_d">Interface limpa e responsiva para acompanhar notificações, mapa de oportunidades e vencimentos de qualquer lugar em Dublin.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta">
+      <div class="container">
+        <span class="kicker" data-i18n="fcta_kicker">SISTEMA LEG PROPERTY MANAGEMENT</span>
+        <h2 style="max-width:660px;margin:0 auto;" data-i18n="fcta_title">Traga toda a operação da LEG para um só painel.</h2>
+        <p style="margin:14px auto 0;max-width:520px;font-size:15.5px;" data-i18n="fcta_sub">
+          Acesse o sistema completo de gestão da agência em Dublin ou volte para a página pública de captação e quartos.
+        </p>
+        <div style="margin-top:30px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;">
+          <a href="./index.html" class="btn btn-gold" data-i18n="fcta_btn_open">Abrir Painel LEG</a>
+          <a href="./landing.html" class="btn btn-ghost" data-i18n="fcta_btn_agency">Ver site da agência</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#top" class="brand" style="margin-bottom:12px;">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="2" y="2" width="5" height="12" rx="1" fill="#E5B24C" />
+                <rect x="9" y="2" width="5" height="5" rx="1" fill="#F5F3EF" />
+                <rect x="9" y="9" width="5" height="5" rx="1" fill="#6E6B75" />
+              </svg>
+            </span>
+            <span>LEG Property Management</span>
+          </a>
+          <p style="font-size:13px;max-width:290px;" data-i18n="footer_desc">
+            Plataforma interna da LEG Property Management para administração de imóveis compartilhados, oportunidades e sócios em Dublin.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-col-title" data-i18n="f_col1">Módulos do Painel</div>
+          <div class="footer-links">
+            <a href="#overview" data-i18n="nav_overview">Visão Geral</a>
+            <a href="#portfolio-glance" data-i18n="nav_margin">Fluxo &amp; Margem</a>
+            <a href="#opportunities" data-i18n="nav_opps">Oportunidades</a>
+            <a href="#governance" data-i18n="nav_gov">Governança</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title" data-i18n="f_col2">Acesso Direto</div>
+          <div class="footer-links">
+            <a href="./index.html" data-i18n="nav_open">Abrir Painel</a>
+            <a href="./landing.html" data-i18n="nav_agency">Site da Agência</a>
+            <a href="#alerts" data-i18n="nav_alerts">Alertas</a>
+            <a href="#security" data-i18n="f_sec">Governança &amp; Risco</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Dublin Ops</div>
+          <div class="footer-links">
+            <span>D22 • Lucan • D15 • D12 • D11 • D24</span>
+            <span data-i18n="f_sync">Sync automático • 30 min</span>
+            <span data-i18n="f_goal">Meta retenção • 8 casas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 LEG Property Management. Dublin, Ireland.</span>
+        <span data-i18n="f_note">Sistema patrimonial e operacional interno.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const HERO_VIEWS = {
+        pt: {
+          overview: {
+            title: "Visão Geral da Operação",
+            badge: "Sync 30 min ativo",
+            kpis: [
+              ["Saldo em Caixa", "€18,450", "+€3,120 no mês"],
+              ["Aluguéis Recebidos", "€20,400", "29/30 quartos pagos"],
+              ["Reserva de Depósitos", "€18,000", "Reinvestimento controlado"],
+              ["Margem Média", "29.4%", "Portfólio Zona Verde"]
+            ],
+            headers: ["Casa / Bairro", "Quartos", "Receita Bruta", "Margem Líq.", "Status"],
+            rows: [
+              ["D22 Clondalkin", "5/5", "€4,250", "+€1,250 (29%)", "Verde", "badge-green"],
+              ["Lucan K78", "4/4", "€3,680", "+€1,020 (28%)", "Verde", "badge-green"],
+              ["D15 Blanchardstown", "5/5", "€4,250", "+€1,300 (31%)", "Verde", "badge-green"],
+              ["D12 Crumlin", "4/4", "€3,520", "+€690 (19%)", "Amarelo", "badge-amber"]
+            ]
+          },
+          properties: {
+            title: "Mapa de Dublin — Imóveis & Quartos",
+            badge: "Pins sem sobreposição",
+            kpis: [
+              ["Casas no Mapa", "6", "Dublin West & South"],
+              ["Quartos Mapeados", "30", "Tooltip por hover"],
+              ["Taxas de Ocupação", "96.7%", "1 vaga em D12"],
+              ["Conversões Drywall", "2 casas", "4q → 5q reversível"]
+            ],
+            headers: ["Endereço / Zona", "Tipologia", "Aluguel Casa", "Sublocação", "Pin no Mapa"],
+            rows: [
+              ["D22 — Ninth Lock Rd", "5 quartos (Drywall)", "€3,000", "€4,250 / mês", "Ativo", "badge-green"],
+              ["Lucan K78 — Shackleton", "4 quartos Semi-D", "€2,660", "€3,680 / mês", "Ativo", "badge-green"],
+              ["D15 — Ongar Park", "5 quartos amplos", "€2,950", "€4,250 / mês", "Ativo", "badge-green"],
+              ["D12 — Crumlin Village", "4 quartos Reformado", "€2,830", "€3,520 / mês", "Revisar margem", "badge-amber"]
+            ]
+          },
+          tenants: {
+            title: "Central de Inquilinos & Risco",
+            badge: "29 em dia",
+            kpis: [
+              ["Total Abrigados", "30", "Profissionais & Estudantes"],
+              ["Pagamentos no Prazo", "96%", "Aluguel + Bills"],
+              ["Warnings Ativos", "1", "Atraso recorrente bills"],
+              ["Lista Restrita", "2", "Bloqueio preventivo"]
+            ],
+            headers: ["Morador / Casa", "Aluguel", "Bills", "Pontualidade", "Classificação"],
+            rows: [
+              ["Quarto 01 — D22 Clondalkin", "Em dia", "Em dia", "100%", "Exemplar", "badge-green"],
+              ["Quarto 03 — Lucan K78", "Em dia", "Em dia", "98%", "Regular", "badge-green"],
+              ["Quarto 02 — D12 Crumlin", "Pago +4d", "Aberto", "74%", "Warning ativo", "badge-amber"],
+              ["Histórico Ex-Inquilino", "Inadimplente", "Pendente", "Blacklist", "Lista Restrita", "badge-red"]
+            ]
+          },
+          opportunities: {
+            title: "Mapa de Oportunidades Daft.ie",
+            badge: "Atualizado há 4m",
+            kpis: [
+              ["Oportunidades Daft.ie", "14", "Filtradas por margem"],
+              ["Imóveis Zona Verde", "4", "Acima de 25% líq."],
+              ["Simulações Drywall", "6", "Potencial 5 quartos"],
+              ["Intervalo Sync", "30 min", "Automático em segundo plano"]
+            ],
+            headers: ["Anúncio Encontrado", "Aluguel Base", "Est. Sublocação", "Margem Pós-Imposto", "Sinal"],
+            rows: [
+              ["D22 — Casa 4q + Sala", "€2,850", "€4,250 (5q Drywall)", "+€1,180 (Verde)", "Oportunidade", "badge-green"],
+              ["D15 — Clonee 4q", "€2,900", "€3,950 (5q)", "+€910 (Verde)", "Oportunidade", "badge-green"],
+              ["Lucan — Lucan Rd 4q", "€3,200", "€3,900 (4q)", "+€540 (Amarelo)", "Avaliar", "badge-amber"],
+              ["Dublin 4 — Ballsbridge", "€4,300", "€4,450 (4q)", "-€180 (Vermelho)", "Descartar", "badge-red"]
+            ]
+          }
+        },
+        en: {
+          overview: {
+            title: "Operations Overview",
+            badge: "30-min sync active",
+            kpis: [
+              ["Cash Balance", "€18,450", "+€3,120 this month"],
+              ["Rent Collected", "€20,400", "29/30 rooms settled"],
+              ["Deposit Reserve", "€18,000", "Tracked separately"],
+              ["Average Margin", "29.4%", "Green Zone Portfolio"]
+            ],
+            headers: ["Property / Area", "Rooms", "Gross Income", "Net Margin", "Health"],
+            rows: [
+              ["D22 Clondalkin", "5/5", "€4,250", "+€1,250 (29%)", "Green", "badge-green"],
+              ["Lucan K78", "4/4", "€3,680", "+€1,020 (28%)", "Green", "badge-green"],
+              ["D15 Blanchardstown", "5/5", "€4,250", "+€1,300 (31%)", "Green", "badge-green"],
+              ["D12 Crumlin", "4/4", "€3,520", "+€690 (19%)", "Amber", "badge-amber"]
+            ]
+          },
+          properties: {
+            title: "Dublin Map — Houses & Rooms",
+            badge: "Clean hover tooltips",
+            kpis: [
+              ["Mapped Houses", "6", "Dublin West & South"],
+              ["Mapped Rooms", "30", "No icon overlap"],
+              ["Occupancy Rate", "96.7%", "1 onboarding in D12"],
+              ["Drywall Upgrades", "2 homes", "4-bed → 5-bed"]
+            ],
+            headers: ["Address / Area", "Layout", "Lease Cost", "Room Revenue", "Map Pin"],
+            rows: [
+              ["D22 — Ninth Lock Rd", "5-bed (Drywall)", "€3,000", "€4,250 / mo", "Active", "badge-green"],
+              ["Lucan K78 — Shackleton", "4-bed Semi-D", "€2,660", "€3,680 / mo", "Active", "badge-green"],
+              ["D15 — Ongar Park", "5-bed Large", "€2,950", "€4,250 / mo", "Active", "badge-green"],
+              ["D12 — Crumlin Village", "4-bed Refreshed", "€2,830", "€3,520 / mo", "Watch margin", "badge-amber"]
+            ]
+          },
+          tenants: {
+            title: "Tenants Hub & Risk Monitoring",
+            badge: "29 on time",
+            kpis: [
+              ["Residents Housed", "30", "Professionals & Students"],
+              ["On-Time Rate", "96%", "Rent + Bills"],
+              ["Active Warnings", "1", "Late utility split"],
+              ["Blacklist Entries", "2", "Preventive guard"]
+            ],
+            headers: ["Resident / House", "Rent", "Bills", "Punctuality", "Tier"],
+            rows: [
+              ["Room 01 — D22 Clondalkin", "On time", "On time", "100%", "Top Rated", "badge-green"],
+              ["Room 03 — Lucan K78", "On time", "On time", "98%", "Good", "badge-green"],
+              ["Room 02 — D12 Crumlin", "Paid +4d", "Pending", "74%", "Warning active", "badge-amber"],
+              ["Past Tenant Log", "Arrears", "Unpaid", "Flagged", "Blacklisted", "badge-red"]
+            ]
+          },
+          opportunities: {
+            title: "Daft.ie Opportunities Radar",
+            badge: "Updated 4m ago",
+            kpis: [
+              ["Daft.ie Listings", "14", "Margin-scored live"],
+              ["Green Zone Leads", "4", "Above 25% net"],
+              ["Drywall Candidates", "6", "5-room conversion"],
+              ["Refresh Interval", "30 min", "Automated sync"]
+            ],
+            headers: ["Listing Found", "Lease Rent", "Est. Room Total", "After-Tax Margin", "Signal"],
+            rows: [
+              ["D22 — 4-bed + Living Rm", "€2,850", "€4,250 (5-bed)", "+€1,180 (Green)", "High Margin", "badge-green"],
+              ["D15 — Clonee 4-bed", "€2,900", "€3,950 (5-bed)", "+€910 (Green)", "High Margin", "badge-green"],
+              ["Lucan — Lucan Rd 4-bed", "€3,200", "€3,900 (4-bed)", "+€540 (Amber)", "Evaluate", "badge-amber"],
+              ["Dublin 4 — Ballsbridge", "€4,300", "€4,450 (4-bed)", "-€180 (Red)", "Skip", "badge-red"]
+            ]
+          }
+        }
+      };
+
+      const CHART_SERIES = {
+        pt: {
+          equity: { label: "PATRIMÔNIO ACUMULADO", val: "€46,850", delta: "+18.4% tri", path: "M0 128 C120 120, 210 108, 320 92 C440 76, 540 80, 660 52 C760 32, 830 22, 900 12" },
+          cashflow: { label: "FLUXO DE CAIXA LÍQUIDO MENSAL", val: "€6,420", delta: "+€1,180 vs mês ant.", path: "M0 132 C140 124, 240 112, 360 104 C480 94, 600 68, 720 48 C810 34, 860 28, 900 20" },
+          revenue: { label: "RECEITA BRUTA DE QUARTOS", val: "€20,400 / mês", delta: "96.7% ocupação", path: "M0 138 C160 126, 280 102, 400 88 C520 72, 650 56, 770 36 C830 24, 870 18, 900 10" },
+          residents: { label: "PESSOAS ABRIGADAS (INQUILINOS)", val: "30 moradores", delta: "Meta 40 em 8 casas", path: "M0 136 C150 128, 300 106, 440 84 C560 66, 680 54, 790 36 C845 26, 875 20, 900 14" }
+        },
+        en: {
+          equity: { label: "CUMULATIVE EQUITY", val: "€46,850", delta: "+18.4% QoQ", path: "M0 128 C120 120, 210 108, 320 92 C440 76, 540 80, 660 52 C760 32, 830 22, 900 12" },
+          cashflow: { label: "MONTHLY NET CASHFLOW", val: "€6,420", delta: "+€1,180 vs prev mo", path: "M0 132 C140 124, 240 112, 360 104 C480 94, 600 68, 720 48 C810 34, 860 28, 900 20" },
+          revenue: { label: "GROSS ROOM REVENUE", val: "€20,400 / mo", delta: "96.7% occupancy", path: "M0 138 C160 126, 280 102, 400 88 C520 72, 650 56, 770 36 C830 24, 870 18, 900 10" },
+          residents: { label: "RESIDENTS HOUSED", val: "30 tenants", delta: "Goal: 40 across 8 homes", path: "M0 136 C150 128, 300 106, 440 84 C560 66, 680 54, 790 36 C845 26, 875 20, 900 14" }
+        }
+      };
+
+      const PORTFOLIO_TABLE = {
+        pt: [
+          ["D22 Clondalkin (5q)", "€3,000", "€4,250", "+€1,250 (29%)", "Verde", "badge-green"],
+          ["D15 Blanchardstown (5q)", "€2,950", "€4,250", "+€1,300 (31%)", "Verde", "badge-green"],
+          ["Lucan K78 (4q)", "€2,660", "€3,680", "+€1,020 (28%)", "Verde", "badge-green"],
+          ["D12 Crumlin (4q)", "€2,830", "€3,520", "+€690 (19%)", "Amarelo", "badge-amber"],
+          ["D24 Tallaght (Exemplo Risco)", "€3,150", "€3,320", "+€170 (5%)", "Vermelho", "badge-red"]
+        ],
+        en: [
+          ["D22 Clondalkin (5-bed)", "€3,000", "€4,250", "+€1,250 (29%)", "Green", "badge-green"],
+          ["D15 Blanchardstown (5-bed)", "€2,950", "€4,250", "+€1,300 (31%)", "Green", "badge-green"],
+          ["Lucan K78 (4-bed)", "€2,660", "€3,680", "+€1,020 (28%)", "Green", "badge-green"],
+          ["D12 Crumlin (4-bed)", "€2,830", "€3,520", "+€690 (19%)", "Amber", "badge-amber"],
+          ["D24 Tallaght (Risk Watch)", "€3,150", "€3,320", "+€170 (5%)", "Red", "badge-red"]
+        ]
+      };
+
+      const GOV_PILLS = {
+        pt: [
+          {
+            title: "Divisão societária & cotas",
+            sub: "Aporte inicial, regras na Irlanda e saída proporcional",
+            cardTitle: "SOCIEDADE • 3 SÓCIOS",
+            badge: "Reinvestimento Ativo",
+            metric: "33.3% / 33.3% / 33.3%",
+            desc: "Proporção igualitária enquanto os sócios operam em Dublin, com simulação de ajuste quando um sócio regressar ao Brasil.",
+            pct: 75,
+            barLabel: "Progresso para meta de 8 casas (6 de 8 ativas)",
+            stats: [["Aporte inicial", "€2,000 por sócio"], ["Retirada atual", "€0 até bater 8 casas"]]
+          },
+          {
+            title: "Pontualidade de aluguel e bills",
+            sub: "Métricas individuais por morador e fatura",
+            cardTitle: "SAÚDE FINANCEIRA DOS INQUILINOS",
+            badge: "96% Em Dia",
+            metric: "29 / 30 em dia",
+            desc: "Histórico completo de atrasos em aluguel e rateio de energia/gás/fibra dentro da aba exclusiva de Inquilinos.",
+            pct: 96,
+            barLabel: "Pontualidade consolidada nos últimos 90 dias",
+            stats: [["Pendência ativa", "1 quarto em D12"], ["Bills conferidas", "100% casas auditadas"]]
+          },
+          {
+            title: "Warnings & Lista Restrita",
+            sub: "Bloqueio preventivo de perfis problemáticos",
+            cardTitle: "PROTEÇÃO & BLACKLIST",
+            badge: "1 Warning • 2 Blacklist",
+            metric: "Risco Controlado",
+            desc: "Registro estruturado de advertências por atraso ou quebra de regras de convivência antes de liberar nova assinatura.",
+            pct: 88,
+            barLabel: "Índice de tranquilidade operacional nas casas",
+            stats: [["Advertências", "1 alerta amarelo"], ["Blacklist", "2 registros salvos"]]
+          },
+          {
+            title: "Regra até 8 casas",
+            sub: "Reinvestimento integral do caixa + depósitos",
+            cardTitle: "MOTOR BOLA DE NEVE",
+            badge: "6 / 8 Casas",
+            metric: "€46,850 Caixa",
+            desc: "Cada nova casa capta depósitos dos quartos para ajudar a cobrir o próximo contrato de €3,000 sem travar o crescimento.",
+            pct: 75,
+            barLabel: "Etapa 6 de 8 para distribuição recorrente de lucros",
+            stats: [["Aporte por nova casa", "~€3,000 líquidos"], ["Falta para meta", "2 novas casas"]]
+          }
+        ],
+        en: [
+          {
+            title: "Partner Equity & Splits",
+            sub: "Equal active stakes with relocation adjustment model",
+            cardTitle: "PARTNERSHIP • 3 FOUNDERS",
+            badge: "Reinvesting",
+            metric: "33.3% / 33.3% / 33.3%",
+            desc: "Equal operational splits while all founders operate in Dublin, with built-in modeling when one partner returns to Brazil.",
+            pct: 75,
+            barLabel: "Progress toward 8-house profit release target (6 of 8)",
+            stats: [["Seed capital", "€2,000 each"], ["Current draw", "€0 until 8 houses"]]
+          },
+          {
+            title: "Rent & Utility Punctuality",
+            sub: "Individual scorecards per tenant and bill",
+            cardTitle: "TENANT PAYMENT HEALTH",
+            badge: "96% On Time",
+            metric: "29 / 30 settled",
+            desc: "Track rent, electricity, gas, and fibre split timeliness across every bedroom inside the dedicated Tenants tab.",
+            pct: 96,
+            barLabel: "90-day consolidated collection accuracy",
+            stats: [["Open follow-up", "1 room in D12"], ["Bills reconciled", "100% houses checked"]]
+          },
+          {
+            title: "Warnings & Blacklist Guard",
+            sub: "Preventive screening against repeat arrears",
+            cardTitle: "RISK & BLACKLIST LOG",
+            badge: "1 Warning • 2 Flagged",
+            metric: "Low Risk",
+            desc: "Structured warning triggers for late utilities or house-rule breaches recorded prior to future room renewals.",
+            pct: 88,
+            barLabel: "Household compliance index",
+            stats: [["Active warnings", "1 amber note"], ["Restricted list", "2 historical records"]]
+          },
+          {
+            title: "Hold Until 8 Houses Rule",
+            sub: "Full profit + deposit snowball reinvestment",
+            cardTitle: "COMPOUNDING ENGINE",
+            badge: "6 / 8 Houses",
+            metric: "€46,850 Equity",
+            desc: "Room deposits help offset the next €3,000 house security deposit, cutting required net cash per expansion.",
+            pct: 75,
+            barLabel: "Step 6 of 8 toward partner profit distribution",
+            stats: [["Net cash per house", "~€3,000 net"], ["Remaining target", "2 more houses"]]
+          }
+        ]
+      };
+
+      const PROMPTS = {
+        pt: [
+          {
+            q: "Qual a margem média hoje?",
+            title: "Resumo Financeiro do Portfólio",
+            tag: "Zona Verde",
+            tagCls: "badge-green",
+            body: "A média atual do portfólio está em 29.4% líquidos pós-impostos e despesas operacionais. As unidades D22 Clondalkin (€1,250) e D15 Blanchardstown (€1,300) puxam a rentabilidade com ocupação integral."
+          },
+          {
+            q: "Listar warnings de inquilinos",
+            title: "Monitoramento na Aba de Inquilinos",
+            tag: "1 Atenção",
+            tagCls: "badge-amber",
+            body: "1 alerta ativo: Quarto 02 em D12 Crumlin registrou atraso de +4 dias no pagamento das bills de dezembro. 2 ex-moradores seguem bloqueados preventivamente na Lista Restrita."
+          },
+          {
+            q: "Melhores oportunidades D22/D15",
+            title: "Última Varredura de 30 Minutos",
+            tag: "4 Casas Verdes",
+            tagCls: "badge-gold",
+            body: "Captação prioritária encontrada em D22 (€2,850/mês com sala reversível para 5º quarto em drywall, projetando +€1,180 líquidos) e Clonee D15 (€2,900/mês, margem estimada +€910)."
+          }
+        ],
+        en: [
+          {
+            q: "Average margin today?",
+            title: "Portfolio Margin Snapshot",
+            tag: "Green Zone",
+            tagCls: "badge-green",
+            body: "Portfolio net average stands at 29.4% after tax & upkeep. D22 Clondalkin (+€1,250/mo) and D15 Blanchardstown (+€1,300/mo) lead net performance at 100% occupancy."
+          },
+          {
+            q: "List tenant warnings",
+            title: "Tenants Risk Summary",
+            tag: "1 Watchlist",
+            tagCls: "badge-amber",
+            body: "1 active warning: Room 02 in D12 Crumlin logged a +4 day utility split delay this cycle. 2 prior profiles remain blocked on the preventive blacklist."
+          },
+          {
+            q: "Top D22/D15 opportunities",
+            title: "Latest 30-Min Market Sync",
+            tag: "4 Green Leads",
+            tagCls: "badge-gold",
+            body: "Top green-tier candidate found in D22 (€2,850/mo with living room convertible to 5th room via drywall, +€1,180 est. net) plus Clonee D15 (€2,900/mo, +€910 est. net)."
+          }
+        ]
+      };
+
+      const CAPABILITIES = {
+        pt: [
+          "Mapa de Dublin com pins por casa",
+          "Hover de quartos sem sobreposição",
+          "Fronteiras de preço por bairro",
+          "Atualização automática a cada 30 min",
+          "Simulador editável de valor por quarto",
+          "Cálculo de impostos e custos reais",
+          "Classificação verde, amarelo e vermelho",
+          "Média de margem do portfólio",
+          "Aba exclusiva de inquilinos e faturas",
+          "Blacklist e warnings de atraso",
+          "Sininho de notificações no topo",
+          "Layout adaptado para desktop e celular"
+        ],
+        en: [
+          "Interactive Dublin house & room map",
+          "Overlap-free room hover tooltips",
+          "Neighborhood boundary avg pricing",
+          "Automated 30-min market refresh",
+          "Editable per-room revenue simulator",
+          "Built-in tax & running cost math",
+          "Green / amber / red margin tiers",
+          "Weighted portfolio margin average",
+          "Dedicated tenants & bills tab",
+          "Late-payment warnings & blacklist",
+          "Topbar notification bell alerts",
+          "Mobile & desktop responsive layout"
+        ]
+      };
+
+      const I18N = {
+        pt: {
+          nav_tag: "Painel",
+          nav_overview: "Visão Geral",
+          nav_margin: "Fluxo & Margem",
+          nav_opps: "Oportunidades",
+          nav_gov: "Governança",
+          nav_alerts: "Alertas",
+          nav_agency: "Site da Agência",
+          nav_open: "Abrir Painel",
+          hero_title: "A gestão da sua operação de casas, construída por dentro.",
+          hero_sub: "Caixa patrimonial, mapas de Dublin por quarto, oportunidades atualizadas a cada 30 minutos, saúde dos inquilinos, sócios e sininho de notificações em uma única plataforma.",
+          hero_cta: "Acessar o Painel LEG",
+          hero_cta_secondary: "Ver site da agência",
+          hero_micro: "Dublin Co-Living • Sincronizado em tempo real",
+          tab_overview: "Visão Geral",
+          tab_properties: "Imóveis & Quartos",
+          tab_tenants: "Inquilinos",
+          tab_opps: "Oportunidades",
+          sidebar_meta_title: "META DA SOCIEDADE",
+          sidebar_meta_desc: "6 / 8 casas até distribuição",
+          manifesto_kicker: "CONTROLE OPERACIONAL DE PONTA A PONTA",
+          m_1: "Capte casas.",
+          m_2: "Subloque quartos.",
+          m_3: "Controle caixa.",
+          m_4: "Monitore riscos.",
+          m_5: "Escale.",
+          ch1_kicker: "FLUXO DE ENTRADAS",
+          ch1_title: "Receba por quarto direto no seu caixa.",
+          ch1_sub: "Acompanhe cada aluguel de quarto, taxa de bills e depósito em custódia entrando na conta da empresa para reinvestimento organizado.",
+          flow_left: "Quartos Dublin",
+          flow_right: "Caixa LEG",
+          ch1_p1_t: "Baixa por quarto",
+          ch1_p1_d: "Saiba exatamente quanto entrou de aluguel e quanto foi rateado de luz, gás, internet e lixo em cada casa.",
+          ch1_p2_t: "Custódia de depósitos",
+          ch1_p2_d: "Cauções recebidas dos moradores ficam separadas no cálculo para manter liquidez e viabilizar novas captações.",
+          ch1_p3_t: "Reinvestimento automático",
+          ch1_p3_d: "Acompanhe o caixa acumulado para destravar a próxima casa com menos aporte novo por causa da dinâmica de depósitos.",
+          ch2_kicker: "MÉTRICAS & MARGEM",
+          ch2_title: "Seu portfólio, claro num relance.",
+          ch2_sub: "Gráfico compacto estilo Avenue combinado com níveis em verde, amarelo e vermelho para enxergar a margem líquida real por casa.",
+          metric_equity: "Patrimônio",
+          metric_cashflow: "Fluxo de Caixa",
+          metric_revenue: "Receita Mensal",
+          metric_residents: "Pessoas Abrigadas",
+          tbl_house: "Unidade",
+          tbl_rent: "Aluguel Pago",
+          tbl_in: "Receita Quartos",
+          tbl_net: "Margem Líq.",
+          tbl_tier: "Nível",
+          avg_margin_label: "Média ponderada de margem do portfólio (pós-custos e reserva):",
+          ch2_p1_t: "Gráfico estilo Avenue",
+          ch2_p1_d: "Dropdown e métricas limpas mostrando evolução patrimonial, entrada de dinheiro, caixa e residentes abrigados.",
+          ch2_p2_t: "Semáforo pós-gastos",
+          ch2_p2_d: "Cores verde, amarelo e vermelho classificam automaticamente casas no portfólio e novas oportunidades.",
+          ch2_p3_t: "Mapa de casas e quartos",
+          ch2_p3_d: "Visualize pins reais em Dublin, acompanhe quartos ao passar o mouse sem sobreposição e gerencie deseleção com um clique.",
+          ch3_kicker: "RADAR DUBLIN & CUSTOS",
+          ch3_title: "Oportunidades e contas no mesmo painel.",
+          ch3_sub: "Fronteiras de preço por bairro em Dublin atualizadas de 30 em 30 minutos para identificar casas rentáveis com drywall, impostos e contato direto.",
+          opp_row1_t: "Sincronização Daft.ie — a cada 30 min",
+          opp_row1_d: "+4 casas com margem verde identificadas em D22 & D15",
+          opp_row2_t: "Fronteiras & Média por Bairro",
+          opp_row2_d: "Polígonos por zona com preço médio, fotos reais e contato do anunciante",
+          opp_row3_t: "Simulador Drywall & Impostos",
+          opp_row3_d: "Edite o valor por quarto e veja margem líquida descontando impostos e custos",
+          opp_row4_t: "Rateio de Contas (Luz, Gás, Fibra, Bins)",
+          opp_row4_d: "Cobrança e auditoria mensal por casa vinculada aos inquilinos ativos",
+          ch3_p1_t: "Atualização 30/30 min",
+          ch3_p1_d: "Sempre que você abre a aba de Oportunidades, as médias dos bairros e anúncios disponíveis são atualizados.",
+          ch3_p2_t: "Simulação de preço por quarto",
+          ch3_p2_d: "Altere o valor de sublocação de cada quarto e teste viabilidade de conversão de sala em 5º quarto c/ drywall.",
+          ch3_p3_t: "Impostos e custos na ponta do lápis",
+          ch3_p3_d: "Projeção realista antes de assinar o contrato da próxima casa na Irlanda, sem cálculos otimistas irreais.",
+          gov_kicker: "GOVERNANÇA & RISCO",
+          gov_title: "Controle para os sócios. Rigor com inquilinos.",
+          gov_sub: "Acompanhe as cotas dos sócios na Irlanda e mantenha uma aba exclusiva de inquilinos com métricas de pontualidade, warnings e lista restrita.",
+          alerts_kicker: "ALERTAS & DECISÃO",
+          alerts_title: "Um painel que responde com seus números.",
+          alerts_sub: "Central de notificações no menu superior reunindo lembretes, atrasos e novas casas de margem alta.",
+          rail_notif: "Notificações",
+          rail_opp: "Oportunidades",
+          rail_tenants: "Inquilinos",
+          rail_tickets: "Chamados",
+          sec_kicker: "ESTRUTURA SÓLIDA",
+          sec_title: "Seu patrimônio operacional, em boas mãos.",
+          sec_sub: "Regra clara de retenção até bater 8 casas, separação de depósitos e visibilidade total no desktop ou celular.",
+          sec_p1_t: "Visão societária transparente",
+          sec_p1_d: "Divisão de cotas e histórico de reinvestimento dos depósitos acompanhados em tempo real pelos três sócios.",
+          sec_p2_t: "Controle separado de depósitos",
+          sec_p2_d: "Cauções registradas por imóvel e inquilino para nunca misturar capital de giro com obrigações de devolução.",
+          sec_p3_t: "Pronto para desktop e celular",
+          sec_p3_d: "Interface limpa e responsiva para acompanhar notificações, mapa de oportunidades e vencimentos de qualquer lugar em Dublin.",
+          fcta_kicker: "SISTEMA LEG PROPERTY MANAGEMENT",
+          fcta_title: "Traga toda a operação da LEG para um só painel.",
+          fcta_sub: "Acesse o sistema completo de gestão da agência em Dublin ou volte para a página pública de captação e quartos.",
+          fcta_btn_open: "Abrir Painel LEG",
+          fcta_btn_agency: "Ver site da agência",
+          footer_desc: "Plataforma interna da LEG Property Management para administração de imóveis compartilhados, oportunidades e sócios em Dublin.",
+          f_col1: "Módulos do Painel",
+          f_col2: "Acesso Direto",
+          f_sec: "Governança & Risco",
+          f_sync: "Sync automático • 30 min",
+          f_goal: "Meta retenção • 8 casas",
+          f_note: "Sistema patrimonial e operacional interno."
+        },
+        en: {
+          nav_tag: "Dashboard",
+          nav_overview: "Overview",
+          nav_margin: "Flow & Margin",
+          nav_opps: "Opportunities",
+          nav_gov: "Governance",
+          nav_alerts: "Alerts",
+          nav_agency: "Agency Site",
+          nav_open: "Open Dashboard",
+          hero_title: "Your co-living agency finances, built right in.",
+          hero_sub: "Company treasury, Dublin interactive house & room maps, 30-minute market opportunities, tenant scoring, partner equity, and live alerts in one operating system.",
+          hero_cta: "Launch LEG Dashboard",
+          hero_cta_secondary: "Visit Agency Site",
+          hero_micro: "Dublin Co-Living • Synced in real time",
+          tab_overview: "Overview",
+          tab_properties: "Houses & Rooms",
+          tab_tenants: "Tenants",
+          tab_opps: "Opportunities",
+          sidebar_meta_title: "PARTNER RULE",
+          sidebar_meta_desc: "6 / 8 homes before payout",
+          manifesto_kicker: "END-TO-END PORTFOLIO CONTROL",
+          m_1: "Source homes.",
+          m_2: "Let rooms.",
+          m_3: "Track cash.",
+          m_4: "Flag risks.",
+          m_5: "Scale.",
+          ch1_kicker: "REVENUE FLOW",
+          ch1_title: "Collect room rent straight into treasury.",
+          ch1_sub: "Monitor every room payment, shared utility split, and tenant deposit entering company reserves for structured expansion.",
+          flow_left: "Dublin Rooms",
+          flow_right: "LEG Treasury",
+          ch1_p1_t: "Per-room reconciliation",
+          ch1_p1_d: "See exact room rent collected alongside electricity, gas, fibre, and bin shares for every house.",
+          ch1_p2_t: "Ring-fenced deposits",
+          ch1_p2_d: "Tenant security deposits stay cleanly tracked inside working reserves while safeguarding move-out liquidity.",
+          ch1_p3_t: "Snowball reinvestment",
+          ch1_p3_d: "Track accumulated cash reserves unlocking the next property lease with minimal extra partner capital.",
+          ch2_kicker: "METRICS & MARGIN",
+          ch2_title: "Your portfolio, clear at a glance.",
+          ch2_sub: "Avenue-style compact charts paired with green, amber, and red margin classifications across every Dublin property.",
+          metric_equity: "Equity",
+          metric_cashflow: "Cashflow",
+          metric_revenue: "Monthly Revenue",
+          metric_residents: "Residents Housed",
+          tbl_house: "Property",
+          tbl_rent: "Lease Cost",
+          tbl_in: "Room Total",
+          tbl_net: "Net Margin",
+          tbl_tier: "Tier",
+          avg_margin_label: "Weighted portfolio margin average (after tax & reserves):",
+          ch2_p1_t: "Avenue-inspired charting",
+          ch2_p1_d: "Compact dropdown metrics tracking cumulative equity, cash inflow, monthly net, and residents housed.",
+          ch2_p2_t: "After-cost traffic light",
+          ch2_p2_d: "Green, amber, and red indicators score every managed house and prospective deal automatically.",
+          ch2_p3_t: "House & room map",
+          ch2_p3_d: "Inspect Dublin pins with zero overlap, hover room previews, and click-to-deselect neighborhood controls.",
+          ch3_kicker: "DUBLIN RADAR & COSTS",
+          ch3_title: "Opportunities and bills in one place.",
+          ch3_sub: "Neighborhood boundaries in Dublin refreshed every 30 minutes to pinpoint profitable homes with drywall, tax, and contact data.",
+          opp_row1_t: "Daft.ie Auto Sync — every 30 min",
+          opp_row1_d: "+4 green-margin opportunities spotted across D22 & D15",
+          opp_row2_t: "Area Boundaries & Averages",
+          opp_row2_d: "Zone polygons showing average rents, listing photos, and owner contact details",
+          opp_row3_t: "Drywall & Tax Simulator",
+          opp_row3_d: "Adjust per-room sublet prices and review net after-tax profit live",
+          opp_row4_t: "Utility Splits (Power, Gas, Fibre, Bins)",
+          opp_row4_d: "Monthly house expenses reconciled against active room tenants",
+          ch3_p1_t: "30-minute refresh cycle",
+          ch3_p1_d: "Every time you open the Opportunities tab, neighborhood averages and available listings update.",
+          ch3_p2_t: "Live room price modeling",
+          ch3_p2_d: "Test single/double pricing and evaluate converting large reception rooms into 5th bedrooms.",
+          ch3_p3_t: "Real Irish tax & cost math",
+          ch3_p3_d: "Disciplined projections prior to signing your next lease in Dublin.",
+          gov_kicker: "GOVERNANCE & RISK",
+          gov_title: "Built for partners. Strict on tenant risk.",
+          gov_sub: "Track founder splits in Ireland alongside an isolated Tenants tab featuring punctuality metrics, warnings, and blacklist controls.",
+          alerts_kicker: "ALERTS & INTELLIGENCE",
+          alerts_title: "A dashboard that answers with your numbers.",
+          alerts_sub: "Notification bell center surfacing due dates, arrears warnings, and high-margin listings.",
+          rail_notif: "Notifications",
+          rail_opp: "Opportunities",
+          rail_tenants: "Tenants",
+          rail_tickets: "Tickets",
+          sec_kicker: "SOLID FOUNDATION",
+          sec_title: "Your agency equity, in disciplined hands.",
+          sec_sub: "Zero profit draw until 8 homes, ring-fenced deposits, and responsive visibility on desktop and mobile.",
+          sec_p1_t: "Transparent equity splits",
+          sec_p1_d: "Partner shares and deposit-backed reinvestment milestones tracked clearly by all three founders.",
+          sec_p2_t: "Isolated deposit tracking",
+          sec_p2_d: "Security deposits logged per home and resident to keep operating liquidity clean.",
+          sec_p3_t: "Desktop & mobile ready",
+          sec_p3_d: "Clean responsive UI to check notifications, deals map, and rent status anywhere in Dublin.",
+          fcta_kicker: "LEG PROPERTY MANAGEMENT OS",
+          fcta_title: "Bring your whole LEG operation into one dashboard.",
+          fcta_sub: "Open the internal agency dashboard or visit the public room-letting site.",
+          fcta_btn_open: "Open LEG Dashboard",
+          fcta_btn_agency: "Visit Agency Site",
+          footer_desc: "Internal platform powering LEG Property Management shared houses, market opportunities, and partner equity in Dublin.",
+          f_col1: "Dashboard Modules",
+          f_col2: "Direct Links",
+          f_sec: "Governance & Risk",
+          f_sync: "Auto refresh • 30 min",
+          f_goal: "Hold target • 8 homes",
+          f_note: "Internal portfolio and financial operating system."
+        }
+      };
+
+      let lang = "pt";
+      let heroTab = "overview";
+      let chartMetric = "equity";
+      let govIdx = 0;
+      let promptIdx = 0;
+
+      const renderTranslations = () => {
+        document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+        const dict = I18N[lang];
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const k = el.getAttribute("data-i18n");
+          if (dict[k]) el.textContent = dict[k];
+        });
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+        });
+      };
+
+      const renderHeroDash = () => {
+        const view = HERO_VIEWS[lang][heroTab];
+        const container = document.getElementById("hero-dash-content");
+        document.querySelectorAll(".sidebar-btn").forEach((btn) => {
+          const active = btn.getAttribute("data-dash-tab") === heroTab;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        container.innerHTML = `
+          <div class="app-topbar">
+            <div>
+              <h3 style="font-size:15px;">${view.title}</h3>
+              <span class="mono" style="font-size:11.5px;color:var(--text-subtle);">LEG Property Management • Dublin</span>
+            </div>
+            <span class="badge badge-gold">${view.badge}</span>
+          </div>
+          <div class="kpi-grid">
+            ${view.kpis.map(([lbl, val, sub]) => `
+              <div class="kpi-box">
+                <div class="kpi-box-label">${lbl}</div>
+                <div class="kpi-box-val">${val}</div>
+                <div class="kpi-box-sub">${sub}</div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>${view.headers.map((h) => `<th>${h}</th>`).join("")}</tr>
+              </thead>
+              <tbody>
+                ${view.rows.map(([c1, c2, c3, c4, status, cls]) => `
+                  <tr>
+                    <td class="td-strong">${c1}</td>
+                    <td class="mono">${c2}</td>
+                    <td class="mono">${c3}</td>
+                    <td class="mono">${c4}</td>
+                    <td><span class="badge ${cls}">${status}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      };
+
+      const renderPortfolioGlance = () => {
+        const s = CHART_SERIES[lang][chartMetric];
+        document.getElementById("chart-metric-label").textContent = s.label;
+        document.getElementById("chart-metric-value").textContent = s.val;
+        document.getElementById("chart-metric-delta").textContent = s.delta;
+
+        document.querySelectorAll(".metric-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-chart-metric") === chartMetric);
+        });
+
+        document.getElementById("gold-chart-svg").innerHTML = `
+          <defs>
+            <linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E5B24C" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#E5B24C" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="${s.path} L900 150 L0 150 Z" fill="url(#goldArea)" />
+          <path d="${s.path}" fill="none" stroke="#F4CB69" stroke-width="2.5" stroke-linecap="round" />
+        `;
+
+        document.getElementById("portfolio-margin-body").innerHTML = PORTFOLIO_TABLE[lang].map(([u, lease, roomIn, net, lbl, cls]) => `
+          <tr>
+            <td class="td-strong">${u}</td>
+            <td class="mono">${lease}</td>
+            <td class="mono">${roomIn}</td>
+            <td class="mono">${net}</td>
+            <td><span class="badge ${cls}">${lbl}</span></td>
+          </tr>
+        `).join("");
+      };
+
+      const renderGovernance = () => {
+        const list = GOV_PILLS[lang];
+        document.getElementById("gov-pills").innerHTML = list.map((item, idx) => `
+          <button type="button" class="gov-pill ${idx === govIdx ? "active" : ""}" data-gov-idx="${idx}">
+            <div style="min-width:0;">
+              <strong style="display:block;font-size:14.5px;color:var(--text);">${item.title}</strong>
+              <span style="display:block;font-size:12.5px;color:var(--text-muted);margin-top:2px;">${item.sub}</span>
+            </div>
+            <span class="mono" style="font-size:12px;color:${idx === govIdx ? "var(--gold-bright)" : "var(--text-subtle)"};flex-shrink:0;">&rarr;</span>
+          </button>
+        `).join("");
+
+        const cur = list[govIdx];
+        document.getElementById("gov-card").innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap;">
+            <div class="metallic-chip" aria-hidden="true"></div>
+            <span class="badge badge-gold">${cur.badge}</span>
+          </div>
+          <span class="mono" style="font-size:11px;letter-spacing:0.1em;color:var(--gold);display:block;">${cur.cardTitle}</span>
+          <div class="mono" style="font-size:28px;font-weight:600;color:var(--text);margin-top:6px;letter-spacing:-0.02em;">${cur.metric}</div>
+          <p style="font-size:13.5px;margin-top:10px;line-height:1.55;">${cur.desc}</p>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${cur.pct}%;"></div>
+          </div>
+          <div style="font-size:12px;color:var(--text-subtle);margin-bottom:18px;">${cur.barLabel}</div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+            ${cur.stats.map(([k, v]) => `
+              <div style="background:rgba(9,9,11,0.55);border:1px solid var(--border);border-radius:10px;padding:11px 12px;min-width:0;">
+                <span style="display:block;font-size:11.5px;color:var(--text-subtle);">${k}</span>
+                <strong class="mono" style="display:block;font-size:13px;color:var(--text);margin-top:3px;">${v}</strong>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      };
+
+      const renderAlerts = () => {
+        const list = PROMPTS[lang];
+        document.getElementById("prompt-chips").innerHTML = list.map((p, idx) => `
+          <button type="button" class="prompt-chip ${idx === promptIdx ? "active" : ""}" data-prompt-idx="${idx}">${p.q}</button>
+        `).join("");
+
+        const cur = list[promptIdx];
+        document.getElementById("assistant-output").innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+            <strong style="font-size:14.5px;color:var(--text);">${cur.title}</strong>
+            <span class="badge ${cur.tagCls}">${cur.tag}</span>
+          </div>
+          <p style="font-size:13.5px;line-height:1.6;">${cur.body}</p>
+        `;
+
+        document.getElementById("capability-grid").innerHTML = CAPABILITIES[lang].map((cap) => `
+          <div class="capability-item">
+            <span class="gold-dot"></span>
+            <span>${cap}</span>
+          </div>
+        `).join("");
+      };
+
+      const renderAll = () => {
+        renderTranslations();
+        renderHeroDash();
+        renderPortfolioGlance();
+        renderGovernance();
+        renderAlerts();
+      };
+
+      document.addEventListener("click", (e) => {
+        const langBtn = e.target.closest(".lang-btn");
+        if (langBtn) {
+          lang = langBtn.getAttribute("data-lang");
+          renderAll();
+          return;
+        }
+
+        const dashTab = e.target.closest("[data-dash-tab]");
+        if (dashTab) {
+          heroTab = dashTab.getAttribute("data-dash-tab");
+          renderHeroDash();
+          return;
+        }
+
+        const mPill = e.target.closest("[data-chart-metric]");
+        if (mPill) {
+          chartMetric = mPill.getAttribute("data-chart-metric");
+          renderPortfolioGlance();
+          return;
+        }
+
+        const gPill = e.target.closest("[data-gov-idx]");
+        if (gPill) {
+          govIdx = Number(gPill.getAttribute("data-gov-idx"));
+          renderGovernance();
+          return;
+        }
+
+        const pChip = e.target.closest("[data-prompt-idx]");
+        if (pChip) {
+          promptIdx = Number(pChip.getAttribute("data-prompt-idx"));
+          renderAlerts();
+          return;
+        }
+      });
+
+      const mobileBtn = document.getElementById("btn-mobile-menu");
+      const mobileDrawer = document.getElementById("mobile-drawer");
+      mobileBtn.addEventListener("click", () => {
+        const open = mobileDrawer.classList.toggle("open");
+        mobileBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+
+      document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileDrawer.classList.remove("open");
+          mobileBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
