@@ -1,4 +1,4 @@
-# Dublin Co-Living — Painel Patrimonial & Gestão
+# LEG Property Management — Painel Patrimonial & Gestão
 
 Painel administrativo estático (zero-build) para gestão de sublocação de quartos em Dublin:
 
