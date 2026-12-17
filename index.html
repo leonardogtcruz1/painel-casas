@@ -1194,8 +1194,30 @@
         </div>
       </div>
 
-      <!-- TOP KPI STRIP -->
-      <div id="opp-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+      <!-- SUB-SECTION NAVIGATION INSIDE OPORTUNIDADES -->
+      <div id="opp-section-nav" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <button type="button" id="opp-nav-all" onclick="setOppSectionMode('all')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm transition">
+            <span>Ver Tudo</span>
+          </button>
+          <button type="button" id="opp-nav-houses" onclick="setOppSectionMode('houses')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition">
+            <span>Imóveis &amp; Bairros</span>
+          </button>
+          <button type="button" id="opp-nav-providers" onclick="setOppSectionMode('providers')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition">
+            <span>Prestadores &amp; Serviços</span>
+            <span id="opp-providers-nav-count" class="font-mono text-xs text-[var(--muted-foreground)]">(0)</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openProviderModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition">
+            <span>+ Novo Prestador</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="opp-houses-block" class="space-y-5 sm:space-y-6">
+        <!-- TOP KPI STRIP -->
+        <div id="opp-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
 
       <!-- INTERACTIVE DUBLIN NEIGHBORHOOD BOUNDARIES MAP -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
@@ -1266,6 +1288,97 @@
                 </tr>
               </thead>
               <tbody id="opp-comparison-body" class="divide-y divide-[var(--border)]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      </div><!-- /#opp-houses-block -->
+
+      <!-- SERVICE PROVIDERS & MARKUP SECTION -->
+      <div id="opp-providers-section" class="space-y-5 sm:space-y-6">
+        <!-- HEADER + EXTERNAL DISCOVERY LINKS -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base sm:text-lg font-semibold tracking-tight">Rede de Prestadores &amp; Serviços — Margem LEG</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium pill-subtle">Repasse + Markup</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] max-w-3xl">Encontre encanadores, eletricistas, drywall, limpeza e manutenção em Dublin e calcule automaticamente o markup cobrado em cima dos serviços.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="openServiceJobModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition">Registrar Serviço / Lucro</button>
+              <button type="button" onclick="openProviderModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition">+ Novo Prestador</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <span class="text-xs font-medium text-[var(--muted-foreground)] shrink-0">Buscar novos profissionais em Dublin:</span>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <a id="prov-gmaps-search-link" href="https://www.google.com/maps/search/property+maintenance+Dublin" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] transition">Google Maps Dublin ↗</a>
+              <a href="https://www.tradesmen.ie/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition">Tradesmen.ie ↗</a>
+              <a href="https://www.onlinetradesmen.ie/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition">OnlineTradesmen.ie ↗</a>
+              <a href="https://www.bark.com/en/ie/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition">Bark.ie (Dublin) ↗</a>
+              <a href="https://safeelectric.ie/find-an-electrician/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition">Safe Electric / RECI ↗</a>
+              <a href="https://rgii.ie/home/find-an-installer/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition">RGII (Gás / Boiler) ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROVIDERS 4-KPI STRIP -->
+        <div id="prov-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+        <!-- FILTERS & BULK MARKUP TOOLBAR -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div id="prov-category-pills" class="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar items-center gap-1.5 pb-0.5"></div>
+          <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
+            <input id="prov-search-input" type="search" oninput="setProviderSearch(this.value)" placeholder="Buscar nome, serviço, certificação..." aria-label="Buscar prestadores" class="w-full sm:flex-1 sm:min-w-[200px] rounded-lg px-3 py-1.5 text-xs" />
+            <select id="prov-area-filter" onchange="setProviderAreaFilter(this.value)" aria-label="Filtrar por região de Dublin" class="w-full sm:w-auto max-w-full rounded-lg pl-2.5 pr-7 py-1.5 text-xs font-medium">
+              <option value="all">Todas as regiões</option>
+              <option value="Toda Dublin">Toda Dublin</option>
+            </select>
+            <select id="prov-sort-select" onchange="setProviderSort(this.value)" aria-label="Ordenar prestadores" class="w-full sm:w-auto max-w-full rounded-lg pl-2.5 pr-7 py-1.5 text-xs font-medium">
+              <option value="profit">Maior lucro LEG (€)</option>
+              <option value="markup">Maior markup (%)</option>
+              <option value="rating">Melhor avaliação</option>
+              <option value="cost">Menor custo base</option>
+            </select>
+            <div class="flex flex-wrap items-center gap-1.5 rounded-xl bg-[var(--content)] border border-[var(--border)] p-1.5 w-full sm:w-auto">
+              <label class="text-xs text-[var(--muted-foreground)] pl-1" for="prov-bulk-markup">Markup padrão (%):</label>
+              <input id="prov-bulk-markup" type="number" min="0" max="200" step="5" value="25" class="w-16 rounded-lg px-2 py-1 text-xs font-mono tabular-nums" />
+              <button type="button" onclick="applyBulkProviderMarkup()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition">Aplicar %</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROVIDER CARDS GRID -->
+        <div id="prov-cards-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5"></div>
+
+        <!-- SERVICE JOBS & MARGIN HISTORY TABLE -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <h3 class="text-sm sm:text-base font-semibold tracking-tight">Histórico de Serviços &amp; Margem LEG</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Acompanhe quanto cada manutenção ou obra gerou de margem extra cobrada de inquilinos, landlords ou cauções, com crédito direto no Caixa.</p>
+            </div>
+            <button type="button" onclick="openServiceJobModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">+ Registrar Serviço</button>
+          </div>
+          <div class="overflow-x-auto table-scroll -mx-4 px-4 sm:mx-0 sm:px-0">
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                  <th class="py-2.5 pr-3 font-medium">Data</th>
+                  <th class="py-2.5 pr-3 font-medium">Imóvel</th>
+                  <th class="py-2.5 pr-3 font-medium">Prestador / Serviço</th>
+                  <th class="py-2.5 pr-3 font-medium">Cobrado de</th>
+                  <th class="py-2.5 pr-3 font-medium text-right">Custo Prestador</th>
+                  <th class="py-2.5 pr-3 font-medium text-right">Valor Cobrado</th>
+                  <th class="py-2.5 pr-3 font-medium text-right">Lucro LEG</th>
+                  <th class="py-2.5 pr-3 font-medium text-center">Caixa</th>
+                  <th class="py-2.5 font-medium text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="prov-jobs-body" class="divide-y divide-[var(--border)]"></tbody>
             </table>
           </div>
         </div>
@@ -1564,6 +1677,171 @@
     </div>
   </div>
 
+  <!-- MODAL: SERVICE PROVIDER -->
+  <div id="modal-provider" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-2.5 sm:p-4" onclick="onBackdropClick(event, 'modal-provider')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-xl w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 id="modal-provider-title" class="text-base font-semibold">Novo Prestador de Serviço</h3>
+        <button type="button" onclick="closeModal('modal-provider')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">Fechar</button>
+      </div>
+      <form id="form-provider" onsubmit="saveProviderForm(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="prov-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-name">Nome / Empresa</label>
+            <input id="prov-name" type="text" required placeholder="Ex: Dublin West Plumbing (Seán Murphy)" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-category">Especialidade</label>
+            <select id="prov-category" class="w-full rounded-lg px-3 py-2 text-xs">
+              <option value="plumbing">Encanador</option>
+              <option value="electrical">Eletricista</option>
+              <option value="drywall">Drywall / Obra</option>
+              <option value="heating">Gás / Boiler</option>
+              <option value="handyman">Handyman Geral</option>
+              <option value="cleaning">Limpeza Pós-Saída</option>
+              <option value="locksmith">Chaveiro 24h</option>
+              <option value="painting">Pintura / Mobília</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-areas">Regiões em Dublin</label>
+            <input id="prov-areas" type="text" required placeholder="Ex: D22, Lucan, D15 ou Toda Dublin" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-phone">Telefone / WhatsApp</label>
+            <input id="prov-phone" type="text" placeholder="Ex: +353 87 000 1001" class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-email">E-mail (opcional)</label>
+            <input id="prov-email" type="email" placeholder="Ex: contato@empresa.ie" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-base-cost">Custo Base Prestador (€)</label>
+            <input id="prov-base-cost" type="number" min="0" step="5" value="90" required oninput="updateProviderModalPreview()" class="w-full rounded-lg px-3 py-2 text-xs font-mono tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-unit">Unidade de Cobrança</label>
+            <select id="prov-unit" class="w-full rounded-lg px-3 py-2 text-xs">
+              <option value="chamado">por chamado</option>
+              <option value="hora">por hora</option>
+              <option value="quarto">por quarto</option>
+              <option value="casa">por casa</option>
+              <option value="obra">por obra</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-markup">Markup LEG (%)</label>
+            <input id="prov-markup" type="number" min="0" max="300" step="5" value="25" required oninput="updateProviderModalPreview()" class="w-full rounded-lg px-3 py-2 text-xs font-mono tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-fixed-fee">Taxa Fixa Extra (€)</label>
+            <input id="prov-fixed-fee" type="number" min="0" step="5" value="0" required oninput="updateProviderModalPreview()" class="w-full rounded-lg px-3 py-2 text-xs font-mono tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-sla">SLA / Tempo de Resposta</label>
+            <input id="prov-sla" type="text" placeholder="Ex: 2–4h, Mesmo dia, 24h" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-language">Idioma</label>
+            <select id="prov-language" class="w-full rounded-lg px-3 py-2 text-xs">
+              <option value="EN">EN</option>
+              <option value="PT / EN">PT / EN</option>
+              <option value="PT">PT</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-cert">Certificação / Registro</label>
+            <input id="prov-cert" type="text" placeholder="Ex: RECI / Safe Electric, RGII, Segurado" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-rating">Avaliação (1 a 5)</label>
+            <input id="prov-rating" type="number" min="1" max="5" step="0.1" value="4.8" class="w-full rounded-lg px-3 py-2 text-xs font-mono tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-status">Status na Rede</label>
+            <select id="prov-status" class="w-full rounded-lg px-3 py-2 text-xs">
+              <option value="ativo">Ativo (Titular)</option>
+              <option value="backup">Backup</option>
+              <option value="pausado">Pausado</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[var(--muted-foreground)] mb-1" for="prov-notes">Observações</label>
+            <input id="prov-notes" type="text" placeholder="Ex: Aceita faturar na Ltd, emite recibo VAT" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div id="prov-modal-preview" class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3 text-xs"></div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+          <button type="button" onclick="closeModal('modal-provider')" class="px-3.5 py-1.5 rounded-lg text-xs border border-[var(--border)]">Cancelar</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Salvar Prestador</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SERVICE JOB & MARGIN LOG -->
+  <div id="modal-service-job" class="fixed inset-0 z-50 hidden modal-backdrop flex items-end sm:items-center justify-center p-2.5 sm:p-4" onclick="onBackdropClick(event, 'modal-service-job')">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 class="text-base font-semibold">Registrar Serviço &amp; Lucro LEG</h3>
+        <button type="button" onclick="closeModal('modal-service-job')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)]">Fechar</button>
+      </div>
+      <form id="form-service-job" onsubmit="saveServiceJobForm(event)" class="space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="job-provider">Prestador</label>
+            <select id="job-provider" onchange="onServiceJobProviderChange()" class="w-full rounded-lg px-3 py-2 text-xs"></select>
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="job-house">Imóvel</label>
+            <select id="job-house" class="w-full rounded-lg px-3 py-2 text-xs"></select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[var(--muted-foreground)] mb-1" for="job-desc">Descrição do serviço</label>
+            <input id="job-desc" type="text" required placeholder="Ex: Troca de resistência do chuveiro elétrico" class="w-full rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="job-payer">Cobrado de</label>
+            <select id="job-payer" class="w-full rounded-lg px-3 py-2 text-xs">
+              <option value="Inquilino">Inquilino</option>
+              <option value="Landlord">Landlord</option>
+              <option value="Desconto Caução">Desconto Caução</option>
+              <option value="Setup / Empresa">Setup / Empresa</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="job-date">Data</label>
+            <input id="job-date" type="date" required class="w-full rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="job-provider-cost">Custo Prestador (€)</label>
+            <input id="job-provider-cost" type="number" min="0" step="5" value="90" required oninput="updateServiceJobModalPreview()" class="w-full rounded-lg px-3 py-2 text-xs font-mono tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[var(--muted-foreground)] mb-1" for="job-client-price">Valor Cobrado (€)</label>
+            <input id="job-client-price" type="number" min="0" step="5" value="120" required oninput="updateServiceJobModalPreview()" class="w-full rounded-lg px-3 py-2 text-xs font-mono tabular-nums" />
+          </div>
+        </div>
+        <div id="job-modal-preview" class="rounded-xl bg-[var(--content)] border border-[var(--border)] p-3 text-xs"></div>
+        <div class="space-y-2 pt-1">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="job-post-ledger" type="checkbox" checked class="rounded" />
+            <span>Lançar lucro líquido LEG como entrada no Caixa</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="job-create-ticket" type="checkbox" class="rounded" />
+            <span>Registrar também chamado em Operação</span>
+          </label>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+          <button type="button" onclick="closeModal('modal-service-job')" class="px-3.5 py-1.5 rounded-lg text-xs border border-[var(--border)]">Cancelar</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Registrar Serviço</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-50 hidden px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xl text-xs font-medium text-center sm:text-left"></div>
 
@@ -1602,6 +1880,11 @@
       let openMapPopupsCount = 0;
       let overviewChartMetric = 'patrimonio';
       let lastOverviewSeries = [];
+      let oppSectionMode = 'all';
+      let providerCategoryFilter = 'all';
+      let providerAreaFilter = 'all';
+      let providerSearchQuery = '';
+      let providerSortMode = 'profit';
 
       const OVERVIEW_CHART_METRICS = {
         patrimonio: {
@@ -2647,6 +2930,61 @@
         return house;
       }
 
+      const SERVICE_PROVIDER_CATEGORIES = {
+        plumbing: { label: 'Encanador', short: 'Encanador', query: 'plumber' },
+        electrical: { label: 'Eletricista', short: 'Eletricista', query: 'RECI electrician' },
+        drywall: { label: 'Drywall / Obra', short: 'Drywall', query: 'drywall partition contractor' },
+        heating: { label: 'Gás / Boiler', short: 'Gás & Boiler', query: 'RGII boiler gas service' },
+        handyman: { label: 'Handyman Geral', short: 'Handyman', query: 'handyman' },
+        cleaning: { label: 'Limpeza Pós-Saída', short: 'Limpeza', query: 'end of tenancy cleaning' },
+        locksmith: { label: 'Chaveiro 24h', short: 'Chaveiro', query: '24 hour locksmith' },
+        painting: { label: 'Pintura / Mobília', short: 'Pintura', query: 'painter decorator' }
+      };
+
+      function getDefaultServiceProviders() {
+        return [
+          { id: 'sp_plumb_1', name: 'Dublin West Plumbing (Seán Murphy)', category: 'plumbing', areas: 'D22, Lucan, D24, D12', phone: '+353 87 000 1101', email: 'sean@dublinwestplumbing.ie', baseCost: 90, unit: 'chamado', markupPct: 30, fixedFee: 0, sla: '2–4h', language: 'EN', certification: 'Segurado', rating: 4.8, status: 'ativo', notes: 'Desentupimento, vazamentos e válvulas; emite invoice para Ltd.' },
+          { id: 'sp_elec_1', name: 'Emerald Spark Electrical (Liam Gallagher)', category: 'electrical', areas: 'Toda Dublin', phone: '+353 86 000 1102', email: 'liam@emeraldspark.ie', baseCost: 110, unit: 'chamado', markupPct: 25, fixedFee: 0, sla: 'Mesmo dia', language: 'EN', certification: 'Safe Electric / RECI', rating: 4.9, status: 'ativo', notes: 'Chuveiros elétricos, quadros, tomadas e laudo RECI.' },
+          { id: 'sp_drywall_1', name: 'Liffey Drywall & Fitout (Rafael Souza)', category: 'drywall', areas: 'D22, D15, Lucan, D11, D24', phone: '+353 83 000 1103', email: 'contato@liffeydrywall.ie', baseCost: 1400, unit: 'obra', markupPct: 20, fixedFee: 0, sla: '48h', language: 'PT / EN', certification: 'Especialista 5º quarto', rating: 4.9, status: 'ativo', notes: 'Divisória acústica reversível com porta e tomada pronta em 2 dias.' },
+          { id: 'sp_heat_1', name: 'Celtic Boiler Care (Conor Byrne)', category: 'heating', areas: 'D12, D22, D24, Lucan', phone: '+353 85 000 1104', email: 'service@celticboiler.ie', baseCost: 120, unit: 'chamado', markupPct: 25, fixedFee: 0, sla: '24h', language: 'EN', certification: 'RGII Certificado', rating: 4.7, status: 'ativo', notes: 'Revisão anual de boiler a gás e sangria de radiadores.' },
+          { id: 'sp_handy_1', name: 'FixIt Dublin Handyman (Thiago Lima)', category: 'handyman', areas: 'D22, D15, D12, D11', phone: '+353 83 000 1105', email: '', baseCost: 65, unit: 'chamado', markupPct: 35, fixedFee: 0, sla: 'Mesmo dia', language: 'PT / EN', certification: 'Multisserviços', rating: 4.8, status: 'ativo', notes: 'Fechaduras, silicone, portas, persianas e pequenos reparos rápidos.' },
+          { id: 'sp_clean_1', name: 'Sparkle Turnover Cleaning (Ana Costa)', category: 'cleaning', areas: 'Toda Dublin', phone: '+353 83 000 1106', email: 'ana@sparkleclean.ie', baseCost: 140, unit: 'casa', markupPct: 30, fixedFee: 0, sla: '24h', language: 'PT / EN', certification: 'Pós-saída & Vistoria', rating: 4.9, status: 'ativo', notes: 'Limpeza pesada pós-checkout p/ desconto ou liberação de depósito.' },
+          { id: 'sp_lock_1', name: '24/7 Dublin Lock & Key (Padraig Kelly)', category: 'locksmith', areas: 'Toda Dublin', phone: '+353 87 000 1107', email: '', baseCost: 80, unit: 'chamado', markupPct: 35, fixedFee: 10, sla: '1h', language: 'EN', certification: 'Plantão 24/7', rating: 4.6, status: 'backup', notes: 'Troca de cilindro urgente quando inquilino perde chave.' },
+          { id: 'sp_paint_1', name: 'ProPaint & Furniture Dublin (Lucas Ferreira)', category: 'painting', areas: 'D22, Lucan, D15, D24', phone: '+353 83 000 1108', email: '', baseCost: 220, unit: 'quarto', markupPct: 25, fixedFee: 0, sla: '48h', language: 'PT / EN', certification: 'Pintura + Montagem', rating: 4.7, status: 'ativo', notes: 'Repintura rápida entre contratos e montagem de camas/guarda-roupas.' }
+        ];
+      }
+
+      function getDefaultServiceJobs() {
+        return [
+          {
+            id: 'sj_demo_1',
+            date: '2026-12-08',
+            houseId: 'h1',
+            providerId: 'sp_plumb_1',
+            providerName: 'Dublin West Plumbing (Seán Murphy)',
+            category: 'plumbing',
+            desc: 'Desentupimento pia e troca de sifão (Casa 1)',
+            payer: 'Inquilino',
+            providerCost: 90,
+            clientPrice: 120,
+            postedToLedger: true
+          },
+          {
+            id: 'sj_demo_2',
+            date: '2026-12-11',
+            houseId: 'h6',
+            providerId: 'sp_elec_1',
+            providerName: 'Emerald Spark Electrical (Liam Gallagher)',
+            category: 'electrical',
+            desc: 'Revisão chuveiro elétrico Triton (Casa 6)',
+            payer: 'Landlord',
+            providerCost: 110,
+            clientPrice: 140,
+            postedToLedger: false
+          }
+        ];
+      }
+
       function defaultState() {
         return {
           settings: {
@@ -2910,7 +3248,9 @@
               note: 'Saiu deixando débito em aberto de bills e parede danificada.'
             }
           ],
-          readNotificationIds: []
+          readNotificationIds: [],
+          serviceProviders: getDefaultServiceProviders(),
+          serviceJobs: getDefaultServiceJobs()
         };
       }
 
@@ -3831,6 +4171,57 @@
             ensureRoomTenantMetrics(r);
           });
         });
+        if (!Array.isArray(st.serviceProviders)) {
+          st.serviceProviders = getDefaultServiceProviders();
+        } else {
+          st.serviceProviders = st.serviceProviders.filter(function (p) {
+            return p && typeof p === 'object' && p.name;
+          }).map(function (p, idx) {
+            const cat = SERVICE_PROVIDER_CATEGORIES[p.category] ? p.category : 'handyman';
+            const ratingNum = Number(p.rating);
+            return {
+              id: String(p.id || ('sp_' + idx)),
+              name: String(p.name || '').trim(),
+              category: cat,
+              areas: String(p.areas || 'Toda Dublin').trim(),
+              phone: String(p.phone || '').trim(),
+              email: String(p.email || '').trim(),
+              baseCost: Math.max(0, Number(p.baseCost) || 0),
+              unit: String(p.unit || 'chamado').trim(),
+              markupPct: Math.max(0, Math.min(300, Number(p.markupPct) || 0)),
+              fixedFee: Math.max(0, Number(p.fixedFee) || 0),
+              sla: String(p.sla || '24h').trim(),
+              language: String(p.language || 'EN').trim(),
+              certification: String(p.certification || '').trim(),
+              rating: Math.max(1, Math.min(5, Number.isFinite(ratingNum) && ratingNum > 0 ? ratingNum : 4.8)),
+              status: (p.status === 'backup' || p.status === 'pausado') ? p.status : 'ativo',
+              notes: String(p.notes || '').trim()
+            };
+          });
+        }
+        if (!Array.isArray(st.serviceJobs)) {
+          st.serviceJobs = getDefaultServiceJobs();
+        } else {
+          st.serviceJobs = st.serviceJobs.filter(function (j) {
+            return j && typeof j === 'object' && j.desc;
+          }).map(function (j, idx) {
+            const pCost = Math.max(0, Number(j.providerCost) || 0);
+            const cPrice = Math.max(0, Number(j.clientPrice) || 0);
+            return {
+              id: String(j.id || ('sj_' + idx)),
+              date: String(j.date || new Date().toISOString().slice(0, 10)),
+              houseId: String(j.houseId || '').trim(),
+              providerId: String(j.providerId || '').trim(),
+              providerName: String(j.providerName || 'Prestador avulso').trim(),
+              category: SERVICE_PROVIDER_CATEGORIES[j.category] ? j.category : 'handyman',
+              desc: String(j.desc || '').trim(),
+              payer: String(j.payer || 'Inquilino').trim(),
+              providerCost: pCost,
+              clientPrice: cPrice,
+              postedToLedger: Boolean(j.postedToLedger)
+            };
+          });
+        }
         return st;
       }
 
@@ -5702,6 +6093,746 @@
         }).join('');
       }
 
+      function computeProviderPricing(p) {
+        const baseCost = Math.max(0, num(p && p.baseCost));
+        const markupPct = Math.max(0, Math.min(300, num(p && p.markupPct)));
+        const fixedFee = Math.max(0, num(p && p.fixedFee));
+        const clientPrice = Math.round(baseCost * (1 + markupPct / 100) + fixedFee);
+        const legProfit = clientPrice - baseCost;
+        const effectiveMarkupPct = baseCost > 0
+          ? Math.round((legProfit / baseCost) * 1000) / 10
+          : (legProfit > 0 ? 100 : 0);
+        const marginOnPricePct = clientPrice > 0
+          ? Math.round((legProfit / clientPrice) * 1000) / 10
+          : 0;
+        let tier = { tier: 'low', label: 'Margem Baixa', shortLabel: 'Baixa', colorVar: '--error' };
+        if (effectiveMarkupPct >= 25 && legProfit > 0) {
+          tier = { tier: 'high', label: 'Margem Alta', shortLabel: 'Alta', colorVar: '--success' };
+        } else if (effectiveMarkupPct >= 15 && legProfit > 0) {
+          tier = { tier: 'medium', label: 'Margem Média', shortLabel: 'Média', colorVar: '--warning' };
+        }
+        return {
+          baseCost: baseCost,
+          markupPct: markupPct,
+          fixedFee: fixedFee,
+          clientPrice: clientPrice,
+          legProfit: legProfit,
+          effectiveMarkupPct: effectiveMarkupPct,
+          marginOnPricePct: marginOnPricePct,
+          tier: tier
+        };
+      }
+
+      function providerMatchesArea(p, areaFilter) {
+        if (!areaFilter || areaFilter === 'all') return true;
+        const areasLower = String((p && p.areas) || '').toLowerCase();
+        if (areasLower.indexOf('toda dublin') !== -1 || areasLower.indexOf('all dublin') !== -1) return true;
+        const targetLower = String(areaFilter).toLowerCase();
+        if (areasLower.indexOf(targetLower) !== -1) return true;
+        const tokens = targetLower.split(/[\s\/,\-]+/).filter(function (t) { return t.length >= 2; });
+        for (let i = 0; i < tokens.length; i++) {
+          if (areasLower.indexOf(tokens[i]) !== -1) return true;
+        }
+        return false;
+      }
+
+      function getFilteredProviders() {
+        const list = Array.isArray(state.serviceProviders) ? state.serviceProviders : [];
+        const q = String(providerSearchQuery || '').trim().toLowerCase();
+        const items = list.filter(function (p) {
+          if (providerCategoryFilter !== 'all' && p.category !== providerCategoryFilter) return false;
+          if (!providerMatchesArea(p, providerAreaFilter)) return false;
+          if (q) {
+            const catMeta = SERVICE_PROVIDER_CATEGORIES[p.category];
+            const hay = [
+              p.name,
+              p.areas,
+              p.certification,
+              p.notes,
+              p.phone,
+              catMeta ? catMeta.label : p.category
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        }).map(function (p) {
+          return { provider: p, pricing: computeProviderPricing(p) };
+        });
+
+        items.sort(function (a, b) {
+          if (providerSortMode === 'markup') {
+            return (b.pricing.effectiveMarkupPct - a.pricing.effectiveMarkupPct) || (b.pricing.legProfit - a.pricing.legProfit);
+          }
+          if (providerSortMode === 'rating') {
+            return (num(b.provider.rating) - num(a.provider.rating)) || (b.pricing.legProfit - a.pricing.legProfit);
+          }
+          if (providerSortMode === 'cost') {
+            return (a.pricing.baseCost - b.pricing.baseCost) || (b.pricing.legProfit - a.pricing.legProfit);
+          }
+          return (b.pricing.legProfit - a.pricing.legProfit) || (b.pricing.effectiveMarkupPct - a.pricing.effectiveMarkupPct);
+        });
+
+        return { all: list, items: items };
+      }
+
+      function renderProviderKpis(pm) {
+        const el = document.getElementById('prov-kpis');
+        if (!el) return;
+        const providers = Array.isArray(state.serviceProviders) ? state.serviceProviders : [];
+        const jobs = Array.isArray(state.serviceJobs) ? state.serviceJobs : [];
+        const activeCount = providers.filter(function (p) { return p.status === 'ativo'; }).length;
+        const backupCount = providers.filter(function (p) { return p.status === 'backup'; }).length;
+        let sumMarkup = 0;
+        let sumProfit = 0;
+        providers.forEach(function (p) {
+          const pr = computeProviderPricing(p);
+          sumMarkup += pr.effectiveMarkupPct;
+          sumProfit += pr.legProfit;
+        });
+        const avgMarkup = providers.length > 0 ? Math.round((sumMarkup / providers.length) * 10) / 10 : 0;
+        const avgProfitPerJob = providers.length > 0 ? Math.round(sumProfit / providers.length) : 0;
+        const totalJobsProfit = jobs.reduce(function (acc, j) {
+          return acc + (num(j.clientPrice) - num(j.providerCost));
+        }, 0);
+        const housesCount = Math.max(1, (pm && pm.totalHouses) || (state.houses && state.houses.length) || 6);
+        const potentialMonthly = Math.round(avgProfitPerJob * Math.max(2, housesCount * 0.75));
+        const coveredCategories = {};
+        providers.filter(function (p) { return p.status !== 'pausado'; }).forEach(function (p) {
+          coveredCategories[p.category] = true;
+        });
+        const catTotal = Object.keys(SERVICE_PROVIDER_CATEGORIES).length;
+        const catCovered = Object.keys(coveredCategories).length;
+
+        el.innerHTML = '' +
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-1">' +
+            '<div class="text-xs font-medium text-[var(--muted-foreground)]">Prestadores na Rede</div>' +
+            '<div class="text-xl sm:text-2xl font-semibold tabular-nums text-[var(--foreground)]">' + providers.length + ' <span class="text-sm font-medium text-[var(--success)]">(' + activeCount + ' ativos)</span></div>' +
+            '<div class="text-xs text-[var(--muted-foreground)]">' + catCovered + '/' + catTotal + ' especialidades · ' + backupCount + ' backup</div>' +
+          '</div>' +
+
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-1">' +
+            '<div class="text-xs font-medium text-[var(--muted-foreground)]">Markup Médio LEG</div>' +
+            '<div class="text-xl sm:text-2xl font-mono font-semibold tabular-nums text-[var(--primary)]">' + avgMarkup.toFixed(1) + '%</div>' +
+            '<div class="text-xs text-[var(--muted-foreground)]">Sobre custo base do prestador</div>' +
+          '</div>' +
+
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-1">' +
+            '<div class="text-xs font-medium text-[var(--muted-foreground)]">Lucro Médio / Serviço</div>' +
+            '<div class="text-xl sm:text-2xl font-mono font-semibold tabular-nums text-[var(--success)]">+' + formatMoney(avgProfitPerJob) + '</div>' +
+            '<div class="text-xs text-[var(--muted-foreground)]">Potencial ~' + formatMoney(potentialMonthly) + '/mês (' + housesCount + ' casas)</div>' +
+          '</div>' +
+
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-1">' +
+            '<div class="text-xs font-medium text-[var(--muted-foreground)]">Lucro Realizado (Histórico)</div>' +
+            '<div class="text-xl sm:text-2xl font-mono font-semibold tabular-nums" style="color:' + (totalJobsProfit >= 0 ? 'var(--success)' : 'var(--error)') + ';">' + (totalJobsProfit >= 0 ? '+' : '') + formatMoney(totalJobsProfit) + '</div>' +
+            '<div class="text-xs text-[var(--muted-foreground)]">' + jobs.length + (jobs.length === 1 ? ' serviço registrado' : ' serviços registrados') + '</div>' +
+          '</div>';
+      }
+
+      function buildProviderCardMetricsHtml(p, pricing, activeHousesCount) {
+        const housesCnt = Math.max(1, num(activeHousesCount) || (state.houses && state.houses.length) || 6);
+        const estMonthlyCalls = p.unit === 'obra' ? 1 : Math.max(2, Math.round(housesCnt * 0.5));
+        const estMonthlyProfit = pricing.legProfit * estMonthlyCalls;
+        const tColor = 'var(' + pricing.tier.colorVar + ')';
+        return '' +
+          '<div class="grid grid-cols-3 gap-2 rounded-xl bg-[var(--content)] border border-[var(--border)] p-3 text-xs">' +
+            '<div class="min-w-0">' +
+              '<span class="block text-[11px] text-[var(--muted-foreground)]">Cobrar Cliente</span>' +
+              '<strong class="font-mono font-semibold tabular-nums text-sm text-[var(--foreground)]">' + formatMoney(pricing.clientPrice) + '</strong>' +
+              '<span class="block text-[11px] text-[var(--muted-foreground)] truncate">/' + esc(p.unit || 'chamado') + '</span>' +
+            '</div>' +
+            '<div class="min-w-0">' +
+              '<span class="block text-[11px] text-[var(--muted-foreground)]">Lucro LEG</span>' +
+              '<strong class="font-mono font-semibold tabular-nums text-sm" style="color:' + tColor + ';">' + (pricing.legProfit >= 0 ? '+' : '') + formatMoney(pricing.legProfit) + '</strong>' +
+              '<span class="block text-[11px] text-[var(--muted-foreground)]">por serviço</span>' +
+            '</div>' +
+            '<div class="min-w-0">' +
+              '<span class="block text-[11px] text-[var(--muted-foreground)]">Markup / Margem</span>' +
+              '<strong class="font-mono font-semibold tabular-nums text-sm" style="color:' + tColor + ';">' + pricing.effectiveMarkupPct.toFixed(0) + '%</strong>' +
+              '<span class="block text-[11px] text-[var(--muted-foreground)]">' + pricing.marginOnPricePct.toFixed(0) + '% s/ total</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 text-xs px-0.5">' +
+            '<span class="text-[var(--muted-foreground)]">Potencial c/ ' + housesCnt + ' casas (' + estMonthlyCalls + ' serv./mês): <strong class="font-mono text-[var(--foreground)]">+' + formatMoney(estMonthlyProfit) + '/mês</strong></span>' +
+            '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold border border-[var(--border)]" style="color:' + tColor + ';">' + esc(pricing.tier.label) + '</span>' +
+          '</div>';
+      }
+
+      function buildProviderCardHtml(p, pricing, activeHousesCount) {
+        const catMeta = SERVICE_PROVIDER_CATEGORIES[p.category] || { label: p.category };
+        const statusMeta = p.status === 'ativo'
+          ? { label: 'Titular', colorVar: '--success' }
+          : (p.status === 'backup'
+            ? { label: 'Backup', colorVar: '--warning' }
+            : { label: 'Pausado', colorVar: '--muted-foreground' });
+        const cleanDigits = normalizePhoneDigits(p.phone);
+        return '' +
+          '<article id="prov-card-' + esc(p.id) + '" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5 flex flex-col justify-between" style="border-top: 3px solid var(' + pricing.tier.colorVar + ');">' +
+            '<div class="space-y-2.5">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="min-w-0 space-y-1">' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' +
+                    '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold pill-subtle text-[var(--primary)]">' + esc(catMeta.label) + '</span>' +
+                    '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border border-[var(--border)]" style="color: var(' + statusMeta.colorVar + ');">' +
+                      '<span class="w-1.5 h-1.5 rounded-full" style="background-color: var(' + statusMeta.colorVar + ');"></span>' +
+                      '<span>' + esc(statusMeta.label) + '</span>' +
+                    '</span>' +
+                    '<span class="px-2 py-0.5 rounded-full text-[11px] font-mono border border-[var(--border)] text-[var(--muted-foreground)]">★ ' + num(p.rating).toFixed(1) + '</span>' +
+                  '</div>' +
+                  '<h3 class="text-sm sm:text-base font-semibold text-[var(--foreground)] leading-snug break-words">' + esc(p.name) + '</h3>' +
+                '</div>' +
+                '<div class="flex items-center gap-1 shrink-0">' +
+                  '<button type="button" onclick="openProviderModal(\'' + esc(p.id) + '\')" class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Editar</button>' +
+                  '<button type="button" onclick="deleteProvider(\'' + esc(p.id) + '\')" class="px-2 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--error)]" aria-label="Excluir prestador">✕</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)]">' +
+                '<span>Regiões: <strong class="text-[var(--foreground)]">' + esc(p.areas) + '</strong></span>' +
+                '<span>SLA: <strong class="text-[var(--foreground)]">' + esc(p.sla) + '</strong></span>' +
+                '<span>Idioma: <strong class="text-[var(--foreground)]">' + esc(p.language) + '</strong></span>' +
+                (p.certification ? '<span>Cert.: <strong class="text-[var(--foreground)]">' + esc(p.certification) + '</strong></span>' : '') +
+              '</div>' +
+
+              '<div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">' +
+                (p.phone ? ('<span class="font-mono">' + esc(p.phone) + '</span>') : '<span>Sem telefone</span>') +
+                (p.email ? ('<span class="truncate">· ' + esc(p.email) + '</span>') : '') +
+              '</div>' +
+
+              (p.notes ? '<p class="text-xs text-[var(--muted-foreground)] leading-relaxed">' + esc(p.notes) + '</p>' : '') +
+
+              '<div class="grid grid-cols-3 gap-2 pt-1">' +
+                '<div>' +
+                  '<label class="block text-[11px] text-[var(--muted-foreground)] mb-1" for="prov-cost-inp-' + esc(p.id) + '">Custo Base (€)</label>' +
+                  '<input id="prov-cost-inp-' + esc(p.id) + '" type="number" min="0" step="5" value="' + esc(pricing.baseCost) + '" oninput="onProviderCostInput(\'' + esc(p.id) + '\', this.value)" class="w-full rounded-lg px-2 py-1.5 text-xs font-mono tabular-nums" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[11px] text-[var(--muted-foreground)] mb-1" for="prov-mkp-inp-' + esc(p.id) + '">Markup LEG (%)</label>' +
+                  '<input id="prov-mkp-inp-' + esc(p.id) + '" type="number" min="0" max="300" step="5" value="' + esc(pricing.markupPct) + '" oninput="onProviderMarkupInput(\'' + esc(p.id) + '\', this.value)" class="w-full rounded-lg px-2 py-1.5 text-xs font-mono tabular-nums" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[11px] text-[var(--muted-foreground)] mb-1" for="prov-fee-inp-' + esc(p.id) + '">Taxa Fixa (€)</label>' +
+                  '<input id="prov-fee-inp-' + esc(p.id) + '" type="number" min="0" step="5" value="' + esc(pricing.fixedFee) + '" oninput="onProviderFeeInput(\'' + esc(p.id) + '\', this.value)" class="w-full rounded-lg px-2 py-1.5 text-xs font-mono tabular-nums" />' +
+                '</div>' +
+              '</div>' +
+
+              '<div id="prov-metrics-' + esc(p.id) + '" class="space-y-2">' +
+                buildProviderCardMetricsHtml(p, pricing, activeHousesCount) +
+              '</div>' +
+            '</div>' +
+
+            '<div class="pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center gap-2">' +
+              '<button type="button" onclick="openServiceJobModal(\'' + esc(p.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition">Registrar Lucro</button>' +
+              (cleanDigits ? ('<button type="button" onclick="openProviderWhatsApp(\'' + esc(p.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--success)] transition">WhatsApp</button>') : '') +
+              '<button type="button" onclick="openTicketModalForProvider(\'' + esc(p.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--foreground)] transition">Abrir Chamado</button>' +
+            '</div>' +
+          '</article>';
+      }
+
+      function syncProviderDiscoveryLinks() {
+        const gLink = document.getElementById('prov-gmaps-search-link');
+        if (!gLink) return;
+        const catMeta = SERVICE_PROVIDER_CATEGORIES[providerCategoryFilter];
+        const term = catMeta ? catMeta.query : 'property maintenance';
+        const areaText = (providerAreaFilter && providerAreaFilter !== 'all' && providerAreaFilter !== 'Toda Dublin')
+          ? ('Dublin ' + providerAreaFilter)
+          : 'Dublin';
+        const query = encodeURIComponent(term + ' ' + areaText).replace(/%20/g, '+');
+        gLink.href = 'https://www.google.com/maps/search/' + query;
+      }
+
+      function syncOppSectionNavUi(totalProvidersCount) {
+        const housesBlock = document.getElementById('opp-houses-block');
+        const provSection = document.getElementById('opp-providers-section');
+        if (housesBlock) housesBlock.classList.toggle('hidden', oppSectionMode === 'providers');
+        if (provSection) provSection.classList.toggle('hidden', oppSectionMode === 'houses');
+
+        const activeCls = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm transition';
+        const inactiveCls = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition';
+        [
+          { id: 'opp-nav-all', mode: 'all' },
+          { id: 'opp-nav-houses', mode: 'houses' },
+          { id: 'opp-nav-providers', mode: 'providers' }
+        ].forEach(function (cfg) {
+          const btn = document.getElementById(cfg.id);
+          if (btn) btn.className = oppSectionMode === cfg.mode ? activeCls : inactiveCls;
+        });
+
+        const cntEl = document.getElementById('opp-providers-nav-count');
+        if (cntEl) {
+          cntEl.textContent = '(' + totalProvidersCount + ')';
+          cntEl.className = 'font-mono text-xs ' + (oppSectionMode === 'providers' ? 'opacity-90' : 'text-[var(--muted-foreground)]');
+        }
+      }
+
+      function renderProviderCategoryPills(allProviders) {
+        const pillsEl = document.getElementById('prov-category-pills');
+        if (!pillsEl) return;
+        const counts = { all: allProviders.length };
+        allProviders.forEach(function (p) {
+          counts[p.category] = (counts[p.category] || 0) + 1;
+        });
+        const makePill = function (key, label, count) {
+          const active = providerCategoryFilter === key;
+          const cls = active
+            ? 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm transition'
+            : 'shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition';
+          return '<button type="button" onclick="setProviderCategory(\'' + esc(key) + '\')" class="' + cls + '">' +
+            '<span>' + esc(label) + '</span>' +
+            '<span class="font-mono text-xs ' + (active ? 'opacity-90' : 'text-[var(--muted-foreground)]') + '">(' + count + ')</span>' +
+          '</button>';
+        };
+        const htmlParts = [makePill('all', 'Todos', counts.all)];
+        Object.keys(SERVICE_PROVIDER_CATEGORIES).forEach(function (catKey) {
+          htmlParts.push(makePill(catKey, SERVICE_PROVIDER_CATEGORIES[catKey].label, counts[catKey] || 0));
+        });
+        pillsEl.innerHTML = htmlParts.join('');
+      }
+
+      function populateProviderAreaSelect() {
+        const sel = document.getElementById('prov-area-filter');
+        if (!sel) return;
+        const opts = [
+          '<option value="all">Todas as regiões</option>',
+          '<option value="Toda Dublin">Toda Dublin</option>'
+        ];
+        Object.keys(DUBLIN_AREAS).forEach(function (k) {
+          const z = DUBLIN_AREAS[k];
+          const val = z.shortCode || z.label;
+          opts.push('<option value="' + esc(val) + '">' + esc(val) + '</option>');
+        });
+        sel.innerHTML = opts.join('');
+        sel.value = providerAreaFilter || 'all';
+        if (sel.value !== (providerAreaFilter || 'all')) {
+          sel.value = 'all';
+          providerAreaFilter = 'all';
+        }
+      }
+
+      function renderServiceJobsTable() {
+        const bodyEl = document.getElementById('prov-jobs-body');
+        if (!bodyEl) return;
+        const jobs = Array.isArray(state.serviceJobs) ? state.serviceJobs : [];
+        const houseMap = {};
+        (state.houses || []).forEach(function (h) {
+          houseMap[h.id] = getShortHouseName(h.name);
+        });
+        if (jobs.length === 0) {
+          bodyEl.innerHTML = '<tr><td colspan="9" class="py-5 text-center text-xs text-[var(--muted-foreground)]">Nenhum serviço registrado ainda. Clique em "+ Registrar Serviço" para contabilizar sua margem.</td></tr>';
+          return;
+        }
+        bodyEl.innerHTML = jobs.map(function (j) {
+          const profit = num(j.clientPrice) - num(j.providerCost);
+          const mkp = num(j.providerCost) > 0 ? Math.round((profit / num(j.providerCost)) * 100) : 0;
+          const catMeta = SERVICE_PROVIDER_CATEGORIES[j.category];
+          const houseLabel = (j.houseId && houseMap[j.houseId]) ? houseMap[j.houseId] : 'Geral';
+          const ledgerHtml = j.postedToLedger
+            ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border border-[var(--border)] text-[var(--success)]">Lançado ✓</span>'
+            : (profit > 0
+              ? '<button type="button" onclick="postServiceJobToLedger(\'' + esc(j.id) + '\')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Lançar no Caixa</button>'
+              : '<span class="text-[11px] text-[var(--muted-foreground)]">Sem margem</span>');
+          return '<tr class="row-hover">' +
+            '<td class="py-2.5 pr-3 font-mono whitespace-nowrap text-[var(--muted-foreground)]">' + esc(j.date) + '</td>' +
+            '<td class="py-2.5 pr-3 whitespace-nowrap font-medium text-[var(--foreground)]">' + esc(houseLabel) + '</td>' +
+            '<td class="py-2.5 pr-3">' +
+              '<div class="font-medium text-[var(--foreground)]">' + esc(j.desc) + '</div>' +
+              '<div class="text-[11px] text-[var(--muted-foreground)]">' + esc(j.providerName) + (catMeta ? (' · ' + esc(catMeta.short)) : '') + '</div>' +
+            '</td>' +
+            '<td class="py-2.5 pr-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] pill-subtle">' + esc(j.payer) + '</span></td>' +
+            '<td class="py-2.5 pr-3 text-right font-mono tabular-nums">' + formatMoney(j.providerCost) + '</td>' +
+            '<td class="py-2.5 pr-3 text-right font-mono tabular-nums font-medium">' + formatMoney(j.clientPrice) + '</td>' +
+            '<td class="py-2.5 pr-3 text-right font-mono font-semibold tabular-nums whitespace-nowrap" style="color:' + (profit >= 0 ? 'var(--success)' : 'var(--error)') + ';">' + (profit >= 0 ? '+' : '') + formatMoney(profit) + ' <span class="text-[11px] text-[var(--muted-foreground)]">(' + mkp + '%)</span></td>' +
+            '<td class="py-2.5 pr-3 text-center whitespace-nowrap">' + ledgerHtml + '</td>' +
+            '<td class="py-2.5 text-right whitespace-nowrap"><button type="button" onclick="deleteServiceJob(\'' + esc(j.id) + '\')" class="px-2 py-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition" aria-label="Excluir registro">✕</button></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderServiceProvidersSection(pm) {
+        const portfolio = pm || computePortfolioMetrics(state);
+        const data = getFilteredProviders();
+        syncOppSectionNavUi(data.all.length);
+        syncProviderDiscoveryLinks();
+        renderProviderKpis(portfolio);
+        renderProviderCategoryPills(data.all);
+        populateProviderAreaSelect();
+
+        const searchEl = document.getElementById('prov-search-input');
+        if (searchEl && searchEl.value !== providerSearchQuery) {
+          searchEl.value = providerSearchQuery;
+        }
+        const sortEl = document.getElementById('prov-sort-select');
+        if (sortEl && sortEl.value !== providerSortMode) {
+          sortEl.value = providerSortMode;
+        }
+
+        const activeHousesCount = Math.max(1, num(portfolio.totalHouses) || (state.houses && state.houses.length) || 6);
+        const gridEl = document.getElementById('prov-cards-grid');
+        if (gridEl) {
+          if (data.items.length === 0) {
+            gridEl.innerHTML = '<div class="lg:col-span-2 bg-[var(--card)] border border-dashed border-[var(--border)] rounded-2xl p-8 text-center space-y-3">' +
+              '<p class="text-xs text-[var(--muted-foreground)]">Nenhum prestador encontrado neste filtro.</p>' +
+              '<div class="flex flex-wrap justify-center gap-2">' +
+                '<button type="button" onclick="resetProviderFilters()" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)]">Limpar filtros</button>' +
+                '<button type="button" onclick="openProviderModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">+ Cadastrar Prestador</button>' +
+              '</div>' +
+            '</div>';
+          } else {
+            gridEl.innerHTML = data.items.map(function (row) {
+              return buildProviderCardHtml(row.provider, row.pricing, activeHousesCount);
+            }).join('');
+          }
+        }
+
+        renderServiceJobsTable();
+      }
+
+      window.setOppSectionMode = function (mode) {
+        oppSectionMode = (mode === 'houses' || mode === 'providers') ? mode : 'all';
+        const totalCnt = (state.serviceProviders && state.serviceProviders.length) || 0;
+        syncOppSectionNavUi(totalCnt);
+        if (oppSectionMode !== 'providers') {
+          ensureOppMapVisibleAndFit();
+        }
+      };
+
+      window.setProviderCategory = function (cat) {
+        providerCategoryFilter = (cat === 'all' || SERVICE_PROVIDER_CATEGORIES[cat]) ? cat : 'all';
+        renderServiceProvidersSection();
+      };
+
+      window.setProviderAreaFilter = function (area) {
+        providerAreaFilter = area || 'all';
+        renderServiceProvidersSection();
+      };
+
+      window.setProviderSearch = function (q) {
+        providerSearchQuery = String(q || '');
+        renderServiceProvidersSection();
+      };
+
+      window.setProviderSort = function (sortKey) {
+        providerSortMode = (sortKey === 'markup' || sortKey === 'rating' || sortKey === 'cost') ? sortKey : 'profit';
+        renderServiceProvidersSection();
+      };
+
+      window.resetProviderFilters = function () {
+        providerCategoryFilter = 'all';
+        providerAreaFilter = 'all';
+        providerSearchQuery = '';
+        renderServiceProvidersSection();
+      };
+
+      function refreshProviderCardInPlace(providerId) {
+        const list = Array.isArray(state.serviceProviders) ? state.serviceProviders : [];
+        const p = list.find(function (x) { return x.id === providerId; });
+        const pm = computePortfolioMetrics(state);
+        if (p) {
+          const pricing = computeProviderPricing(p);
+          const metricsEl = document.getElementById('prov-metrics-' + providerId);
+          if (metricsEl) {
+            metricsEl.innerHTML = buildProviderCardMetricsHtml(p, pricing, pm.totalHouses);
+          }
+          const cardEl = document.getElementById('prov-card-' + providerId);
+          if (cardEl) {
+            cardEl.style.borderTopColor = 'var(' + pricing.tier.colorVar + ')';
+          }
+        }
+        renderProviderKpis(pm);
+      }
+
+      window.onProviderCostInput = function (id, rawVal) {
+        const p = (state.serviceProviders || []).find(function (x) { return x.id === id; });
+        if (!p) return;
+        p.baseCost = Math.max(0, num(rawVal));
+        saveState(state);
+        refreshProviderCardInPlace(id);
+      };
+
+      window.onProviderMarkupInput = function (id, rawVal) {
+        const p = (state.serviceProviders || []).find(function (x) { return x.id === id; });
+        if (!p) return;
+        p.markupPct = Math.max(0, Math.min(300, num(rawVal)));
+        saveState(state);
+        refreshProviderCardInPlace(id);
+      };
+
+      window.onProviderFeeInput = function (id, rawVal) {
+        const p = (state.serviceProviders || []).find(function (x) { return x.id === id; });
+        if (!p) return;
+        p.fixedFee = Math.max(0, num(rawVal));
+        saveState(state);
+        refreshProviderCardInPlace(id);
+      };
+
+      window.applyBulkProviderMarkup = function () {
+        const inp = document.getElementById('prov-bulk-markup');
+        const val = Math.max(0, Math.min(300, num(inp ? inp.value : 25)));
+        const filtered = getFilteredProviders().items;
+        if (filtered.length === 0) {
+          showToast('Nenhum prestador neste filtro.');
+          return;
+        }
+        filtered.forEach(function (row) {
+          row.provider.markupPct = val;
+        });
+        saveState(state);
+        renderServiceProvidersSection();
+        showToast('Markup de ' + val + '% aplicado em ' + filtered.length + ' prestadores.');
+      };
+
+      window.updateProviderModalPreview = function () {
+        const box = document.getElementById('prov-modal-preview');
+        if (!box) return;
+        const pricing = computeProviderPricing({
+          baseCost: document.getElementById('prov-base-cost').value,
+          markupPct: document.getElementById('prov-markup').value,
+          fixedFee: document.getElementById('prov-fixed-fee').value
+        });
+        box.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<span class="text-[var(--muted-foreground)]">Cobrar do cliente: <strong class="font-mono text-[var(--foreground)]">' + formatMoney(pricing.clientPrice) + '</strong></span>' +
+          '<span class="font-mono font-semibold" style="color:var(' + pricing.tier.colorVar + ');">Lucro LEG: ' + (pricing.legProfit >= 0 ? '+' : '') + formatMoney(pricing.legProfit) + ' (' + pricing.effectiveMarkupPct.toFixed(1) + '% markup)</span>' +
+        '</div>';
+      };
+
+      window.openProviderModal = function (id) {
+        const p = id ? (state.serviceProviders || []).find(function (x) { return x.id === id; }) : null;
+        document.getElementById('modal-provider-title').textContent = p ? ('Editar Prestador — ' + p.name) : 'Novo Prestador de Serviço';
+        document.getElementById('prov-edit-id').value = p ? p.id : '';
+        document.getElementById('prov-name').value = p ? p.name : '';
+        document.getElementById('prov-category').value = p ? p.category : (providerCategoryFilter !== 'all' ? providerCategoryFilter : 'plumbing');
+        document.getElementById('prov-areas').value = p ? p.areas : 'D22, Lucan, D15';
+        document.getElementById('prov-phone').value = p ? p.phone : '';
+        document.getElementById('prov-email').value = p ? p.email : '';
+        document.getElementById('prov-base-cost').value = p ? p.baseCost : 90;
+        document.getElementById('prov-unit').value = p ? p.unit : 'chamado';
+        document.getElementById('prov-markup').value = p ? p.markupPct : 25;
+        document.getElementById('prov-fixed-fee').value = p ? p.fixedFee : 0;
+        document.getElementById('prov-sla').value = p ? p.sla : '24h';
+        document.getElementById('prov-language').value = p ? p.language : 'EN';
+        document.getElementById('prov-cert').value = p ? p.certification : '';
+        document.getElementById('prov-rating').value = p ? p.rating : 4.8;
+        document.getElementById('prov-status').value = p ? p.status : 'ativo';
+        document.getElementById('prov-notes').value = p ? p.notes : '';
+        updateProviderModalPreview();
+        document.getElementById('modal-provider').classList.remove('hidden');
+      };
+
+      window.saveProviderForm = function (e) {
+        e.preventDefault();
+        if (!Array.isArray(state.serviceProviders)) state.serviceProviders = [];
+        const editId = document.getElementById('prov-edit-id').value.trim();
+        const item = {
+          id: editId || ('sp_' + Date.now()),
+          name: document.getElementById('prov-name').value.trim(),
+          category: document.getElementById('prov-category').value || 'handyman',
+          areas: document.getElementById('prov-areas').value.trim() || 'Toda Dublin',
+          phone: document.getElementById('prov-phone').value.trim(),
+          email: document.getElementById('prov-email').value.trim(),
+          baseCost: Math.max(0, num(document.getElementById('prov-base-cost').value)),
+          unit: document.getElementById('prov-unit').value || 'chamado',
+          markupPct: Math.max(0, Math.min(300, num(document.getElementById('prov-markup').value))),
+          fixedFee: Math.max(0, num(document.getElementById('prov-fixed-fee').value)),
+          sla: document.getElementById('prov-sla').value.trim() || '24h',
+          language: document.getElementById('prov-language').value || 'EN',
+          certification: document.getElementById('prov-cert').value.trim(),
+          rating: Math.max(1, Math.min(5, num(document.getElementById('prov-rating').value) || 4.8)),
+          status: document.getElementById('prov-status').value || 'ativo',
+          notes: document.getElementById('prov-notes').value.trim()
+        };
+        if (editId) {
+          const idx = state.serviceProviders.findIndex(function (x) { return x.id === editId; });
+          if (idx !== -1) state.serviceProviders[idx] = item;
+          else state.serviceProviders.unshift(item);
+        } else {
+          state.serviceProviders.unshift(item);
+        }
+        saveState(state);
+        closeModal('modal-provider');
+        renderServiceProvidersSection();
+        showToast(editId ? 'Prestador atualizado.' : 'Prestador adicionado à rede.');
+      };
+
+      window.deleteProvider = function (id) {
+        if (!Array.isArray(state.serviceProviders)) return;
+        state.serviceProviders = state.serviceProviders.filter(function (x) { return x.id !== id; });
+        saveState(state);
+        renderServiceProvidersSection();
+        showToast('Prestador removido.');
+      };
+
+      window.openProviderWhatsApp = function (id) {
+        const p = (state.serviceProviders || []).find(function (x) { return x.id === id; });
+        if (!p) return;
+        const catMeta = SERVICE_PROVIDER_CATEGORIES[p.category] || { label: p.category };
+        const isEn = String(p.language || '').trim().toUpperCase() === 'EN';
+        const msg = isEn
+          ? ('Hi ' + p.name + ',\n\nThis is LEG Property Management in Dublin. We manage shared residential properties across ' + p.areas + '.\n\nCould you share your availability for a ' + catMeta.query + ' call-out (reference base rate ~€' + p.baseCost + '/' + p.unit + ') and confirm if you invoice to our Irish Ltd?\n\nThank you,\nLEG Property Management')
+          : ('Olá ' + p.name + ',\n\nAqui é da LEG Property Management (Dublin). Administramos casas compartilhadas em ' + p.areas + '.\n\nVocê teria disponibilidade para um atendimento de ' + catMeta.label + ' (referência ~€' + p.baseCost + '/' + p.unit + ') e emissão de recibo/invoice para nossa empresa?\n\nObrigado,\nLEG Property Management');
+        document.getElementById('modal-wa-title').textContent = 'WhatsApp — ' + p.name;
+        document.getElementById('modal-wa-text').value = msg;
+        const cleanPhone = normalizePhoneDigits(p.phone);
+        const link = document.getElementById('modal-wa-link');
+        if (cleanPhone) {
+          link.href = 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg);
+          link.classList.remove('hidden');
+        } else {
+          link.classList.add('hidden');
+        }
+        document.getElementById('modal-whatsapp').classList.remove('hidden');
+      };
+
+      window.updateServiceJobModalPreview = function () {
+        const box = document.getElementById('job-modal-preview');
+        if (!box) return;
+        const pCost = Math.max(0, num(document.getElementById('job-provider-cost').value));
+        const cPrice = Math.max(0, num(document.getElementById('job-client-price').value));
+        const profit = cPrice - pCost;
+        const mkp = pCost > 0 ? Math.round((profit / pCost) * 1000) / 10 : 0;
+        const margin = cPrice > 0 ? Math.round((profit / cPrice) * 1000) / 10 : 0;
+        box.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<span class="font-mono font-semibold" style="color:var(' + (profit >= 0 ? '--success' : '--error') + ');">Lucro LEG: ' + (profit >= 0 ? '+' : '') + formatMoney(profit) + '</span>' +
+          '<span class="font-mono text-[var(--muted-foreground)]">' + mkp.toFixed(1) + '% markup / ' + margin.toFixed(1) + '% margem</span>' +
+        '</div>';
+      };
+
+      window.onServiceJobProviderChange = function () {
+        const provId = document.getElementById('job-provider').value;
+        const p = (state.serviceProviders || []).find(function (x) { return x.id === provId; });
+        if (p) {
+          const pricing = computeProviderPricing(p);
+          document.getElementById('job-provider-cost').value = pricing.baseCost;
+          document.getElementById('job-client-price').value = pricing.clientPrice;
+        }
+        updateServiceJobModalPreview();
+      };
+
+      window.openServiceJobModal = function (providerId) {
+        const provSel = document.getElementById('job-provider');
+        const list = Array.isArray(state.serviceProviders) ? state.serviceProviders : [];
+        const opts = list.map(function (p) {
+          const catMeta = SERVICE_PROVIDER_CATEGORIES[p.category];
+          return '<option value="' + esc(p.id) + '">' + esc(p.name) + (catMeta ? (' (' + esc(catMeta.short) + ')') : '') + '</option>';
+        });
+        opts.push('<option value="custom">Outro / Prestador avulso</option>');
+        provSel.innerHTML = opts.join('');
+        if (providerId && list.some(function (x) { return x.id === providerId; })) {
+          provSel.value = providerId;
+        } else if (list.length > 0) {
+          provSel.value = list[0].id;
+        } else {
+          provSel.value = 'custom';
+        }
+
+        const houseSel = document.getElementById('job-house');
+        const hOpts = (state.houses || []).map(function (h) {
+          return '<option value="' + esc(h.id) + '">' + esc(getShortHouseName(h.name)) + '</option>';
+        });
+        hOpts.push('<option value="geral">Geral / Portfólio</option>');
+        houseSel.innerHTML = hOpts.join('');
+
+        document.getElementById('job-desc').value = '';
+        document.getElementById('job-payer').value = 'Inquilino';
+        document.getElementById('job-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('job-post-ledger').checked = true;
+        document.getElementById('job-create-ticket').checked = false;
+        onServiceJobProviderChange();
+        document.getElementById('modal-service-job').classList.remove('hidden');
+      };
+
+      window.saveServiceJobForm = function (e) {
+        e.preventDefault();
+        if (!Array.isArray(state.serviceJobs)) state.serviceJobs = [];
+        const provId = document.getElementById('job-provider').value;
+        const p = (state.serviceProviders || []).find(function (x) { return x.id === provId; });
+        const houseId = document.getElementById('job-house').value || 'geral';
+        const desc = document.getElementById('job-desc').value.trim();
+        const payer = document.getElementById('job-payer').value || 'Inquilino';
+        const date = document.getElementById('job-date').value || new Date().toISOString().slice(0, 10);
+        const providerCost = Math.max(0, num(document.getElementById('job-provider-cost').value));
+        const clientPrice = Math.max(0, num(document.getElementById('job-client-price').value));
+        const profit = clientPrice - providerCost;
+        const providerName = p ? p.name : 'Prestador avulso';
+        const category = p ? p.category : 'handyman';
+        const postToLedger = Boolean(document.getElementById('job-post-ledger').checked);
+        const createTicket = Boolean(document.getElementById('job-create-ticket').checked);
+
+        const job = {
+          id: 'sj_' + Date.now(),
+          date: date,
+          houseId: houseId === 'geral' ? '' : houseId,
+          providerId: p ? p.id : '',
+          providerName: providerName,
+          category: category,
+          desc: desc,
+          payer: payer,
+          providerCost: providerCost,
+          clientPrice: clientPrice,
+          postedToLedger: Boolean(postToLedger && profit > 0)
+        };
+        state.serviceJobs.unshift(job);
+
+        if (postToLedger && profit > 0) {
+          state.ledger.push({
+            id: 'l_svc_' + Date.now(),
+            date: date,
+            type: 'in',
+            houseId: job.houseId,
+            desc: 'Margem serviço LEG — ' + desc + ' (' + providerName + ')',
+            amount: profit
+          });
+        }
+
+        if (createTicket && Array.isArray(state.houses) && state.houses.length > 0) {
+          const targetHouseId = job.houseId || state.houses[0].id;
+          state.tickets.unshift({
+            id: 't_svc_' + Date.now(),
+            houseId: targetHouseId,
+            roomId: '',
+            desc: desc + ' [' + providerName + ' · Custo ' + eur(providerCost) + ' / Cobrado ' + eur(clientPrice) + ']',
+            assignee: 'Você',
+            cost: payer === 'Setup / Empresa' ? providerCost : 0,
+            status: 'concluido',
+            createdAt: date
+          });
+        }
+
+        saveState(state);
+        closeModal('modal-service-job');
+        renderAll();
+        showToast(job.postedToLedger ? ('Serviço registrado e +' + eur(profit) + ' lançado no Caixa.') : 'Serviço registrado no histórico.');
+      };
+
+      window.postServiceJobToLedger = function (jobId) {
+        const job = (state.serviceJobs || []).find(function (j) { return j.id === jobId; });
+        if (!job || job.postedToLedger) return;
+        const profit = num(job.clientPrice) - num(job.providerCost);
+        if (profit <= 0) {
+          showToast('Este serviço não possui margem positiva para lançar.');
+          return;
+        }
+        state.ledger.push({
+          id: 'l_svc_' + Date.now(),
+          date: job.date || new Date().toISOString().slice(0, 10),
+          type: 'in',
+          houseId: job.houseId || '',
+          desc: 'Margem serviço LEG — ' + job.desc + ' (' + job.providerName + ')',
+          amount: profit
+        });
+        job.postedToLedger = true;
+        saveState(state);
+        renderAll();
+        showToast('+' + eur(profit) + ' lançado no Caixa.');
+      };
+
+      window.deleteServiceJob = function (jobId) {
+        if (!Array.isArray(state.serviceJobs)) return;
+        state.serviceJobs = state.serviceJobs.filter(function (j) { return j.id !== jobId; });
+        saveState(state);
+        renderServiceProvidersSection();
+        showToast('Registro de serviço removido.');
+      };
+
       function renderOpportunitiesTab(pm) {
         const portfolio = pm || computePortfolioMetrics(state);
         const dataset = getOpportunitiesDataset(portfolio);
@@ -5726,6 +6857,7 @@
         renderOppComparisonTable(dataset, portfolio);
         renderOppMapZones();
         renderOppLiveBar();
+        renderServiceProvidersSection(portfolio);
       }
 
       function refreshOppMetricsInPlace(listingId) {
@@ -8824,15 +9956,26 @@
         roomSel.innerHTML = opts.join('');
       };
 
-      window.openTicketModal = function () {
+      window.openTicketModal = function (presetDesc, presetCost) {
         const houseSel = document.getElementById('ticket-house');
         houseSel.innerHTML = state.houses.map(function (h) {
           return '<option value="' + esc(h.id) + '">' + esc(h.name) + '</option>';
         }).join('');
         populateTicketRoomsSelect();
-        document.getElementById('ticket-desc').value = '';
-        document.getElementById('ticket-cost').value = 0;
+        document.getElementById('ticket-desc').value = typeof presetDesc === 'string' ? presetDesc : '';
+        document.getElementById('ticket-cost').value = (presetCost != null && isFinite(Number(presetCost))) ? Math.max(0, Number(presetCost)) : 0;
         document.getElementById('modal-ticket').classList.remove('hidden');
+      };
+
+      window.openTicketModalForProvider = function (id) {
+        const p = (state.serviceProviders || []).find(function (x) { return x.id === id; });
+        if (!p) {
+          window.openTicketModal();
+          return;
+        }
+        const catMeta = SERVICE_PROVIDER_CATEGORIES[p.category];
+        const desc = (catMeta ? catMeta.label : p.category) + ' — ' + p.name;
+        window.openTicketModal(desc, num(p.baseCost));
       };
 
       window.saveTicketForm = function (e) {
@@ -8980,7 +10123,7 @@
 
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape') {
-            ['modal-house', 'modal-room', 'modal-blacklist', 'modal-ticket', 'modal-whatsapp'].forEach(closeModal);
+            ['modal-house', 'modal-room', 'modal-blacklist', 'modal-ticket', 'modal-whatsapp', 'modal-provider', 'modal-service-job'].forEach(closeModal);
             closeMoreMenu();
             closeNotificationsMenu();
           }
