@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-19T10:32:58.996Z",
+  "updatedAt": "2026-12-19T15:45:13.516Z",
   "sources": {
     "listings": {
       "name": "MyHome.ie",
-      "totalDublinListings": 521,
-      "mappedListings": 499,
+      "totalDublinListings": 520,
+      "mappedListings": 498,
       "selectedOpportunities": 113
     },
     "officialIndex": {
@@ -160,11 +160,11 @@
       "avgHouseRent": 4190,
       "houseRange": "€3.020 – €6.400",
       "liveHouseCount": 34,
-      "avgAptRent": 2590,
-      "aptRange": "€2.300 – €2.800",
-      "liveAptCount": 59,
-      "overallAvgRent": 3012,
-      "liveTotalCount": 94,
+      "avgAptRent": 2600,
+      "aptRange": "€2.400 – €2.800",
+      "liveAptCount": 58,
+      "overallAvgRent": 3022,
+      "liveTotalCount": 93,
       "rtbAvgRent": 2285,
       "rtbHouseAvg": 2635,
       "rtbAptAvg": 2175,
