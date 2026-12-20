@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T14:12:31.032Z",
+  "updatedAt": "2026-12-20T18:44:33.538Z",
   "sources": {
     "listings": {
       "name": "MyHome.ie",
@@ -62,10 +62,10 @@
       "avgHouseRent": 4190,
       "houseRange": "€2.750 – €5.630",
       "liveHouseCount": 4,
-      "avgAptRent": 2855,
+      "avgAptRent": 2805,
       "aptRange": "€2.500 – €3.400",
       "liveAptCount": 7,
-      "overallAvgRent": 2597,
+      "overallAvgRent": 2575,
       "liveTotalCount": 11,
       "rtbAvgRent": 2092,
       "rtbHouseAvg": 2326,
