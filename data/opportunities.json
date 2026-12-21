@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-20T22:13:26.191Z",
+  "updatedAt": "2026-12-21T01:30:35.695Z",
   "sources": {
     "listings": {
       "name": "MyHome.ie",
       "totalDublinListings": 519,
-      "mappedListings": 495,
+      "mappedListings": 497,
       "selectedOpportunities": 113
     },
     "officialIndex": {
@@ -106,9 +106,9 @@
       "liveHouseCount": 11,
       "avgAptRent": 2580,
       "aptRange": "€2.400 – €2.780",
-      "liveAptCount": 25,
-      "overallAvgRent": 2299,
-      "liveTotalCount": 38,
+      "liveAptCount": 26,
+      "overallAvgRent": 2297,
+      "liveTotalCount": 39,
       "rtbAvgRent": 1893,
       "rtbHouseAvg": 2291,
       "rtbAptAvg": 2036,
@@ -134,9 +134,9 @@
       "liveHouseCount": 10,
       "avgAptRent": 2870,
       "aptRange": "€2.500 – €3.700",
-      "liveAptCount": 58,
-      "overallAvgRent": 2661,
-      "liveTotalCount": 70,
+      "liveAptCount": 59,
+      "overallAvgRent": 2652,
+      "liveTotalCount": 71,
       "rtbAvgRent": 2285,
       "rtbHouseAvg": 2586,
       "rtbAptAvg": 2395,
@@ -4137,7 +4137,7 @@
         "ber": "B1",
         "furnished": "Ver anúncio MyHome",
         "listedDate": "20/12/2026",
-        "refreshedAt": "2026-12-20T13:04:00.8630000+00:00",
+        "refreshedAt": "2026-12-20T22:30:59.4200000+00:00",
         "highlight": "Semi-Detached · 3q / 3b · Proprietário Direto (MyHome.ie)",
         "canConvertRoom": true,
         "isDirectLandlord": true,
