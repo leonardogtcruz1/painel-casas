@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-24T16:16:18.030Z",
+  "updatedAt": "2026-12-24T21:25:42.407Z",
   "sources": {
     "listings": {
       "name": "MyHome.ie",
       "totalDublinListings": 512,
-      "mappedListings": 487,
+      "mappedListings": 489,
       "selectedOpportunities": 111
     },
     "officialIndex": {
@@ -73,14 +73,14 @@
       "rtbQuarter": "2025Q4"
     },
     "d15-blanchardstown": {
-      "avgHouseRent": 3040,
+      "avgHouseRent": 3145,
       "houseRange": "€2.750 – €4.000",
-      "liveHouseCount": 11,
-      "avgAptRent": 2375,
+      "liveHouseCount": 12,
+      "avgAptRent": 2355,
       "aptRange": "€2.200 – €2.600",
-      "liveAptCount": 16,
-      "overallAvgRent": 2594,
-      "liveTotalCount": 27,
+      "liveAptCount": 17,
+      "overallAvgRent": 2635,
+      "liveTotalCount": 29,
       "rtbAvgRent": 2039,
       "rtbHouseAvg": 2172,
       "rtbAptAvg": 1976,
@@ -1634,6 +1634,41 @@
         "url": "https://www.myhome.ie/rentals/brochure/10-park-drive-lawn-castleknock-dublin-15/5043814"
       },
       {
+        "id": "mh-5042551",
+        "source": "myhome",
+        "sourceLabel": "MyHome.ie",
+        "title": "Deerhaven, Clonee",
+        "address": "Deerhaven, Clonee, Littlepace, Clonee, Dublin 15",
+        "rent": 4450,
+        "rooms": 4,
+        "baths": 3,
+        "propertyType": "Casa",
+        "ber": "B1",
+        "furnished": "Ver anúncio MyHome",
+        "listedDate": "24/12/2026",
+        "refreshedAt": "2026-12-24T15:54:57.0430000+00:00",
+        "highlight": "Semi-Detached · 4q / 3b · Proprietário Direto (MyHome.ie)",
+        "canConvertRoom": true,
+        "isDirectLandlord": true,
+        "suggestedRoomRent": 900,
+        "photoIsReal": true,
+        "photoUrl": "https://photos-a.propertyimages.ie/media/1/5/5/5042551/4c138d9b-f707-4773-837a-33c648afff9d_l.jpg",
+        "photoCount": 49,
+        "lat": 53.40625,
+        "lng": -6.429562568664551,
+        "contact": {
+          "agency": "Proprietário Direto (MyHome.ie)",
+          "agent": "Proprietário",
+          "phone": "1",
+          "email": "property@myhome.ie",
+          "office": "",
+          "website": "",
+          "directChannel": "Formulário direto no anúncio MyHome.ie",
+          "note": "Contato via anúncio MyHome.ie"
+        },
+        "url": "https://www.myhome.ie/rentals/brochure/deerhaven-clonee-littlepace-clonee-dublin-15/5042551"
+      },
+      {
         "id": "mh-4960029",
         "source": "myhome",
         "sourceLabel": "MyHome.ie",
@@ -1668,41 +1703,6 @@
           "psr": "003512"
         },
         "url": "https://www.myhome.ie/rentals/brochure/clonsilla-road-clonsilla-dublin-15/4960029"
-      },
-      {
-        "id": "mh-5043973",
-        "source": "myhome",
-        "sourceLabel": "MyHome.ie",
-        "title": "Waterville Terrace, Blanchardstown",
-        "address": "Waterville Terrace, Blanchardstown, Dublin 15",
-        "rent": 3000,
-        "rooms": 3,
-        "baths": 3,
-        "propertyType": "Apartamento",
-        "ber": "Exempt",
-        "furnished": "Apartamento",
-        "listedDate": "24/12/2026",
-        "refreshedAt": "2026-12-24T15:19:00.1330000+00:00",
-        "highlight": "Apartment · 3q / 3b · Proprietário Direto (MyHome.ie)",
-        "canConvertRoom": false,
-        "isDirectLandlord": true,
-        "suggestedRoomRent": 900,
-        "photoIsReal": true,
-        "photoUrl": "https://photos-a.propertyimages.ie/media/3/7/9/5043973/d198cbc6-14cd-4a81-97da-b56aa3f8eab7_l.jpg",
-        "photoCount": 28,
-        "lat": 53.391944885253906,
-        "lng": -6.372983455657959,
-        "contact": {
-          "agency": "Proprietário Direto (MyHome.ie)",
-          "agent": "Proprietário",
-          "phone": "1",
-          "email": "property@myhome.ie",
-          "office": "",
-          "website": "",
-          "directChannel": "Formulário direto no anúncio MyHome.ie",
-          "note": "Contato via anúncio MyHome.ie"
-        },
-        "url": "https://www.myhome.ie/rentals/brochure/waterville-terrace-blanchardstown-dublin-15/5043973"
       }
     ],
     "d11-glasnevin": [
