@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T08:48:07.027Z",
+  "updatedAt": "2026-12-25T16:23:35.558Z",
   "sources": {
     "listings": {
       "name": "MyHome.ie",
@@ -1718,8 +1718,8 @@
         "propertyType": "Casa",
         "ber": "B2",
         "furnished": "Ver anúncio MyHome",
-        "listedDate": "24/12/2026",
-        "refreshedAt": "2026-12-24T23:24:59.3100000+00:00",
+        "listedDate": "25/12/2026",
+        "refreshedAt": "2026-12-25T09:45:58.3200000+00:00",
         "highlight": "Terraced House · 5q / 3b · Proprietário Direto (MyHome.ie)",
         "canConvertRoom": false,
         "isDirectLandlord": true,
@@ -3991,7 +3991,7 @@
         "ber": "N/D",
         "furnished": "Ver anúncio MyHome",
         "listedDate": "25/12/2026",
-        "refreshedAt": "2026-12-25T01:03:56.2800000+00:00",
+        "refreshedAt": "2026-12-25T09:27:58.5300000+00:00",
         "highlight": "Detached · 3q / 3b · Proprietário Direto (MyHome.ie)",
         "canConvertRoom": true,
         "isDirectLandlord": true,
