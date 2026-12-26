@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T21:29:26.428Z",
+  "updatedAt": "2026-12-26T01:39:58.043Z",
   "sources": {
     "listings": {
       "name": "MyHome.ie",
       "totalDublinListings": 512,
-      "mappedListings": 487,
-      "selectedOpportunities": 110
+      "mappedListings": 489,
+      "selectedOpportunities": 111
     },
     "officialIndex": {
       "name": "CSO / RTB RIQ02",
@@ -115,14 +115,14 @@
       "rtbQuarter": "2025Q4"
     },
     "d9-drumcondra": {
-      "avgHouseRent": 3750,
+      "avgHouseRent": 3690,
       "houseRange": "€2.500 – €5.000",
-      "liveHouseCount": 10,
+      "liveHouseCount": 11,
       "avgAptRent": 2570,
       "aptRange": "€2.240 – €3.340",
       "liveAptCount": 16,
-      "overallAvgRent": 2767,
-      "liveTotalCount": 30,
+      "overallAvgRent": 2784,
+      "liveTotalCount": 31,
       "rtbAvgRent": 2124,
       "rtbHouseAvg": 2533,
       "rtbAptAvg": 2089,
@@ -134,9 +134,9 @@
       "liveHouseCount": 9,
       "avgAptRent": 2855,
       "aptRange": "€2.400 – €3.700",
-      "liveAptCount": 57,
-      "overallAvgRent": 2664,
-      "liveTotalCount": 68,
+      "liveAptCount": 58,
+      "overallAvgRent": 2656,
+      "liveTotalCount": 69,
       "rtbAvgRent": 2285,
       "rtbHouseAvg": 2586,
       "rtbAptAvg": 2395,
@@ -2463,6 +2463,41 @@
           "psr": "002016"
         },
         "url": "https://www.myhome.ie/rentals/brochure/griffith-avenue-dublin-9-dublin-9-dublin/5044731"
+      },
+      {
+        "id": "mh-5041092",
+        "source": "myhome",
+        "sourceLabel": "MyHome.ie",
+        "title": "128 Red Arches Road, Baldoyle",
+        "address": "128 Red Arches Road, Baldoyle, Dublin 13, D13 KHA8",
+        "rent": 3200,
+        "rooms": 3,
+        "baths": 3,
+        "propertyType": "Casa",
+        "ber": "A2",
+        "furnished": "Ver anúncio MyHome",
+        "listedDate": "25/12/2026",
+        "refreshedAt": "2026-12-25T20:07:07.7500000+00:00",
+        "highlight": "Semi-Detached · 3q / 3b · Proprietário Direto (MyHome.ie)",
+        "canConvertRoom": true,
+        "isDirectLandlord": true,
+        "suggestedRoomRent": 950,
+        "photoIsReal": true,
+        "photoUrl": "https://photos-a.propertyimages.ie/media/2/9/0/5041092/aaa02732-1168-425d-bc68-b2e76fe0f937_l.jpg",
+        "photoCount": 16,
+        "lat": 53.4010009765625,
+        "lng": -6.144774913787842,
+        "contact": {
+          "agency": "Proprietário Direto (MyHome.ie)",
+          "agent": "Proprietário",
+          "phone": "1",
+          "email": "property@myhome.ie",
+          "office": "",
+          "website": "",
+          "directChannel": "Formulário direto no anúncio MyHome.ie",
+          "note": "Contato via anúncio MyHome.ie"
+        },
+        "url": "https://www.myhome.ie/rentals/brochure/128-red-arches-road-baldoyle-dublin-13-d13-kha8/5041092"
       },
       {
         "id": "mh-5029939",
